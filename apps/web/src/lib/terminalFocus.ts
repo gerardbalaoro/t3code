@@ -118,7 +118,7 @@ export function focusActivePanelTerminal(
  */
 export function focusPanelTerminalAfterClose(
   threadRef: ScopedThreadRef,
-  previousActiveSurfaceId: string | null,
+  previousActiveSurfaceId: string | null | undefined,
   placement: SurfacePlacement = "sidebar",
 ): void {
   const state = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef);
