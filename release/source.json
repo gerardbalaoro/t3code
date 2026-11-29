@@ -1,31 +1,31 @@
 {
   "upstream": {
-    "tag": "v0.1.14-nightly.20261128.5413",
-    "commit": "e5e6ac0e2c6d464db7280af67f343e10c6b621d7"
+    "tag": "v0.1.14-nightly.20261129.5425",
+    "commit": "be0e8a5f1658a9e40fa1ebdd41c8b413fa0492d1"
   },
   "patches": [
     {
       "branch": "feature/create-files-nightly",
-      "base": "e5e6ac0e2c6d464db7280af67f343e10c6b621d7",
-      "commit": "ecaa0ad8bb9236ddf2b830c7d38ff5e191539269"
+      "base": "be0e8a5f1658a9e40fa1ebdd41c8b413fa0492d1",
+      "commit": "841a1ad5c0946337df3e0aecc1c3f7b149fbddf0"
     },
     {
       "branch": "feat/mobile-lucide-icons",
       "parent": "feature/create-files-nightly",
-      "base": "ecaa0ad8bb9236ddf2b830c7d38ff5e191539269",
-      "commit": "40aa138909e19ca3ebccf7791b4835c07c81cb7e"
+      "base": "841a1ad5c0946337df3e0aecc1c3f7b149fbddf0",
+      "commit": "3b770de729c4ce9ecf572b37badd9649e988cc7b"
     },
     {
       "branch": "feat/workspace-tabs-release",
       "parent": "feature/create-files-nightly",
-      "base": "ecaa0ad8bb9236ddf2b830c7d38ff5e191539269",
-      "commit": "52b95b39a84c7764194f1491285e04e0adf0872d"
+      "base": "841a1ad5c0946337df3e0aecc1c3f7b149fbddf0",
+      "commit": "db58ef5efba5ce1a40fd0e60a82da885913a8c3e"
     },
     {
       "branch": "dev/patch",
       "parent": "feature/create-files-nightly",
-      "base": "ecaa0ad8bb9236ddf2b830c7d38ff5e191539269",
-      "commit": "42d4152dc72beba703a0c8e14fbdd98db19426e9"
+      "base": "841a1ad5c0946337df3e0aecc1c3f7b149fbddf0",
+      "commit": "95dfb63a75b4837cea88749a050042bf44c429dd"
     }
   ]
 }
