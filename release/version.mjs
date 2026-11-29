@@ -16,6 +16,15 @@ const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
+const upstreamReleaseUrl = (tag) => `https://github.com/pingdotgg/t3code/releases/tag/${tag}`;
+
+export function validateUpstreamHighlight(tag, highlights) {
+  if (highlights.includes(upstreamReleaseUrl(tag))) {
+    throw new Error(`Remove the generated upstream release link from release/upstream/${tag}.md.`);
+  }
+  return highlights;
+}
+
 function pendingFiles() {
   return readdirSync(new URL(".changeset/", root))
     .filter((file) => file.endsWith(".md") && file.toLowerCase() !== "readme.md")
@@ -36,7 +45,7 @@ export function releaseNotes(changesets, upstreamTag, highlights) {
   const upstream = [
     `#### Based on T3 Code ${upstreamTag}`,
     highlights.trim(),
-    `[Full T3 Code release notes](https://github.com/pingdotgg/t3code/releases/tag/${upstreamTag})`,
+    `[Full T3 Code release notes](${upstreamReleaseUrl(upstreamTag)})`,
   ];
   return [...sections, ...upstream.filter(Boolean)].join("\n\n") + "\n";
 }
@@ -89,7 +98,7 @@ function upstreamHighlights(upstreamTag, oldVersion) {
   const included = previousTag && compare(previousTag, upstreamTag) > 0
     ? [upstreamTag]
     : tags.filter((tag) => (!previousTag || compare(tag, previousTag) > 0) && compare(tag, upstreamTag) <= 0);
-  return included.map((tag) => readFileSync(new URL(`${tag}.md`, directory), "utf8").trim())
+  return included.map((tag) => validateUpstreamHighlight(tag, readFileSync(new URL(`${tag}.md`, directory), "utf8")).trim())
     .filter(Boolean).join("\n\n");
 }
 
