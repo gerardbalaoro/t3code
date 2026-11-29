@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { assemble } from "./assemble.mjs";
-import { releaseNotes } from "./version.mjs";
+import { assemble, nightlyPattern } from "./assemble.mjs";
+import { checkCatalogs } from "./check-catalogs.mjs";
+import { releaseNotes, validateUpstreamHighlight } from "./version.mjs";
 
 test("release notes preserve Markdown and put upstream last in a fixed order", () => {
   const tag = "v0.1.13-nightly.20261125.5258";
@@ -26,6 +27,21 @@ test("release notes preserve Markdown and put upstream last in a fixed order", (
   ].join("\n\n"));
   assert.match(releaseNotes([], tag, ""), /^#### Based on T3 Code /);
   assert.throws(() => releaseNotes([{ id: "no-title", summary: "Add search" }], tag, ""), /level-four heading/);
+});
+
+test("upstream highlights omit the link that release notes generate", () => {
+  const directory = new URL("./upstream/", import.meta.url);
+  for (const file of readdirSync(directory)) {
+    const tag = file.slice(0, -3);
+    if (file.endsWith(".md") && nightlyPattern.test(tag)) {
+      validateUpstreamHighlight(tag, readFileSync(new URL(file, directory), "utf8"));
+    }
+  }
+  const tag = "v0.1.13-nightly.20261125.5258";
+  assert.throws(
+    () => validateUpstreamHighlight(tag, `[Release](https://github.com/pingdotgg/t3code/releases/tag/${tag})`),
+    /Remove the generated upstream release link/,
+  );
 });
 
 test("assembly replays each stacked range once and rejects a stale parent", (t) => {
@@ -74,4 +90,41 @@ test("assembly replays each stacked range once and rejects a stale parent", (t) 
     source.patches[0],
     { ...source.patches[1], base },
   ] }), /declared parent's pinned commit/);
+});
+
+test("catalog check discovers pinned locales and checks only G Code's new keys", (t) => {
+  const candidate = mkdtempSync(join(tmpdir(), "gcode-catalog-test-"));
+  t.after(() => rmSync(candidate, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-C", candidate, ...args], { encoding: "utf8" }).trim();
+  git("init", "-qb", "main");
+  git("config", "user.name", "Fixture");
+  git("config", "user.email", "fixture@example.com");
+  git("config", "commit.gpgsign", "false");
+
+  const folder = join(candidate, "apps/web/src/i18n/translations");
+  mkdirSync(folder, { recursive: true });
+  function commit(english, polish) {
+    writeFileSync(join(folder, "en.json"), english);
+    writeFileSync(join(folder, "pl.json"), polish);
+    git("add", "apps");
+    git("commit", "-qm", "catalog fixture");
+    return git("rev-parse", "HEAD");
+  }
+
+  const upstream = commit('{"upstream":"An upstream gap"}', '{}');
+  commit('{"upstream":"An upstream gap","new":"New"}', '{}');
+  assert.throws(() => checkCatalogs(candidate, upstream), /pl\.json is missing G Code translation keys: new/);
+
+  commit('{"upstream":"An upstream gap","new":"New"}', '{"new":["[ {", {"i":1}, {"i":2}]}');
+  checkCatalogs(candidate, upstream);
+
+  commit('{"upstream":"An upstream gap","new":"New"}', JSON.stringify({ new: "a".repeat(1024 * 1024) }));
+  checkCatalogs(candidate, upstream);
+
+  commit('{"upstream":"An upstream gap","new":"New"}', String.raw`{"new":"Nowe","n\u0065w":"Nowe"}`);
+  assert.throws(() => checkCatalogs(candidate, upstream), /Duplicate translation key "new".*pl\.json/);
+
+  git("rm", "apps/web/src/i18n/translations/pl.json");
+  git("commit", "-qm", "remove pinned locale");
+  assert.throws(() => checkCatalogs(candidate, upstream), /Missing translation catalog .*pl\.json/);
 });
