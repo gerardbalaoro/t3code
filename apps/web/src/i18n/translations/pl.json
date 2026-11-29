@@ -13337,5 +13337,10 @@
   "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
   "052cfecdebf6081d": "Nowy folder",
   "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
-  "117072c3108e16ff": "Nowy folder"
+  "117072c3108e16ff": "Nowy folder",
+  "90ae7b89b1e90bf1": "W nowym terminalu najpierw uruchamia się polecenie gcode z lokalizacji {path}. Usuń je, aby używać tego polecenia.",
+  "b809cbe6295abf97": "Nie udało się dodać polecenia gcode do zmiennej PATH",
+  "8603b14caccb672c": "Polecenie gcode",
+  "ccf9b9f3089a07b2": "Nie udało się odczytać stanu polecenia gcode.",
+  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
 }
