@@ -13173,5 +13173,53 @@
   "236911500e5aff7c": "Agenci ciągle czekają, aż system zwolni pamięć.",
   "81aafe06d7fede9a": "Miejsce, w którym T3 Code trzyma dane i worktree",
   "9429f8ff8866edac": "CPU",
-  "79a21371b8db96da": "Praca czeka na wolny procesor lub na dysk, więc agenci działają wolno."
+  "79a21371b8db96da": "Praca czeka na wolny procesor lub na dysk, więc agenci działają wolno.",
+  "d83e2ecc6c831f72": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
+  "cd6cdd50959aed9c": [
+    "Wprowadź ścieżkę względem ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Brakujące foldery zostaną utworzone."
+  ],
+  "23158ae6eacf4736": "Ścieżka pliku",
+  "6a1f875982918d7e": "Tworzenie plików jest niedostępne w tym połączeniu.",
+  "a9259586993dea80": "Tworzenie…",
+  "baaf07d893736ec8": "Utwórz",
+  "1f3abea230ca5224": "Nie udało się zmienić elementu. Spróbuj ponownie.",
+  "d623e937acd85cfe": "Zmień nazwę folderu",
+  "571baa956c2e551a": "Zmień nazwę pliku",
+  "bf919920ecc83b13": "Usuń folder",
+  "65b1d31fd5ed3cf3": "Usuń plik",
+  "fd8e23000dcf1e37": [
+    "Usunąć trwale „",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” wraz z całą zawartością? Tej operacji nie można cofnąć."
+  ],
+  "05e685e0091c42c8": [
+    "Usunąć trwale „",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? Tej operacji nie można cofnąć."
+  ],
+  "ed37ec213f383c3e": "Zapisz lub odrzuć zmiany w otwartym pliku przed zmianą pliku lub jego folderu.",
+  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
+  "4ded69266072369e": "Przetwarzanie…",
+  "9b20df3e21a3d401": "Zmień nazwę",
+  "aba29e77e52bca46": "Usuń",
+  "cb47b5907e24179f": "Nowy plik",
+  "da49b8271b9dffa0": "Usuń",
+  "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
+  "052cfecdebf6081d": "Nowy folder",
+  "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
+  "117072c3108e16ff": "Nowy folder"
 }
