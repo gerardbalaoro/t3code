@@ -39,7 +39,7 @@ jobs:
             test -f "$candidate/.github/workflows/gcode-build.yml"
             node release/check-catalogs.mjs "$candidate" "$(jq -r .source.upstream.commit "$record")"
           elif grep -qE '^(release/source\.json|release/upstream/|\.changeset/.*\.md$)' <<< "$files"; then
-            if grep -Fxq release/source.json <<< "$files" || [ "$(node release/version.mjs pending)" != 0 ]; then
+            if grep -qE '^(release/source\.json$|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/version.mjs pending)" != 0 ]; then
               git update-ref refs/heads/main "$BASE"
               npm ci --ignore-scripts
               node release/version.mjs validate

@@ -29,7 +29,7 @@ function readCatalogKeys(text, path) {
 
 export function checkCatalogs(directory, upstream) {
   if (!shaPattern.test(upstream)) throw new Error("Expected the full pinned upstream commit.");
-  const git = (...args) => execFileSync("git", ["-C", directory, ...args], { encoding: "utf8" });
+  const git = (...args) => execFileSync("git", ["-C", directory, ...args], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   const list = (ref) => git("ls-tree", "-r", "-z", "--name-only", ref, "--", "apps")
     .split("\0").filter((path) => catalogPath.test(path));
   const original = new Set(list(upstream));
