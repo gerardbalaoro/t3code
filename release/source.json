@@ -19,7 +19,7 @@
       "branch": "feat/workspace-tabs-release",
       "parent": "feature/create-files-nightly",
       "base": "ecaa0ad8bb9236ddf2b830c7d38ff5e191539269",
-      "commit": "26a6126fa05fbcf0bc85230d9280dd9e541fddc7"
+      "commit": "52b95b39a84c7764194f1491285e04e0adf0872d"
     },
     {
       "branch": "dev/patch",
