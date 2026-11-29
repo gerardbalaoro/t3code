@@ -118,6 +118,9 @@ test("catalog check discovers pinned locales and checks only G Code's new keys",
   commit('{"upstream":"An upstream gap","new":"New"}', '{"new":["[ {", {"i":1}, {"i":2}]}');
   checkCatalogs(candidate, upstream);
 
+  commit('{"upstream":"An upstream gap","new":"New"}', JSON.stringify({ new: "a".repeat(1024 * 1024) }));
+  checkCatalogs(candidate, upstream);
+
   commit('{"upstream":"An upstream gap","new":"New"}', String.raw`{"new":"Nowe","n\u0065w":"Nowe"}`);
   assert.throws(() => checkCatalogs(candidate, upstream), /Duplicate translation key "new".*pl\.json/);
 
