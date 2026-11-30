@@ -119,7 +119,7 @@ it.effect(
       );
       assert.equal(
         unauthenticated.message,
-        "No published preview release was found. If it's behind auth, run `t3 update --channel preview --github-token $(gh auth token)`.",
+        "No published preview release was found. If it's behind auth, run `gcode update --channel preview --github-token $(gh auth token)`.",
       );
 
       const rejected = yield* resolveNewestVersion("preview", "bad-token").pipe(
@@ -967,7 +967,7 @@ it.layer(NodeServices.layer)("gcode update checks the database before switching"
 
       assert.equal(
         error.message,
-        "No release archive was found for t3@99.0.0. If it's behind auth, run `t3 update 99.0.0 --yes --github-token $(gh auth token)`.",
+        "No release archive was found for gcode@99.0.0. If it's behind auth, run `gcode update 99.0.0 --yes --github-token $(gh auth token)`.",
       );
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
