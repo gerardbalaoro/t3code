@@ -1,7 +1,7 @@
 {
   "upstream": {
-    "tag": "v0.1.14-nightly.20261130.5479",
-    "commit": "9c5dea3b06f06f9882537fff85c97566fbf15892"
+    "tag": "v0.1.14-nightly.20261130.5492",
+    "commit": "801da69aafe4fbd6f99c25451e00376b4782440a"
   },
   "patches": [
     {
