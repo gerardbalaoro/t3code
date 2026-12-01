@@ -1,0 +1,80 @@
+name: Validate G Code release inputs
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Check release inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run readme:check
+      - run: npm test
+      - name: Validate changes to release inputs
+        id: inputs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files="$(git diff --name-only "$BASE" HEAD)"
+          if grep -qE '^(release/source\.json$|patches/)' <<< "$files" ||
+             grep -Fxq .github/workflows/release-check.yml <<< "$files"; then
+            typecheck=true
+          else
+            typecheck=false
+          fi
+
+          if grep -qE '^release/versions/' <<< "$files"; then
+            node release/scripts/version.mjs verify
+            record="release/versions/$(jq -r .version package.json).json"
+            candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
+            node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$record"
+            test -f "$candidate/.github/workflows/gcode-build.yml"
+            node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .source.upstream.commit "$record")"
+          elif [ "$typecheck" = true ] || grep -qE '^(release/source\.json|release/upstream/|\.changeset/.*\.md$)' <<< "$files"; then
+            if grep -qE '^(release/source\.json$|patches/|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/scripts/version.mjs pending)" != 0 ]; then
+              git update-ref refs/heads/dev "$BASE"
+              node release/scripts/version.mjs validate
+            fi
+            candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
+            source="$(node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git")"
+            node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .upstream.commit release/source.json)"
+            printf 'Assembled source: `%s`\n' "$source" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ "$typecheck" = true ]; then
+            echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up the assembled web toolchain
+        if: steps.inputs.outputs.candidate != ''
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          working-directory: ${{ steps.inputs.outputs.candidate }}
+          node-version-file: package.json
+          cache: true
+          run-install: false
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+
+      - name: Typecheck the assembled web app
+        if: steps.inputs.outputs.candidate != ''
+        working-directory: ${{ steps.inputs.outputs.candidate }}
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: |
+          vp install --filter @t3tools/web... --filter @t3tools/monorepo --frozen-lockfile
+          vp run --filter @t3tools/web typecheck
