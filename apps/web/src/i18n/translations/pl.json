@@ -13351,5 +13351,10 @@
       "v": "v"
     },
     "” wraz z całą zawartością? Tej operacji nie można cofnąć."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "W nowym terminalu najpierw uruchamia się polecenie gcode z lokalizacji {path}. Usuń je, aby używać tego polecenia.",
+  "b809cbe6295abf97": "Nie udało się dodać polecenia gcode do zmiennej PATH",
+  "8603b14caccb672c": "Polecenie gcode",
+  "ccf9b9f3089a07b2": "Nie udało się odczytać stanu polecenia gcode.",
+  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
 }

@@ -13350,5 +13350,10 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "Kommandot gcode",
+  "ccf9b9f3089a07b2": "Det gick inte att läsa in statusen för kommandot gcode.",
+  "25654c1fb38a3107": "Baserad på T3 Code {version}"
 }
