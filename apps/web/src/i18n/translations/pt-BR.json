@@ -13295,5 +13295,53 @@
   "987dc6b9898eff50": "Execução do fluxo de trabalho",
   "cc33fdbe7deb587e": "Selecione uma execução primeiro",
   "e3588d60727537d6": "Não foi possível mover a mensagem da fila para o stash",
-  "4cc9772e657ae667": "A mensagem ainda está na fila."
+  "4cc9772e657ae667": "A mensagem ainda está na fila.",
+  "052cfecdebf6081d": "Nova pasta",
+  "05e685e0091c42c8": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? This cannot be undone."
+  ],
+  "117072c3108e16ff": "Nova pasta",
+  "1f3abea230ca5224": "Could not change entry. Try again.",
+  "23158ae6eacf4736": "Caminho do arquivo",
+  "4ded69266072369e": "Trabalhando…",
+  "571baa956c2e551a": "Rename file",
+  "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
+  "65b1d31fd5ed3cf3": "Delete file",
+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
+  "9b20df3e21a3d401": "Renomear",
+  "a85651f4c6c5e449": "Não foi possível criar a pasta. Tente novamente.",
+  "a9259586993dea80": "Criando…",
+  "aba29e77e52bca46": "Excluir",
+  "baaf07d893736ec8": "Criar",
+  "bf919920ecc83b13": "Delete folder",
+  "cb47b5907e24179f": "Novo arquivo",
+  "cd6cdd50959aed9c": [
+    "Enter a path relative to ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Missing folders will be created."
+  ],
+  "d623e937acd85cfe": "Rename folder",
+  "d83e2ecc6c831f72": "Could not create file. Try again.",
+  "da49b8271b9dffa0": "Excluir",
+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
+  "fd8e23000dcf1e37": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” and all its contents? This cannot be undone."
+  ]
 }

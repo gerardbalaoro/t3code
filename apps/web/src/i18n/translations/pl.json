@@ -13303,5 +13303,53 @@
   "987dc6b9898eff50": "Uruchomienie przepływu pracy",
   "cc33fdbe7deb587e": "Najpierw wybierz uruchomienie",
   "e3588d60727537d6": "Nie udało się przenieść wiadomości z kolejki do schowka",
-  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce."
+  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce.",
+  "052cfecdebf6081d": "Nowy folder",
+  "05e685e0091c42c8": [
+    "Usunąć trwale „",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? Tej operacji nie można cofnąć."
+  ],
+  "117072c3108e16ff": "Nowy folder",
+  "1f3abea230ca5224": "Nie udało się zmienić elementu. Spróbuj ponownie.",
+  "23158ae6eacf4736": "Ścieżka pliku",
+  "4ded69266072369e": "Przetwarzanie…",
+  "571baa956c2e551a": "Zmień nazwę pliku",
+  "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
+  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
+  "65b1d31fd5ed3cf3": "Usuń plik",
+  "6a1f875982918d7e": "Tworzenie plików jest niedostępne w tym połączeniu.",
+  "9b20df3e21a3d401": "Zmień nazwę",
+  "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
+  "a9259586993dea80": "Tworzenie…",
+  "aba29e77e52bca46": "Usuń",
+  "baaf07d893736ec8": "Utwórz",
+  "bf919920ecc83b13": "Usuń folder",
+  "cb47b5907e24179f": "Nowy plik",
+  "cd6cdd50959aed9c": [
+    "Wprowadź ścieżkę względem ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Brakujące foldery zostaną utworzone."
+  ],
+  "d623e937acd85cfe": "Zmień nazwę folderu",
+  "d83e2ecc6c831f72": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
+  "da49b8271b9dffa0": "Usuń",
+  "ed37ec213f383c3e": "Zapisz lub odrzuć zmiany w otwartym pliku przed zmianą pliku lub jego folderu.",
+  "fd8e23000dcf1e37": [
+    "Usunąć trwale „",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” wraz z całą zawartością? Tej operacji nie można cofnąć."
+  ]
 }

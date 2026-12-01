@@ -13295,5 +13295,53 @@
   "987dc6b9898eff50": "Workflow-Lauf",
   "cc33fdbe7deb587e": "Wähle zuerst einen Lauf aus",
   "e3588d60727537d6": "Die Nachricht in der Warteschlange konnte nicht in den Stash verschoben werden",
-  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange."
+  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange.",
+  "052cfecdebf6081d": "Neuer Ordner",
+  "05e685e0091c42c8": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? This cannot be undone."
+  ],
+  "117072c3108e16ff": "Neuer Ordner",
+  "1f3abea230ca5224": "Could not change entry. Try again.",
+  "23158ae6eacf4736": "Dateipfad",
+  "4ded69266072369e": "Wird ausgeführt…",
+  "571baa956c2e551a": "Rename file",
+  "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
+  "65b1d31fd5ed3cf3": "Delete file",
+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
+  "9b20df3e21a3d401": "Umbenennen",
+  "a85651f4c6c5e449": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
+  "a9259586993dea80": "Wird erstellt…",
+  "aba29e77e52bca46": "Löschen",
+  "baaf07d893736ec8": "Erstellen",
+  "bf919920ecc83b13": "Delete folder",
+  "cb47b5907e24179f": "Neue Datei",
+  "cd6cdd50959aed9c": [
+    "Enter a path relative to ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Missing folders will be created."
+  ],
+  "d623e937acd85cfe": "Rename folder",
+  "d83e2ecc6c831f72": "Could not create file. Try again.",
+  "da49b8271b9dffa0": "Löschen",
+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
+  "fd8e23000dcf1e37": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” and all its contents? This cannot be undone."
+  ]
 }

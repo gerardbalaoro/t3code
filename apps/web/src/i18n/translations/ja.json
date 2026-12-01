@@ -13231,5 +13231,53 @@
   "987dc6b9898eff50": "ワークフローの実行",
   "cc33fdbe7deb587e": "先に実行を選択してください",
   "e3588d60727537d6": "キュー内のメッセージをスタッシュに移動できませんでした",
-  "4cc9772e657ae667": "メッセージはまだキューにあります。"
+  "4cc9772e657ae667": "メッセージはまだキューにあります。",
+  "052cfecdebf6081d": "新しいフォルダー",
+  "05e685e0091c42c8": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? This cannot be undone."
+  ],
+  "117072c3108e16ff": "新しいフォルダー",
+  "1f3abea230ca5224": "Could not change entry. Try again.",
+  "23158ae6eacf4736": "ファイルパス",
+  "4ded69266072369e": "処理中…",
+  "571baa956c2e551a": "Rename file",
+  "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
+  "65b1d31fd5ed3cf3": "Delete file",
+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
+  "9b20df3e21a3d401": "名前を変更",
+  "a85651f4c6c5e449": "フォルダーを作成できませんでした。もう一度お試しください。",
+  "a9259586993dea80": "作成しています…",
+  "aba29e77e52bca46": "削除",
+  "baaf07d893736ec8": "作成",
+  "bf919920ecc83b13": "Delete folder",
+  "cb47b5907e24179f": "新しいファイル",
+  "cd6cdd50959aed9c": [
+    "Enter a path relative to ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Missing folders will be created."
+  ],
+  "d623e937acd85cfe": "Rename folder",
+  "d83e2ecc6c831f72": "Could not create file. Try again.",
+  "da49b8271b9dffa0": "削除",
+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
+  "fd8e23000dcf1e37": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” and all its contents? This cannot be undone."
+  ]
 }

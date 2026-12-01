@@ -13295,5 +13295,53 @@
   "987dc6b9898eff50": "Exécution du workflow",
   "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution",
   "e3588d60727537d6": "Impossible de déplacer le message en file d’attente vers le stash",
-  "4cc9772e657ae667": "Le message est toujours en file d’attente."
+  "4cc9772e657ae667": "Le message est toujours en file d’attente.",
+  "052cfecdebf6081d": "Nouveau dossier",
+  "05e685e0091c42c8": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "”? This cannot be undone."
+  ],
+  "117072c3108e16ff": "Nouveau dossier",
+  "1f3abea230ca5224": "Could not change entry. Try again.",
+  "23158ae6eacf4736": "Chemin du fichier",
+  "4ded69266072369e": "En cours…",
+  "571baa956c2e551a": "Rename file",
+  "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
+  "65b1d31fd5ed3cf3": "Delete file",
+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
+  "9b20df3e21a3d401": "Renommer",
+  "a85651f4c6c5e449": "Impossible de créer le dossier. Réessayez.",
+  "a9259586993dea80": "Création…",
+  "aba29e77e52bca46": "Supprimer",
+  "baaf07d893736ec8": "Créer",
+  "bf919920ecc83b13": "Delete folder",
+  "cb47b5907e24179f": "Nouveau fichier",
+  "cd6cdd50959aed9c": [
+    "Enter a path relative to ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Missing folders will be created."
+  ],
+  "d623e937acd85cfe": "Rename folder",
+  "d83e2ecc6c831f72": "Could not create file. Try again.",
+  "da49b8271b9dffa0": "Supprimer",
+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
+  "fd8e23000dcf1e37": [
+    "Permanently delete “",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "” and all its contents? This cannot be undone."
+  ]
 }
