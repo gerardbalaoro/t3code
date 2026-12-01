@@ -20,6 +20,7 @@ export function ThreadContextChip(props: {
   projectId?: ProjectId | null;
   copyMarkdown?: string;
   unreadable?: boolean;
+  onOpen?: () => boolean;
 }) {
   const gt = useGT();
   const { environmentId, threadId } = props.record;
@@ -49,8 +50,13 @@ export function ThreadContextChip(props: {
                 to="/$environmentId/$threadId"
                 params={{ environmentId, threadId }}
                 onClick={(event) => {
-                  if (shell?.lineage.sideChat !== true || event.button !== 0) return;
+                  if (event.button !== 0) return;
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (props.onOpen?.()) {
+                    event.preventDefault();
+                    return;
+                  }
+                  if (shell?.lineage.sideChat !== true) return;
                   // A side chat opens as a tab beside its parent, not as its own page.
                   event.preventDefault();
                   void navigate({

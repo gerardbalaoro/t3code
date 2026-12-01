@@ -1,5 +1,6 @@
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
-import { useNavigate } from "@tanstack/react-router";
+import { sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 import { MessagesSquareIcon } from "lucide-react";
 import {
@@ -15,10 +16,12 @@ import { configuredHostedAppUrl } from "../../hostedPairing";
 import { useThreadRefs, useThreadShell } from "../../state/entities";
 import { useConnectedEnvironmentIds, useEnvironmentIdentities } from "../../state/environments";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
-import { openLinkedThreadRead } from "../../lib/sideChatPane";
+import { openLinkedThreadRead, openSideThread } from "../../lib/sideChatPane";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
+import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
+import { buildThreadRouteParams } from "../../threadRoutes";
 import { ContextChip, ContextChipLabel } from "../ContextChip";
 import { UnresolvedChip } from "../contextChipParts";
 import { ThreadContextChip } from "../ThreadContextChip";
@@ -35,6 +38,10 @@ export function MarkdownThreadLink(props: {
   const gt = useGT();
   const messages = useMessages();
   const navigate = useNavigate();
+  const router = useRouter();
+  const loadFamily = useAtomQueryRunner(orchestrationEnvironment.threadFamily, {
+    reportFailure: false,
+  });
   const trigger = useSideThreadTrigger();
   const panelRef = props.threadRef ?? null;
   const candidates = threadLinkCandidates(props.link, props.environmentId);
@@ -131,10 +138,54 @@ export function MarkdownThreadLink(props: {
   }
   const ref = resolved?.ref ?? writtenRef;
   const title = resolved?.metadata.title.trim() || props.label || gt("Thread");
+  const openFromThread = () => {
+    if (
+      panelRef === null ||
+      ref.environmentId !== panelRef.environmentId ||
+      ref.threadId === panelRef.threadId
+    )
+      return false;
+
+    const navigateTo = (target: ScopedThreadRef) => {
+      void navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(target) });
+    };
+    const openTab = () =>
+      openSideThread({
+        threadRef: ref,
+        panelRef,
+        intent: "primary",
+        navigate: navigateTo,
+      });
+    if (written !== null) {
+      if (sideThreadKindOf(written) === null) {
+        return false;
+      }
+      openTab();
+      return true;
+    }
+
+    // Settled children can be omitted from the shell. Read their lineage before routing.
+    const location = router.latestLocation;
+    void loadFamily({
+      environmentId: ref.environmentId,
+      input: { threadId: ref.threadId },
+    }).then((result) => {
+      if (router.latestLocation !== location) return;
+      const shell =
+        result._tag === "Success"
+          ? result.value.threads.find((thread) => thread.id === ref.threadId)
+          : undefined;
+      if (sideThreadKindOf(shell) !== null) openTab();
+      else navigateTo(ref);
+    });
+    return true;
+  };
+
   return (
     <ThreadContextChip
       record={{ ...ref, title }}
       projectId={resolved?.metadata.projectId ?? null}
+      onOpen={openFromThread}
       copyMarkdown={formatHostedThreadLink(ref, title, configuredHostedAppUrl())}
     />
   );

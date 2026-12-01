@@ -43,6 +43,7 @@ import {
   sharedPullRequestSummaryAtom,
   useSharedPullRequestSummary,
 } from "~/state/pullRequests";
+import { type SurfacePlacement, withSurfacePlacement } from "~/rightPanelStore";
 import { usePullRequestIntentPrefetch } from "./usePullRequestIntentPrefetch";
 import { cn } from "~/lib/utils";
 import { useShortcutModifierState } from "~/shortcutModifierState";
@@ -110,6 +111,7 @@ function LinkRowImpl({
   line,
   threadRef,
   reference,
+  placement,
   speedMode,
   onUnlink,
   onSetWatching,
@@ -119,6 +121,7 @@ function LinkRowImpl({
   line: PullRequestListLine;
   threadRef: ScopedThreadRef;
   reference: PullRequestRef | null;
+  placement: SurfacePlacement | undefined;
   speedMode: boolean;
   onUnlink: (link: ThreadPullRequestLink) => void;
   onSetWatching: ((link: ThreadPullRequestLink, watching: boolean) => void) | null;
@@ -193,7 +196,9 @@ function LinkRowImpl({
       )}
       <a
         href={link.url}
-        onClick={(event) => openPrLink(event, link.url, threadRef)}
+        onClick={(event) =>
+          withSurfacePlacement(placement, () => openPrLink(event, link.url, threadRef))
+        }
         // Outside drops use the URL; the composer uses this context-chip payload.
         onDragStart={
           snapshot === null
@@ -380,7 +385,11 @@ function LinkRowImpl({
               <LinkIcon className="size-3.5" />
               <T>Copy link</T>
             </MenuItem>
-            <MenuItem onClick={(event) => openPrLink(event, link.url, threadRef)}>
+            <MenuItem
+              onClick={(event) =>
+                withSurfacePlacement(placement, () => openPrLink(event, link.url, threadRef))
+              }
+            >
               <ArrowUpRightIcon className="size-3.5" />
               <T context="verb, open a link">Open</T>
             </MenuItem>
@@ -415,7 +424,13 @@ function latestSyncedAt(links: ReadonlyArray<ThreadPullRequestLink>): string | n
 const lineKey = (line: PullRequestListLine) =>
   `${line.link.host}/${line.link.repository}#${line.link.number}`;
 
-export function ThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
+export function ThreadPullRequestsPanel({
+  threadRef,
+  placement,
+}: {
+  threadRef: ScopedThreadRef;
+  placement?: SurfacePlacement | undefined;
+}) {
   const gt = useGT();
   const configs = useServerConfigs();
   if (configs.get(threadRef.environmentId) === undefined) {
@@ -426,7 +441,7 @@ export function ThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
       />
     );
   }
-  return <EnabledThreadPullRequestsPanel threadRef={threadRef} />;
+  return <EnabledThreadPullRequestsPanel threadRef={threadRef} placement={placement} />;
 }
 
 const linkedOpenCountAtom = Atom.family((key: string) => {
@@ -444,7 +459,13 @@ const linkedOpenCountAtom = Atom.family((key: string) => {
   );
 });
 
-function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
+function EnabledThreadPullRequestsPanel({
+  threadRef,
+  placement,
+}: {
+  threadRef: ScopedThreadRef;
+  placement: SurfacePlacement | undefined;
+}) {
   const gt = useGT();
   const thread = useThreadShell(threadRef);
   const issues = thread?.issues ?? [];
@@ -543,6 +564,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
 
   // Legend rows update only for data/extraData changes; include all external inputs.
   const rowInputs = {
+    placement,
     speedMode,
     references,
     supportsWatch,
@@ -593,6 +615,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
                     threadRef={threadRef}
                     compact={false}
                     mountScope="linked-items"
+                    placement={placement}
                   />
                 </section>
                 {linkCount > 0 ? (
@@ -608,6 +631,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
               line={line}
               threadRef={threadRef}
               reference={references.get(line.link) ?? null}
+              placement={placement}
               speedMode={speedMode}
               onUnlink={handleUnlink}
               onSetWatching={supportsWatch ? handleSetWatching : null}

@@ -797,7 +797,7 @@ export function ThreadRelationshipsPanel(props: {
     });
   };
 
-  // A subagent or side chat of this thread opens beside it or in its place, as the click asks.
+  // A subagent or side chat of this thread opens in the requested workspace tab strip.
   const openSideThreadRow = (threadId: ThreadId, intent: SideThreadOpenIntent) => {
     openSideThread({
       threadRef: scopeThreadRef(props.environmentId, threadId),
