@@ -3,9 +3,12 @@
   "version": "0.2.10",
   "private": true,
   "scripts": {
-    "test": "node --test release/tests/*.test.mjs"
+    "test": "node --test release/tests/*.test.mjs",
+    "readme": "node release/scripts/update-readme.mjs",
+    "readme:check": "node release/scripts/update-readme.mjs --check"
   },
   "devDependencies": {
-    "@changesets/cli": "3.0.3"
+    "@changesets/cli": "3.0.3",
+    "yaml": "2.9.1"
   }
 }

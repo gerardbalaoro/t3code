@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run readme:check
       - run: npm test
       - name: Validate changes to release inputs
         id: inputs
@@ -45,7 +47,6 @@ jobs:
           elif [ "$typecheck" = true ] || grep -qE '^(release/source\.json|release/upstream/|\.changeset/.*\.md$)' <<< "$files"; then
             if grep -qE '^(release/source\.json$|patches/|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/scripts/version.mjs pending)" != 0 ]; then
               git update-ref refs/heads/main "$BASE"
-              npm ci --ignore-scripts
               node release/scripts/version.mjs validate
             fi
             candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
