@@ -1,11 +1,8 @@
-name: G Code release inputs
+name: Validate G Code release inputs
 
 on:
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "8,23,38,53 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,7 +10,6 @@ permissions:
 jobs:
   source:
     name: Check release inputs
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -25,6 +21,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run readme:check
       - run: npm test
       - name: Validate changes to release inputs
         id: inputs
@@ -32,29 +30,28 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           files="$(git diff --name-only "$BASE" HEAD)"
-          if grep -Fxq release/source.json <<< "$files" ||
-             grep -Fxq .github/workflows/release-inputs.yml <<< "$files"; then
+          if grep -qE '^(release/source\.json$|patches/)' <<< "$files" ||
+             grep -Fxq .github/workflows/release-check.yml <<< "$files"; then
             typecheck=true
           else
             typecheck=false
           fi
 
           if grep -qE '^release/versions/' <<< "$files"; then
-            node release/version.mjs verify
+            node release/scripts/version.mjs verify
             record="release/versions/$(jq -r .version package.json).json"
             candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
-            node release/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$record"
+            node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$record"
             test -f "$candidate/.github/workflows/gcode-build.yml"
-            node release/check-catalogs.mjs "$candidate" "$(jq -r .source.upstream.commit "$record")"
+            node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .source.upstream.commit "$record")"
           elif [ "$typecheck" = true ] || grep -qE '^(release/source\.json|release/upstream/|\.changeset/.*\.md$)' <<< "$files"; then
-            if grep -qE '^(release/source\.json$|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/version.mjs pending)" != 0 ]; then
+            if grep -qE '^(release/source\.json$|patches/|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/scripts/version.mjs pending)" != 0 ]; then
               git update-ref refs/heads/main "$BASE"
-              npm ci --ignore-scripts
-              node release/version.mjs validate
+              node release/scripts/version.mjs validate
             fi
             candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
-            source="$(node release/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git")"
-            node release/check-catalogs.mjs "$candidate" "$(jq -r .upstream.commit release/source.json)"
+            source="$(node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git")"
+            node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .upstream.commit release/source.json)"
             printf 'Assembled source: `%s`\n' "$source" >> "$GITHUB_STEP_SUMMARY"
           fi
 
@@ -81,27 +78,3 @@ jobs:
         run: |
           vp install --filter @t3tools/web... --filter @t3tools/monorepo --frozen-lockfile
           vp run --filter @t3tools/web typecheck
-
-  discover:
-    name: Check for an upstream nightly
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Compare the approved base with upstream
-        run: |
-          latest="$(git ls-remote --tags --refs https://github.com/pingdotgg/t3code.git 'v*-nightly.*' |
-            sed 's|.*refs/tags/||' | sort -V | tail -n 1)"
-          [[ -n "$latest" ]]
-          approved="$(jq -r .upstream.tag release/source.json)"
-          {
-            echo "Approved T3 Code base: $approved"
-            echo "Latest T3 Code nightly: $latest"
-            if [[ "$latest" != "$approved" ]]; then
-              echo "Open a dev/* PR to review this upstream update."
-            fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"

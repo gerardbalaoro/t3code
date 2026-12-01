@@ -4,14 +4,14 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { nightlyPattern, readSource, shaPattern } from "./assemble.mjs";
+import { hasPatchSource, nightlyPattern, readSource, shaPattern } from "./assemble.mjs";
 
-const config = new URL("../package.json", import.meta.url);
-const releaseDir = new URL("./", import.meta.url);
-const root = new URL("../", import.meta.url);
+const releaseDir = new URL("../", import.meta.url);
+const root = new URL("../../", import.meta.url);
+const config = new URL("package.json", root);
 const notesPath = (version) => new URL(`versions/${version}.md`, releaseDir);
 const recordPath = (version) => new URL(`versions/${version}.json`, releaseDir);
-const changelog = new URL("../CHANGELOG.md", import.meta.url);
+const changelog = new URL("CHANGELOG.md", root);
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -106,6 +106,9 @@ function prepare() {
   const { changesets, release } = plan();
   const source = readSource();
   const { upstream } = source;
+  if (source.patchFormat === "numbered") {
+    source.patchesCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  }
   const notes = releaseNotes(changesets, upstream.tag, upstreamHighlights(upstream.tag, release.oldVersion));
   changeset("version");
   const version = readJson(config).version;
@@ -140,7 +143,8 @@ function verify(expected) {
   const record = readJson(recordPath(version));
   const { upstream } = record;
   if (record.version !== version || !nightlyPattern.test(upstream?.tag) || !shaPattern.test(upstream?.commit) ||
-      !Array.isArray(record.source?.patches) ||
+      !hasPatchSource(record.source) ||
+      (record.source.patchFormat === "numbered" && !shaPattern.test(record.source.patchesCommit)) ||
       (record.previousVersion !== null &&
         (!versionPattern.test(record.previousVersion) || !existsSync(recordPath(record.previousVersion)))) ||
       record.source.upstream?.tag !== upstream.tag || record.source.upstream?.commit !== upstream.commit ||

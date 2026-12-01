@@ -1,0 +1,2870 @@
+diff --git a/apps/server/src/auth/RpcAuthorization.test.ts b/apps/server/src/auth/RpcAuthorization.test.ts
+index 2319216f64d602b0db2574656b6cb05f38b1ebe0..59a3c452832479e47970498333e8bfe3a9dd5d47 100644
+--- a/apps/server/src/auth/RpcAuthorization.test.ts
++++ b/apps/server/src/auth/RpcAuthorization.test.ts
+@@ -2,6 +2,7 @@ import {
+   AuthEnvironmentMaintainScope,
+   AuthDiagnosticsReadScope,
+   AuthFilesystemReadScope,
++  AuthFilesystemWriteScope,
+   AuthProvidersManageScope,
+   AuthSettingsWriteScope,
+   AuthAccessWriteScope,
+@@ -480,6 +481,88 @@ it.effect.each([WS_METHODS.subscribeVcsBranch, WS_METHODS.subscribeVcsStatus] as
+     }),
+ );
+ 
++it.effect.each([
++  WS_METHODS.projectsCreateFile,
++  WS_METHODS.projectsCreateDirectory,
++  WS_METHODS.projectsRenameEntry,
++  WS_METHODS.projectsDeleteEntry,
++] as const)("authorizes %s only with filesystem write permission", (method) =>
++  Effect.gen(function* () {
++    const group = WsRpcGroup.omit(
++      ...[...WsRpcGroup.requests.keys()].filter(
++        (
++          tag,
++        ): tag is Exclude<
++          keyof typeof RPC_REQUIRED_SCOPES,
++          | typeof WS_METHODS.projectsCreateFile
++          | typeof WS_METHODS.projectsCreateDirectory
++          | typeof WS_METHODS.projectsRenameEntry
++          | typeof WS_METHODS.projectsDeleteEntry
++        > =>
++          tag !== WS_METHODS.projectsCreateFile &&
++          tag !== WS_METHODS.projectsCreateDirectory &&
++          tag !== WS_METHODS.projectsRenameEntry &&
++          tag !== WS_METHODS.projectsDeleteEntry,
++      ),
++    );
++    for (const allowed of [false, true]) {
++      let handled = 0;
++      const client = yield* RpcTest.makeClient(group).pipe(
++        Effect.provide(
++          Layer.mergeAll(
++            group.toLayerHandler(WS_METHODS.projectsCreateFile, () =>
++              Effect.sync(() => {
++                handled++;
++                return { relativePath: "new.txt" };
++              }),
++            ),
++            group.toLayerHandler(WS_METHODS.projectsCreateDirectory, () =>
++              Effect.sync(() => {
++                handled++;
++                return { relativePath: "new.txt" };
++              }),
++            ),
++            group.toLayerHandler(WS_METHODS.projectsRenameEntry, () =>
++              Effect.sync(() => {
++                handled++;
++                return { relativePath: "new.txt" };
++              }),
++            ),
++            group.toLayerHandler(WS_METHODS.projectsDeleteEntry, () =>
++              Effect.sync(() => {
++                handled++;
++                return { relativePath: "new.txt" };
++              }),
++            ),
++            RpcAuthorization.layer(
++              allowed ? [AuthFilesystemWriteScope] : [AuthFilesystemReadScope],
++            ),
++          ),
++        ),
++      );
++      const input = { cwd: "/workspace", relativePath: "new.txt", newRelativePath: "renamed.txt" };
++      const result = yield* method === WS_METHODS.projectsCreateFile ||
++      method === WS_METHODS.projectsCreateDirectory
++        ? client[method](input).pipe(Effect.result)
++        : method === WS_METHODS.projectsRenameEntry
++          ? client[method](input).pipe(Effect.result)
++          : client[method](input).pipe(Effect.result);
++      if (allowed) {
++        expect(result).toMatchObject({ _tag: "Success", success: { relativePath: "new.txt" } });
++      } else {
++        expect(result).toMatchObject({
++          _tag: "Failure",
++          failure: {
++            _tag: "EnvironmentAuthorizationError",
++            requiredPermission: AuthFilesystemWriteScope,
++          },
++        });
++      }
++      expect(handled).toBe(allowed ? 1 : 0);
++    }
++  }).pipe(Effect.scoped),
++);
++
+ describe("settings mutation authorization", () => {
+   const group = WsRpcGroup.omit(
+     ...[...WsRpcGroup.requests.keys()].filter(
+diff --git a/apps/server/src/auth/RpcAuthorization.ts b/apps/server/src/auth/RpcAuthorization.ts
+index ace05fd99f40f2d45f31a700f3fa8373ff87b5d6..ce6022ef2b5180bc4632feba071c4e7a7d288b53 100644
+--- a/apps/server/src/auth/RpcAuthorization.ts
++++ b/apps/server/src/auth/RpcAuthorization.ts
+@@ -191,6 +191,10 @@ export const RPC_REQUIRED_SCOPES = {
+   [WS_METHODS.projectsSearchContents]: AuthFilesystemReadScope,
+   [WS_METHODS.projectsSearchEntries]: AuthFilesystemReadScope,
+   [WS_METHODS.projectsWriteFile]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsCreateFile]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsCreateDirectory]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsRenameEntry]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsDeleteEntry]: AuthFilesystemWriteScope,
+   [WS_METHODS.projectsEnsureScratch]: AuthOrchestrationOperateScope,
+   [WS_METHODS.projectsCreateNew]: AuthOrchestrationOperateScope,
+   [WS_METHODS.shellOpenInEditor]: AuthOrchestrationOperateScope,
+diff --git a/apps/server/src/observability/RpcInstrumentation.ts b/apps/server/src/observability/RpcInstrumentation.ts
+index 02145b9f587a30a0f596b603fd8ead9fa1845daf..ae8f4fbf445048d8f868b611c73ce881bc82ef7c 100644
+--- a/apps/server/src/observability/RpcInstrumentation.ts
++++ b/apps/server/src/observability/RpcInstrumentation.ts
+@@ -202,6 +202,10 @@ const RPC_AGGREGATES = {
+   [WS_METHODS.projectsSearchContents]: "workspace",
+   [WS_METHODS.projectsSearchEntries]: "workspace",
+   [WS_METHODS.projectsWriteFile]: "workspace",
++  [WS_METHODS.projectsCreateFile]: "workspace",
++  [WS_METHODS.projectsCreateDirectory]: "workspace",
++  [WS_METHODS.projectsRenameEntry]: "workspace",
++  [WS_METHODS.projectsDeleteEntry]: "workspace",
+   [WS_METHODS.projectsEnsureScratch]: "orchestration",
+   [WS_METHODS.projectsCreateNew]: "orchestration",
+   [WS_METHODS.projectsCreateFromThread]: "orchestration",
+diff --git a/apps/server/src/workspace/WorkspaceFileSystem.test.ts b/apps/server/src/workspace/WorkspaceFileSystem.test.ts
+index cb16cfba8cd819b0478c8529356e65b4339e073f..e00fe19f9745f182d08d9fe8ca1017e784fda9a0 100644
+--- a/apps/server/src/workspace/WorkspaceFileSystem.test.ts
++++ b/apps/server/src/workspace/WorkspaceFileSystem.test.ts
+@@ -652,6 +652,326 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
+     );
+   });
+ 
++  describe("createFile", () => {
++    it.effect("reports filesystem permission denial without creating a file", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const fs = yield* FileSystem.FileSystem;
++        const cwd = yield* makeTempDir;
++        using _write = vi
++          .spyOn(NodeFSP, "writeFile")
++          .mockRejectedValueOnce(Object.assign(new Error("access denied"), { code: "EACCES" }));
++        expect(
++          yield* service.createFile({ cwd, relativePath: "denied" }).pipe(Effect.flip),
++        ).toMatchObject({ reason: "permission_denied" });
++        expect(yield* fs.readDirectory(cwd)).toEqual([]);
++      }),
++    );
++
++    it.effect("creates an empty file with parents and refreshes cached entries", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const entries = yield* WorkspaceEntries.WorkspaceEntries;
++        const fs = yield* FileSystem.FileSystem;
++        const path = yield* Path.Path;
++        const cwd = yield* makeTempDir;
++        yield* entries.list({ cwd });
++        expect(yield* service.createFile({ cwd, relativePath: "new/nested/file.ts" })).toEqual({
++          relativePath: "new/nested/file.ts",
++        });
++        expect(yield* fs.readFileString(path.join(cwd, "new/nested/file.ts"))).toBe("");
++        expect((yield* entries.list({ cwd })).entries).toContainEqual(
++          expect.objectContaining({ path: "new/nested/file.ts", kind: "file" }),
++        );
++      }),
++    );
++
++    it.effect("refuses an existing file or directory without changing contents", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const fs = yield* FileSystem.FileSystem;
++        const path = yield* Path.Path;
++        const cwd = yield* makeTempDir;
++        yield* writeTextFile(cwd, "nested/existing.txt", "keep me");
++        for (const relativePath of ["nested/existing.txt", "nested"]) {
++          const error = yield* service.createFile({ cwd, relativePath }).pipe(Effect.flip);
++          expect(error).toMatchObject({ reason: "already_exists" });
++        }
++        expect(yield* fs.readFileString(path.join(cwd, "nested/existing.txt"))).toBe("keep me");
++      }),
++    );
++
++    it.effect("refuses a competing creation after path validation", () =>
++      Effect.gen(function* () {
++        const fs = yield* FileSystem.FileSystem;
++        const path = yield* Path.Path;
++        const cwd = yield* makeTempDir;
++        const target = path.join(cwd, "race.txt");
++        const service = yield* WorkspaceFileSystem.make.pipe(
++          Effect.provideService(
++            FileSystem.FileSystem,
++            FileSystem.FileSystem.of({
++              ...fs,
++              makeDirectory: (directory, options) =>
++                fs
++                  .makeDirectory(directory, options)
++                  .pipe(Effect.tap(() => fs.writeFileString(target, "created by someone else"))),
++            }),
++          ),
++          Effect.provide(layerKnownWorkspacesTest),
++        );
++        expect(
++          yield* service.createFile({ cwd, relativePath: "race.txt" }).pipe(Effect.flip),
++        ).toMatchObject({ reason: "already_exists" });
++        expect(yield* fs.readFileString(target)).toBe("created by someone else");
++      }),
++    );
++
++    it.effect("rejects root, absolute, escaping and git metadata paths", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const fs = yield* FileSystem.FileSystem;
++        const path = yield* Path.Path;
++        const cwd = yield* makeTempDir;
++        const outside = yield* makeTempDir;
++        for (const relativePath of [
++          ".",
++          "",
++          "../escape.txt",
++          path.join(outside, "file"),
++          ".git/config",
++        ]) {
++          const error = yield* service.createFile({ cwd, relativePath }).pipe(Effect.flip);
++          expect(["WorkspacePathOutsideRootError", "WorkspaceFilePathEscapeError"]).toContain(
++            error._tag,
++          );
++        }
++        expect(yield* fs.readDirectory(cwd)).toEqual([]);
++        expect(yield* fs.readDirectory(outside)).toEqual([]);
++      }),
++    );
++
++    it.effect("rejects unknown workspaces before creating parents", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const fs = yield* FileSystem.FileSystem;
++        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: UNKNOWN_WORKSPACE_PREFIX });
++        expect(
++          yield* service.createFile({ cwd, relativePath: "new/file" }).pipe(Effect.flip),
++        ).toBeInstanceOf(KnownWorkspaces.UnknownWorkspaceError);
++        expect(yield* fs.readDirectory(cwd)).toEqual([]);
++      }),
++    );
++
++    it.effect.skipIf(!symlinksSupported)(
++      "rejects symlink escapes and existing symlink targets",
++      () =>
++        Effect.gen(function* () {
++          const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++          const fs = yield* FileSystem.FileSystem;
++          const path = yield* Path.Path;
++          const cwd = yield* makeTempDir;
++          const outside = yield* makeTempDir;
++          yield* writeTextFile(cwd, "existing", "keep me");
++          yield* fs.symlink(outside, path.join(cwd, "escape"));
++          yield* fs.symlink(path.join(cwd, "existing"), path.join(cwd, "alias"));
++          expect(
++            yield* service.createFile({ cwd, relativePath: "escape/file" }).pipe(Effect.flip),
++          ).toBeInstanceOf(WorkspaceFileSystem.WorkspaceFilePathEscapeError);
++          expect(
++            yield* service.createFile({ cwd, relativePath: "alias" }).pipe(Effect.flip),
++          ).toMatchObject({ reason: "already_exists" });
++          expect(yield* fs.readFileString(path.join(cwd, "existing"))).toBe("keep me");
++          expect(yield* fs.readDirectory(outside)).toEqual([]);
++        }),
++    );
++  });
++
++  describe("createDirectory", () => {
++    it.effect("lists the new empty folder and rejects an occupied path", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const entries = yield* WorkspaceEntries.WorkspaceEntries;
++        const fs = yield* FileSystem.FileSystem;
++        const path = yield* Path.Path;
++        const cwd = yield* makeTempDir;
++        yield* writeTextFile(cwd, "existing.txt", "keep me");
++        yield* entries.list({ cwd, directoryPath: "" });
++        const relativePath = "new/nested";
++        expect(yield* service.createDirectory({ cwd, relativePath })).toEqual({ relativePath });
++        expect(yield* fs.readDirectory(path.join(cwd, relativePath))).toEqual([]);
++        expect((yield* entries.list({ cwd, directoryPath: "new" })).entries).toContainEqual(
++          expect.objectContaining({ path: relativePath, kind: "directory" }),
++        );
++        for (const occupied of ["new/nested", "existing.txt"]) {
++          expect(
++            yield* service.createDirectory({ cwd, relativePath: occupied }).pipe(Effect.flip),
++          ).toMatchObject({ reason: "already_exists" });
++        }
++        expect(yield* fs.readFileString(path.join(cwd, "existing.txt"))).toBe("keep me");
++      }),
++    );
++
++    it.effect("reports a collision when two requests create the same folder", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const cwd = yield* makeTempDir;
++        const create = service.createDirectory({ cwd, relativePath: "same" }).pipe(Effect.result);
++        const results = yield* Effect.all([create, create], { concurrency: "unbounded" });
++        expect(results.filter((result) => result._tag === "Success")).toHaveLength(1);
++        expect(results.find((result) => result._tag === "Failure")).toMatchObject({
++          failure: { reason: "already_exists" },
++        });
++      }),
++    );
++  });
++
++  describe("entry mutations", () => {
++    it.effect(
++      "renames files, creates destination parents, allows case changes and refreshes entries",
++      () =>
++        Effect.gen(function* () {
++          const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++          const entries = yield* WorkspaceEntries.WorkspaceEntries;
++          const fs = yield* FileSystem.FileSystem;
++          const path = yield* Path.Path;
++          const cwd = yield* makeTempDir;
++          yield* writeTextFile(cwd, "file.txt", "keep");
++          yield* entries.list({ cwd });
++          for (const [relativePath, newRelativePath] of [
++            ["file.txt", "other.txt"],
++            ["other.txt", "new/nested/file.txt"],
++            ["new/nested/file.txt", "new/nested/FILE.txt"],
++          ]) {
++            expect(
++              yield* service.renameEntry({
++                cwd,
++                relativePath: relativePath!,
++                newRelativePath: newRelativePath!,
++              }),
++            ).toEqual({ relativePath: newRelativePath });
++          }
++          expect(yield* fs.readFileString(path.join(cwd, "new/nested/FILE.txt"))).toBe("keep");
++          expect((yield* entries.list({ cwd })).entries).toContainEqual(
++            expect.objectContaining({ path: "new/nested/FILE.txt" }),
++          );
++          yield* service.deleteEntry({ cwd, relativePath: "new/nested/FILE.txt" });
++          yield* writeTextFile(cwd, "new/child/file", "delete");
++          yield* service.deleteEntry({ cwd, relativePath: "new" });
++          expect(yield* fs.readDirectory(cwd)).toEqual([]);
++          expect((yield* entries.list({ cwd })).entries).toEqual([]);
++        }),
++    );
++
++    it.effect("reports permission errors for rename and delete", () =>
++      Effect.gen(function* () {
++        const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++        const cwd = yield* makeTempDir;
++        yield* writeTextFile(cwd, "file", "keep");
++        const denied = Object.assign(new Error("access denied"), { code: "EACCES" });
++        using _rename = vi.spyOn(NodeFSP, "rename").mockRejectedValueOnce(denied);
++        expect(
++          yield* service
++            .renameEntry({ cwd, relativePath: "file", newRelativePath: "new" })
++            .pipe(Effect.flip),
++        ).toMatchObject({ reason: "permission_denied" });
++        using _remove = vi.spyOn(NodeFSP, "rm").mockRejectedValueOnce(denied);
++        expect(
++          yield* service.deleteEntry({ cwd, relativePath: "file" }).pipe(Effect.flip),
++        ).toMatchObject({ reason: "permission_denied" });
++      }),
++    );
++
++    it.effect(
++      "refuses overwrites, self moves, roots, metadata, missing entries and unknown workspaces",
++      () =>
++        Effect.gen(function* () {
++          const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++          const fs = yield* FileSystem.FileSystem;
++          const path = yield* Path.Path;
++          const cwd = yield* makeTempDir;
++          yield* writeTextFile(cwd, "folder/file", "keep");
++          yield* writeTextFile(cwd, "existing", "existing");
++          expect(
++            yield* service
++              .renameEntry({ cwd, relativePath: "folder/file", newRelativePath: "existing" })
++              .pipe(Effect.flip),
++          ).toMatchObject({ reason: "already_exists" });
++          expect(
++            yield* service
++              .renameEntry({ cwd, relativePath: "folder", newRelativePath: "folder/new/child" })
++              .pipe(Effect.flip),
++          ).toMatchObject({ reason: "invalid_path" });
++          for (const relativePath of [".", "", "../escape", ".git", ".git/config"]) {
++            expect(
++              yield* service.deleteEntry({ cwd, relativePath }).pipe(Effect.flip),
++            ).toBeDefined();
++            expect(
++              yield* service
++                .renameEntry({ cwd, relativePath, newRelativePath: "renamed" })
++                .pipe(Effect.flip),
++            ).toBeDefined();
++            expect(
++              yield* service
++                .renameEntry({ cwd, relativePath: "folder", newRelativePath: relativePath })
++                .pipe(Effect.flip),
++            ).toBeDefined();
++          }
++          for (const operation of [
++            service.deleteEntry({ cwd, relativePath: "missing" }),
++            service.renameEntry({ cwd, relativePath: "missing", newRelativePath: "new" }),
++          ])
++            expect(yield* operation.pipe(Effect.flip)).toMatchObject({ reason: "not_found" });
++          const unknown = yield* fs.makeTempDirectoryScoped({ prefix: UNKNOWN_WORKSPACE_PREFIX });
++          expect(
++            yield* service.deleteEntry({ cwd: unknown, relativePath: "file" }).pipe(Effect.flip),
++          ).toBeInstanceOf(KnownWorkspaces.UnknownWorkspaceError);
++          expect(
++            yield* service
++              .renameEntry({ cwd: unknown, relativePath: "file", newRelativePath: "new/file" })
++              .pipe(Effect.flip),
++          ).toBeInstanceOf(KnownWorkspaces.UnknownWorkspaceError);
++          expect(yield* fs.readFileString(path.join(cwd, "existing"))).toBe("existing");
++          expect(yield* fs.readFileString(path.join(cwd, "folder/file"))).toBe("keep");
++        }),
++    );
++
++    it.effect.skipIf(!symlinksSupported)(
++      "changes symlinks themselves and refuses symlinked parent escapes",
++      () =>
++        Effect.gen(function* () {
++          const service = yield* WorkspaceFileSystem.WorkspaceFileSystem;
++          const fs = yield* FileSystem.FileSystem;
++          const path = yield* Path.Path;
++          const cwd = yield* makeTempDir;
++          const outside = yield* makeTempDir;
++          yield* writeTextFile(outside, "file", "keep");
++          yield* fs.symlink(outside, path.join(cwd, "link"));
++          for (const operation of [
++            service.deleteEntry({ cwd, relativePath: "link/file" }),
++            service.renameEntry({ cwd, relativePath: "link/file", newRelativePath: "file" }),
++          ])
++            expect(yield* operation.pipe(Effect.flip)).toBeInstanceOf(
++              WorkspaceFileSystem.WorkspaceFilePathEscapeError,
++            );
++          yield* writeTextFile(cwd, "local", "local");
++          expect(
++            yield* service
++              .renameEntry({ cwd, relativePath: "local", newRelativePath: "link/new/file" })
++              .pipe(Effect.flip),
++          ).toBeInstanceOf(WorkspaceFileSystem.WorkspaceFilePathEscapeError);
++          yield* service.renameEntry({ cwd, relativePath: "link", newRelativePath: "renamed" });
++          expect(yield* Effect.promise(() => NodeFSP.readlink(path.join(cwd, "renamed")))).toBe(
++            outside,
++          );
++          yield* service.deleteEntry({ cwd, relativePath: "renamed" });
++          yield* fs.symlink(path.join(outside, "missing"), path.join(cwd, "dangling"));
++          yield* service.deleteEntry({ cwd, relativePath: "dangling" });
++          expect(yield* fs.readFileString(path.join(outside, "file"))).toBe("keep");
++        }),
++    );
++  });
++
+   describe("writeFile", () => {
+     it.effect("rejects writes outside a known workspace", () =>
+       Effect.gen(function* () {
+diff --git a/apps/server/src/workspace/WorkspaceFileSystem.ts b/apps/server/src/workspace/WorkspaceFileSystem.ts
+index d21379b7e08f9e6a1a3f4f52f19876eaaa857d35..f0ebb66deb4ce6a0d896acf64ab130845cac4ce5 100644
+--- a/apps/server/src/workspace/WorkspaceFileSystem.ts
++++ b/apps/server/src/workspace/WorkspaceFileSystem.ts
+@@ -10,6 +10,10 @@ import type {
+   ProjectReadFileResult,
+   ProjectWriteFileInput,
+   ProjectWriteFileResult,
++  ProjectRenameEntryInput,
++  ProjectDeleteEntryInput,
++  ProjectCreateDirectoryInput,
++  ProjectCreateFileInput,
+ } from "@t3tools/contracts";
+ import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
+ import * as HostProcess from "@t3tools/shared/HostProcess";
+@@ -110,6 +114,51 @@ export const WorkspaceFileSystemError = Schema.Union([
+ ]);
+ export type WorkspaceFileSystemError = typeof WorkspaceFileSystemError.Type;
+ 
++export class WorkspaceFileCreationError extends Schema.TaggedError<WorkspaceFileCreationError>()(
++  "WorkspaceFileCreationError",
++  {
++    workspaceRoot: Schema.String,
++    relativePath: Schema.String,
++    reason: Schema.Literals(["already_exists", "permission_denied", "operation_failed"]),
++    cause: Schema.Defect(),
++  },
++) {
++  override get message(): string {
++    switch (this.reason) {
++      case "already_exists":
++        return `A file or folder already exists at '${this.relativePath}'. Choose another path.`;
++      case "permission_denied":
++        return `Permission denied creating '${this.relativePath}'.`;
++      case "operation_failed":
++        return `Could not create '${this.relativePath}'. Check the path and folder permissions.`;
++    }
++  }
++}
++
++export class WorkspaceEntryMutationError extends Schema.TaggedError<WorkspaceEntryMutationError>()(
++  "WorkspaceEntryMutationError",
++  {
++    relativePath: Schema.String,
++    reason: Schema.Literals([
++      "not_found",
++      "already_exists",
++      "permission_denied",
++      "invalid_path",
++      "operation_failed",
++    ]),
++    message: Schema.String,
++    cause: Schema.optional(Schema.Defect()),
++  },
++) {}
++
++type WorkspaceCreationResult = Effect.Effect<
++  ProjectWriteFileResult,
++  | WorkspaceFileSystemError
++  | WorkspaceFileCreationError
++  | WorkspacePaths.WorkspacePathOutsideRootError
++  | KnownWorkspaces.UnknownWorkspaceError
++>;
++
+ export class WorkspaceFileSystem extends Context.Service<
+   WorkspaceFileSystem,
+   {
+@@ -132,6 +181,26 @@ export class WorkspaceFileSystem extends Context.Service<
+       | WorkspacePaths.WorkspacePathOutsideRootError
+       | KnownWorkspaces.UnknownWorkspaceError
+     >;
++    readonly deleteEntry: (
++      input: ProjectDeleteEntryInput,
++    ) => Effect.Effect<
++      ProjectWriteFileResult,
++      | WorkspaceFileSystemError
++      | WorkspaceEntryMutationError
++      | WorkspacePaths.WorkspacePathOutsideRootError
++      | KnownWorkspaces.UnknownWorkspaceError
++    >;
++    readonly renameEntry: (
++      input: ProjectRenameEntryInput,
++    ) => Effect.Effect<
++      ProjectWriteFileResult,
++      | WorkspaceFileSystemError
++      | WorkspaceEntryMutationError
++      | WorkspacePaths.WorkspacePathOutsideRootError
++      | KnownWorkspaces.UnknownWorkspaceError
++    >;
++    readonly createFile: (input: ProjectCreateFileInput) => WorkspaceCreationResult;
++    readonly createDirectory: (input: ProjectCreateDirectoryInput) => WorkspaceCreationResult;
+   }
+ >()("t3/workspace/WorkspaceFileSystem") {}
+ 
+@@ -512,9 +581,10 @@ export const make = Effect.gen(function* () {
+   });
+ 
+   // Resolve existing ancestors and reject dangling links so creation cannot follow symlinks outside root.
+-  const resolveWriteTarget = Effect.fn("WorkspaceFileSystem.resolveWriteTarget")(function* (
+-    input: ProjectWriteFileInput,
+-  ) {
++  const resolveWriteTarget = Effect.fn("WorkspaceFileSystem.resolveWriteTarget")(function* (input: {
++    readonly cwd: string;
++    readonly relativePath: string;
++  }) {
+     const target = yield* workspacePaths.resolveRelativePathWithinRoot({
+       workspaceRoot: input.cwd,
+       relativePath: input.relativePath,
+@@ -651,7 +721,175 @@ export const make = Effect.gen(function* () {
+     return { relativePath: target.relativePath };
+   });
+ 
+-  return WorkspaceFileSystem.of({ getMetadata, readFile, writeFile });
++  const createEntry = (name: string, create: (targetPath: string) => Promise<void>) =>
++    Effect.fn(name)(function* (input: ProjectCreateFileInput) {
++      yield* knownWorkspaces.assertContains(input.cwd);
++      const target = yield* resolveWriteTarget(input);
++      yield* fileSystem
++        .makeDirectory(path.dirname(target.realTargetPath), { recursive: true })
++        .pipe(
++          Effect.mapError(
++            (cause) =>
++              new WorkspaceFileCreationError({
++                workspaceRoot: input.cwd,
++                relativePath: input.relativePath,
++                reason:
++                  cause.reason._tag === "PermissionDenied"
++                    ? "permission_denied"
++                    : "operation_failed",
++                cause,
++              }),
++          ),
++        );
++      yield* Effect.tryPromise({
++        try: () => create(target.realTargetPath),
++        catch: (cause) => {
++          const code = (cause as NodeJS.ErrnoException).code;
++          return new WorkspaceFileCreationError({
++            workspaceRoot: input.cwd,
++            relativePath: input.relativePath,
++            reason:
++              code === "EEXIST"
++                ? "already_exists"
++                : code === "EACCES" || code === "EPERM"
++                  ? "permission_denied"
++                  : "operation_failed",
++            cause,
++          });
++        },
++      });
++      yield* workspaceEntries.refresh(input.cwd);
++      return { relativePath: target.relativePath };
++    });
++
++  // Both operations fail if the target already exists, including when another writer wins the race.
++  const createFile = createEntry("WorkspaceFileSystem.createFile", (targetPath) =>
++    NodeFSP.writeFile(targetPath, "", { flag: "wx" }),
++  );
++  const createDirectory = createEntry("WorkspaceFileSystem.createDirectory", (targetPath) =>
++    NodeFSP.mkdir(targetPath),
++  );
++
++  const entryIO = <A>(relativePath: string, operation: () => Promise<A>) =>
++    Effect.tryPromise({
++      try: operation,
++      catch: (cause) => {
++        const code = (cause as NodeJS.ErrnoException).code;
++        const reason =
++          code === "EINVAL"
++            ? "invalid_path"
++            : code === "ENOENT"
++              ? "not_found"
++              : code === "EEXIST"
++                ? "already_exists"
++                : code === "EACCES" || code === "EPERM"
++                  ? "permission_denied"
++                  : "operation_failed";
++        return new WorkspaceEntryMutationError({
++          relativePath,
++          reason,
++          cause,
++          message:
++            reason === "invalid_path"
++              ? "A folder cannot be moved into itself."
++              : reason === "not_found"
++                ? `No file or folder exists at '${relativePath}'.`
++                : reason === "already_exists"
++                  ? `A file or folder already exists at '${relativePath}'. Choose another path.`
++                  : reason === "permission_denied"
++                    ? `Permission denied changing '${relativePath}'.`
++                    : `Could not change '${relativePath}'. Check the path and folder permissions.`,
++        });
++      },
++    });
++
++  const resolveEntry = Effect.fn("WorkspaceFileSystem.resolveEntry")(function* (
++    input: ProjectDeleteEntryInput,
++  ) {
++    const named = yield* workspacePaths.resolveRelativePathWithinRoot({
++      workspaceRoot: input.cwd,
++      relativePath: input.relativePath,
++    });
++    const parent = path.dirname(named.absolutePath);
++    // Resolve only the parent: the final component may be a symlink to any target.
++    const realParent =
++      parent === path.resolve(input.cwd)
++        ? yield* entryIO(input.relativePath, () => NodeFSP.realpath(parent))
++        : (yield* resolveWriteTarget({
++            cwd: input.cwd,
++            relativePath: path.relative(input.cwd, parent),
++          })).realTargetPath;
++    const realTargetPath = path.join(realParent, path.basename(named.absolutePath));
++    if (
++      yield* entryIO(
++        input.relativePath,
++        async () =>
++          (await isInGitFolder(realTargetPath)) || (await isInGitFolder(named.absolutePath)),
++      )
++    ) {
++      return yield* new WorkspaceEntryMutationError({
++        relativePath: input.relativePath,
++        reason: "invalid_path",
++        message: "Git metadata cannot be renamed or deleted.",
++      });
++    }
++    return { relativePath: named.relativePath, realTargetPath };
++  });
++
++  const renameEntry: WorkspaceFileSystem["Service"]["renameEntry"] = Effect.fn(
++    "WorkspaceFileSystem.renameEntry",
++  )(function* (input) {
++    yield* knownWorkspaces.assertContains(input.cwd);
++    const source = yield* resolveEntry(input);
++    const destination = yield* resolveEntry({ ...input, relativePath: input.newRelativePath });
++    yield* entryIO(input.relativePath, async () => {
++      const stat = await NodeFSP.lstat(source.realTargetPath);
++      const relative = path.relative(source.realTargetPath, destination.realTargetPath);
++      if (
++        stat.isDirectory() &&
++        relative !== "" &&
++        !relative.startsWith(`..${path.sep}`) &&
++        relative !== ".." &&
++        !path.isAbsolute(relative)
++      ) {
++        throw Object.assign(new Error("A folder cannot be moved into itself."), { code: "EINVAL" });
++      }
++      const existing = await NodeFSP.lstat(destination.realTargetPath).catch(
++        (error: NodeJS.ErrnoException) => {
++          if (error.code === "ENOENT") return null;
++          throw error;
++        },
++      );
++      if (existing && (existing.ino !== stat.ino || existing.dev !== stat.dev))
++        throw Object.assign(new Error("Destination exists"), { code: "EEXIST" });
++      await NodeFSP.mkdir(path.dirname(destination.realTargetPath), { recursive: true });
++      await NodeFSP.rename(source.realTargetPath, destination.realTargetPath);
++    });
++    yield* workspaceEntries.refresh(input.cwd);
++    return { relativePath: destination.relativePath };
++  });
++
++  const deleteEntry: WorkspaceFileSystem["Service"]["deleteEntry"] = Effect.fn(
++    "WorkspaceFileSystem.deleteEntry",
++  )(function* (input) {
++    yield* knownWorkspaces.assertContains(input.cwd);
++    const target = yield* resolveEntry(input);
++    yield* entryIO(input.relativePath, () =>
++      NodeFSP.rm(target.realTargetPath, { recursive: true }),
++    );
++    yield* workspaceEntries.refresh(input.cwd);
++    return { relativePath: target.relativePath };
++  });
++
++  return WorkspaceFileSystem.of({
++    getMetadata,
++    readFile,
++    writeFile,
++    createFile,
++    createDirectory,
++    renameEntry,
++    deleteEntry,
++  });
+ });
+ 
+ export const layer = Layer.effect(WorkspaceFileSystem, make);
+diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
+index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fdad4fac046 100644
+--- a/apps/server/src/ws.ts
++++ b/apps/server/src/ws.ts
+@@ -92,6 +92,8 @@ import {
+   ProjectSearchContentsError,
+   ProjectSearchEntriesError,
+   ProjectWriteFileError,
++  ProjectEntryMutationError,
++  ProjectCreateFileError,
+   ProjectMutationError,
+   ProviderUploadFeedbackError,
+   ProviderSetupError,
+@@ -752,6 +754,30 @@ function projectFileFailureContext(
+   }
+ }
+ 
++function projectCreateFailure(
++  input: Pick<ProjectCreateFileError, "cwd" | "relativePath">,
++  cause:
++    | WorkspaceFileSystem.WorkspaceFileCreationError
++    | WorkspaceFileSystem.WorkspaceFileSystemError
++    | WorkspacePaths.WorkspacePathOutsideRootError
++    | KnownWorkspaces.UnknownWorkspaceError,
++) {
++  return new ProjectCreateFileError({
++    ...input,
++    reason:
++      cause._tag === "WorkspaceFileCreationError"
++        ? cause.reason
++        : cause._tag === "UnknownWorkspaceError"
++          ? "unknown_workspace"
++          : cause._tag === "WorkspacePathOutsideRootError" ||
++              cause._tag === "WorkspaceFilePathEscapeError"
++            ? "invalid_path"
++            : "operation_failed",
++    message: cause.message,
++    cause,
++  });
++}
++
+ const PROVIDER_STATUS_DEBOUNCE_MS = 200;
+ 
+ // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
+@@ -2010,6 +2036,9 @@ export const layerWsRpc = (
+           shellThreadFamilies: true,
+           threadLinkMetadata: true,
+           shellOlderSettled: true,
++          workspaceFileCreation: true,
++          workspaceDirectoryCreation: true,
++          workspaceEntryMutations: true,
+           threadResumeCompletionMarker: true,
+           threadSnapshotPagination: true,
+           threadFind: true,
+@@ -3293,6 +3322,54 @@ export const layerWsRpc = (
+                 }),
+             ),
+           ),
++        [WS_METHODS.projectsRenameEntry]: (input) =>
++          workspaceFileSystem.renameEntry(input).pipe(
++            Effect.mapError(
++              (cause) =>
++                new ProjectEntryMutationError({
++                  ...input,
++                  reason:
++                    cause._tag === "WorkspaceEntryMutationError"
++                      ? cause.reason
++                      : cause._tag === "UnknownWorkspaceError"
++                        ? "unknown_workspace"
++                        : cause._tag === "WorkspacePathOutsideRootError" ||
++                            cause._tag === "WorkspaceFilePathEscapeError"
++                          ? "invalid_path"
++                          : "operation_failed",
++                  message: cause.message,
++                  cause,
++                }),
++            ),
++          ),
++        [WS_METHODS.projectsDeleteEntry]: (input) =>
++          workspaceFileSystem.deleteEntry(input).pipe(
++            Effect.mapError(
++              (cause) =>
++                new ProjectEntryMutationError({
++                  ...input,
++                  reason:
++                    cause._tag === "WorkspaceEntryMutationError"
++                      ? cause.reason
++                      : cause._tag === "UnknownWorkspaceError"
++                        ? "unknown_workspace"
++                        : cause._tag === "WorkspacePathOutsideRootError" ||
++                            cause._tag === "WorkspaceFilePathEscapeError"
++                          ? "invalid_path"
++                          : "operation_failed",
++                  message: cause.message,
++                  cause,
++                }),
++            ),
++          ),
++        [WS_METHODS.projectsCreateFile]: (input) =>
++          workspaceFileSystem
++            .createFile(input)
++            .pipe(Effect.mapError((cause) => projectCreateFailure(input, cause))),
++        [WS_METHODS.projectsCreateDirectory]: (input) =>
++          workspaceFileSystem
++            .createDirectory(input)
++            .pipe(Effect.mapError((cause) => projectCreateFailure(input, cause))),
+         [WS_METHODS.projectsWriteFile]: (input) =>
+           workspaceFileSystem.writeFile(input).pipe(
+             Effect.mapError(
+diff --git a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
+index 8b4bb6232287b0ae82986ee8ceee7a64670534e2..f8bf688521adc3854e792ff3797e1ec39097c1c4 100644
+--- a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
++++ b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
+@@ -293,6 +293,9 @@ export function RightPanelSurfaceContent(props: {
+             revealLine={surface.kind === "file" ? (surface.revealLine ?? null) : null}
+             revealRequestId={surface.kind === "file" ? surface.revealRequestId : 0}
+             onOpenFile={files.onOpenFile}
++            onClearSelection={() =>
++              useRightPanelStore.getState().navigateFolder(threadRef, surface.id, "", "")
++            }
+             onNavigateFolder={(relativePath, folderTrail, keepSource) =>
+               useRightPanelStore
+                 .getState()
+diff --git a/apps/web/src/components/files/CreateEntryDialog.tsx b/apps/web/src/components/files/CreateEntryDialog.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e72488a484e41cf837fcc8ad55006f5ad52bcb42
+--- /dev/null
++++ b/apps/web/src/components/files/CreateEntryDialog.tsx
+@@ -0,0 +1,141 @@
++import type { EnvironmentId } from "@t3tools/contracts";
++import * as Cause from "effect/Cause";
++import { T, Var, useGT } from "gt-react";
++import { useId, useState } from "react";
++
++import { Button } from "~/components/ui/button";
++import {
++  Dialog,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogPanel,
++  DialogPopup,
++  DialogTitle,
++} from "~/components/ui/dialog";
++import { Input } from "~/components/ui/input";
++import { projectEnvironment } from "~/state/projects";
++import { useAtomCommand } from "~/state/use-atom-command";
++
++export function CreateEntryDialog({
++  environmentId,
++  cwd,
++  directory,
++  kind,
++  canCreate,
++  onClose,
++  onCreated,
++}: {
++  environmentId: EnvironmentId;
++  cwd: string;
++  directory: string;
++  kind: "file" | "directory";
++  canCreate: boolean;
++  onClose: () => void;
++  onCreated: (relativePath: string) => void;
++}) {
++  const [entryPath, setEntryPath] = useState(directory ? `${directory}/` : "");
++  const [pending, setPending] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++  const gt = useGT();
++  const inputId = useId();
++  const isFolder = kind === "directory";
++  const createEntry = useAtomCommand(
++    isFolder ? projectEnvironment.createDirectory : projectEnvironment.createFile,
++    { reportFailure: false },
++  );
++  const relativePath = entryPath.trim();
++  const canSubmit =
++    canCreate && relativePath !== "" && (!directory || relativePath !== `${directory}/`);
++  const submit = async () => {
++    if (pending || !canSubmit) return;
++    setPending(true);
++    setError(null);
++    const result = await createEntry({
++      environmentId,
++      input: { cwd, relativePath },
++    });
++    setPending(false);
++    if (result._tag === "Success") {
++      onCreated(result.value.relativePath);
++      onClose();
++    } else if (result._tag === "Failure") {
++      const cause = Cause.squash(result.cause);
++      setError(
++        cause instanceof Error
++          ? cause.message
++          : isFolder
++            ? gt("Could not create folder. Try again.")
++            : gt("Could not create file. Try again."),
++      );
++    }
++  };
++  return (
++    <Dialog
++      open
++      onOpenChange={(open) => {
++        if (!open && !pending) onClose();
++      }}
++    >
++      <DialogPopup>
++        <form
++          className="flex min-h-0 flex-col"
++          onSubmit={(event) => {
++            event.preventDefault();
++            void submit();
++          }}
++        >
++          <DialogHeader>
++            <DialogTitle>{isFolder ? <T>New folder</T> : <T>New file</T>}</DialogTitle>
++            <DialogDescription>
++              <T>
++                Enter a path relative to <Var>{cwd}</Var>. Missing folders will be created.
++              </T>
++            </DialogDescription>
++          </DialogHeader>
++          <DialogPanel>
++            <label htmlFor={inputId} className="grid gap-1.5">
++              <span className="text-xs font-medium text-foreground">
++                {isFolder ? <T>Folder path</T> : <T>File path</T>}
++              </span>
++              <Input
++                id={inputId}
++                autoFocus
++                value={entryPath}
++                spellCheck={false}
++                placeholder={isFolder ? "src/example" : "src/example.ts"}
++                disabled={pending}
++                onChange={(event) => {
++                  setEntryPath(event.target.value);
++                  setError(null);
++                }}
++              />
++            </label>
++            {error ? (
++              <p role="alert" className="mt-2 text-xs text-destructive">
++                {error}
++              </p>
++            ) : null}
++            {!canCreate ? (
++              <p role="alert" className="mt-2 text-xs text-destructive">
++                {isFolder ? (
++                  <T>Folder creation is unavailable on this connection.</T>
++                ) : (
++                  <T>File creation is unavailable on this connection.</T>
++                )}
++              </p>
++            ) : null}
++          </DialogPanel>
++          <DialogFooter>
++            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={onClose}>
++              <T>Cancel</T>
++            </Button>
++            <Button type="submit" size="sm" disabled={pending || !canSubmit}>
++              {pending ? <T>Creating…</T> : <T>Create</T>}
++            </Button>
++          </DialogFooter>
++        </form>
++      </DialogPopup>
++    </Dialog>
++  );
++}
+diff --git a/apps/web/src/components/files/EntryMutationDialog.tsx b/apps/web/src/components/files/EntryMutationDialog.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..16572e04ce12f2929a12dea68c30d4b16ee921e0
+--- /dev/null
++++ b/apps/web/src/components/files/EntryMutationDialog.tsx
+@@ -0,0 +1,162 @@
++import type { EnvironmentId } from "@t3tools/contracts";
++import * as Cause from "effect/Cause";
++import { T, Var, useGT } from "gt-react";
++import { useId, useState } from "react";
++
++import { Button } from "~/components/ui/button";
++import {
++  Dialog,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogPanel,
++  DialogPopup,
++  DialogTitle,
++} from "~/components/ui/dialog";
++import { Input } from "~/components/ui/input";
++import { projectEnvironment } from "~/state/projects";
++import { useAtomCommand } from "~/state/use-atom-command";
++
++export function EntryMutationDialog({
++  environmentId,
++  cwd,
++  relativePath,
++  operation,
++  folder,
++  canMutate,
++  hasPendingEdits,
++  onClose,
++  onCompleted,
++}: {
++  environmentId: EnvironmentId;
++  cwd: string;
++  relativePath: string;
++  operation: "rename" | "delete";
++  folder: boolean;
++  canMutate: boolean;
++  hasPendingEdits: boolean;
++  onClose: () => void;
++  onCompleted: (relativePath: string) => void;
++}) {
++  const [filePath, setFilePath] = useState(relativePath);
++  const [pending, setPending] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++  const gt = useGT();
++  const inputId = useId();
++  const renameEntry = useAtomCommand(projectEnvironment.renameEntry, { reportFailure: false });
++  const deleteEntry = useAtomCommand(projectEnvironment.deleteEntry, { reportFailure: false });
++  const submit = async () => {
++    if (pending || !canMutate || hasPendingEdits || !filePath.trim()) return;
++    setPending(true);
++    setError(null);
++    const result =
++      operation === "rename"
++        ? await renameEntry({
++            environmentId,
++            input: { cwd, relativePath, newRelativePath: filePath.trim() },
++          })
++        : await deleteEntry({ environmentId, input: { cwd, relativePath } });
++    setPending(false);
++    if (result._tag === "Success") {
++      onCompleted(result.value.relativePath);
++      onClose();
++    } else if (result._tag === "Failure") {
++      const cause = Cause.squash(result.cause);
++      setError(cause instanceof Error ? cause.message : gt("Could not change entry. Try again."));
++    }
++  };
++  return (
++    <Dialog
++      open
++      onOpenChange={(open) => {
++        if (!open && !pending) onClose();
++      }}
++    >
++      <DialogPopup>
++        <form
++          className="flex min-h-0 flex-col"
++          onSubmit={(event) => {
++            event.preventDefault();
++            void submit();
++          }}
++        >
++          <DialogHeader>
++            <DialogTitle>
++              {operation === "rename"
++                ? folder
++                  ? gt("Rename folder")
++                  : gt("Rename file")
++                : folder
++                  ? gt("Delete folder")
++                  : gt("Delete file")}
++            </DialogTitle>
++            <DialogDescription>
++              {operation === "rename" ? (
++                <T>
++                  Enter a path relative to <Var>{cwd}</Var>. Missing folders will be created.
++                </T>
++              ) : folder ? (
++                <T>
++                  Permanently delete “<Var>{relativePath}</Var>” and all its contents? This cannot
++                  be undone.
++                </T>
++              ) : (
++                <T>
++                  Permanently delete “<Var>{relativePath}</Var>”? This cannot be undone.
++                </T>
++              )}
++            </DialogDescription>
++          </DialogHeader>
++          <DialogPanel>
++            {operation === "rename" ? (
++              <label htmlFor={inputId} className="grid gap-1.5">
++                <span className="text-xs font-medium text-foreground">
++                  <T>Path</T>
++                </span>
++                <Input
++                  id={inputId}
++                  autoFocus
++                  value={filePath}
++                  spellCheck={false}
++                  placeholder="src/example.ts"
++                  disabled={pending}
++                  onChange={(event) => {
++                    setFilePath(event.target.value);
++                    setError(null);
++                  }}
++                />
++              </label>
++            ) : null}
++            {error ? (
++              <p role="alert" className="mt-2 text-xs text-destructive">
++                {error}
++              </p>
++            ) : null}
++            {hasPendingEdits ? (
++              <p role="alert" className="mt-2 text-xs text-destructive">
++                <T>Save or discard the open file’s edits before changing it or its folder.</T>
++              </p>
++            ) : null}
++            {!canMutate ? (
++              <p role="alert" className="mt-2 text-xs text-destructive">
++                <T>This operation is unavailable on this connection.</T>
++              </p>
++            ) : null}
++          </DialogPanel>
++          <DialogFooter>
++            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={onClose}>
++              <T>Cancel</T>
++            </Button>
++            <Button
++              type="submit"
++              size="sm"
++              disabled={pending || !canMutate || hasPendingEdits || !filePath.trim()}
++            >
++              {pending ? <T>Working…</T> : operation === "rename" ? <T>Rename</T> : <T>Delete</T>}
++            </Button>
++          </DialogFooter>
++        </form>
++      </DialogPopup>
++    </Dialog>
++  );
++}
+diff --git a/apps/web/src/components/files/FileBrowserPanel.tsx b/apps/web/src/components/files/FileBrowserPanel.tsx
+index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041bd8b8ded5 100644
+--- a/apps/web/src/components/files/FileBrowserPanel.tsx
++++ b/apps/web/src/components/files/FileBrowserPanel.tsx
+@@ -14,7 +14,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
+ import * as Cause from "effect/Cause";
+ import { T, useGT, useMessages } from "gt-react";
+ import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+-import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
++import { useAtomValue } from "@effect/atom-react";
++import { type MouseEvent, type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
+ 
+ import { Button } from "~/components/ui/button";
+ import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
+@@ -52,6 +53,10 @@ import { useProjectPathSearch } from "~/state/queries";
+ import { isMacPlatform } from "~/lib/utils";
+ import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
+ import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
++import { projectEnvironment } from "~/state/projects";
++import { serverEnvironment } from "~/state/server";
++import { EntryMutationDialog } from "./EntryMutationDialog";
++import { CreateEntryDialog } from "./CreateEntryDialog";
+ 
+ interface FileBrowserPanelProps {
+   environmentId: EnvironmentId;
+@@ -61,6 +66,8 @@ interface FileBrowserPanelProps {
+   selectedPathRevealId: number;
+   onOpenFile: (relativePath: string) => void;
+   onOpenFilePreview?: (relativePath: string) => void;
++  onClearSelection?: (() => void) | undefined;
++  selectedFilePending?: boolean;
+   /** Host-folder entries use absolute paths. Avoid full traversal: disable expand-all and search only
+    * loaded folders. */
+   hostFolder?: boolean;
+@@ -178,6 +185,8 @@ export default function FileBrowserPanel({
+   selectedPathRevealId,
+   onOpenFile,
+   onOpenFilePreview,
++  onClearSelection,
++  selectedFilePending,
+   onRefreshSelectedFile,
+   workspaceMutationId,
+   hostFolder = false,
+@@ -191,6 +200,31 @@ export default function FileBrowserPanel({
+   const composerRef = useComposerHandleContext();
+   const fileContextMenu = useFileContextMenu(environmentId);
+   const downloadFile = useFileDownload(environmentId);
++  const canWrite = useAtomValue(projectEnvironment.createFile.permissionAtom(environmentId));
++  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
++  const canCreateFile = !hostFolder && canWrite && serverConfig?.workspaceFileCreation === true;
++  const canMakeDirectory = useAtomValue(
++    projectEnvironment.createDirectory.permissionAtom(environmentId),
++  );
++  const canCreateFolder =
++    !hostFolder && canMakeDirectory && serverConfig?.workspaceDirectoryCreation === true;
++  const canRename = useAtomValue(projectEnvironment.renameEntry.permissionAtom(environmentId));
++  const canDelete = useAtomValue(projectEnvironment.deleteEntry.permissionAtom(environmentId));
++  const canMutate =
++    !hostFolder && canRename && canDelete && serverConfig?.workspaceEntryMutations === true;
++  const [mutation, setMutation] = useState<{
++    path: string;
++    operation: "rename" | "delete";
++    folder: boolean;
++  } | null>(null);
++  const [creation, setCreation] = useState<{
++    directory: string;
++    kind: "file" | "directory";
++  } | null>(null);
++  const creationItems = [
++    ...(canCreateFile ? [{ id: "new-file" as const, label: gt("New file") }] : []),
++    ...(canCreateFolder ? [{ id: "new-folder" as const, label: gt("New folder") }] : []),
++  ];
+   const {
+     entries: directoryEntries,
+     load,
+@@ -260,6 +294,13 @@ export default function FileBrowserPanel({
+         const clicked = await api.contextMenu.show(
+           [
+             ...(canOpenPreview ? [{ id: "open-preview", label: gt("Open preview") }] : []),
++            ...(entryKinds.get(relativePath) === "directory" ? creationItems : []),
++            ...(canMutate
++              ? [
++                  { id: "rename-entry", label: gt("Rename") },
++                  { id: "delete-entry", label: gt("Delete") },
++                ]
++              : []),
+             ...fileMenuItems,
+             ...(downloadFile && item.kind !== "directory"
+               ? [{ id: "download", label: gt("Download", { $context: "verb, saves a file" }) }]
+@@ -272,6 +313,21 @@ export default function FileBrowserPanel({
+           pointerIsFresh ? pointer.source : undefined,
+         );
+         if (clicked === null) return;
++        if (clicked === "new-file" || clicked === "new-folder") {
++          setCreation({
++            directory: relativePath,
++            kind: clicked === "new-folder" ? "directory" : "file",
++          });
++          return;
++        }
++        if (clicked === "rename-entry" || clicked === "delete-entry") {
++          setMutation({
++            path: relativePath,
++            operation: clicked === "rename-entry" ? "rename" : "delete",
++            folder: entryKinds.get(relativePath) === "directory",
++          });
++          return;
++        }
+         // Open-with submenu ids are absent from the top-level item list.
+         const isFileMenuAction =
+           fileMenuItems.some((entry) => entry.id === clicked) || clicked.startsWith("editor:");
+@@ -325,6 +381,22 @@ export default function FileBrowserPanel({
+     },
+   );
+ 
++  const showBackgroundContextMenu = useStableCallback(async (event: MouseEvent) => {
++    // Tree rows handle the menu first and prevent the browser default.
++    if (event.defaultPrevented || creationItems.length === 0) return;
++    const api = readLocalApi();
++    if (!api) return;
++
++    event.preventDefault();
++    const clicked = await api.contextMenu.show(
++      creationItems,
++      { x: event.clientX, y: event.clientY },
++      contextMenuSourceOf(event),
++    );
++    if (clicked)
++      setCreation({ directory: "", kind: clicked === "new-folder" ? "directory" : "file" });
++  });
++
+   const loadingDirectoriesRef = useRef(loadingDirectories);
+   const revalidateDirectory = useStableCallback(revalidate);
+   const dragMention = createFileTreeDragMentionController(
+@@ -714,6 +786,56 @@ export default function FileBrowserPanel({
+           {gt("{error} Click to retry.", { error: error ?? pathSearch.error })}
+         </button>
+       ) : null}
++      {mutation ? (
++        <EntryMutationDialog
++          environmentId={environmentId}
++          cwd={cwd}
++          relativePath={mutation.path}
++          operation={mutation.operation}
++          folder={mutation.folder}
++          canMutate={canMutate}
++          hasPendingEdits={Boolean(
++            selectedFilePending &&
++            selectedPath &&
++            (selectedPath === mutation.path || selectedPath.startsWith(`${mutation.path}/`)),
++          )}
++          onClose={() => setMutation(null)}
++          onCompleted={(newPath) => {
++            refresh();
++            if (
++              selectedPath &&
++              (selectedPath === mutation.path || selectedPath.startsWith(`${mutation.path}/`))
++            ) {
++              if (mutation.operation === "delete") onClearSelection?.();
++              else onOpenFile(newPath + selectedPath.slice(mutation.path.length));
++            }
++          }}
++        />
++      ) : null}
++      {creation ? (
++        <CreateEntryDialog
++          environmentId={environmentId}
++          cwd={cwd}
++          directory={creation.directory}
++          kind={creation.kind}
++          canCreate={creation.kind === "directory" ? canCreateFolder : canCreateFile}
++          onClose={() => setCreation(null)}
++          onCreated={(relativePath) => {
++            handleSearchValueChange("");
++            refresh();
++            if (creation.kind === "directory") {
++              const segments = relativePath.split("/");
++              for (let i = 1; i < segments.length; i++) {
++                pendingExpandedPaths.add(`${segments.slice(0, i).join("/")}/`);
++              }
++            }
++            void loadFileAncestors(relativePath, (directory) => load(directory, true), {
++              signal: new AbortController().signal,
++            });
++            if (creation.kind === "file") onOpenFile(relativePath);
++          }}
++        />
++      ) : null}
+       {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
+         <div className="px-3 py-1 text-xs text-muted-foreground">
+           <T>More matches available. Refine your search.</T>
+@@ -732,16 +854,19 @@ export default function FileBrowserPanel({
+         </div>
+       )}
+       {hasNoSearchMatches ? (
+-        ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
+-          <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+-            <T>No matching files.</T>
+-          </div>
+-        ) : null
++        <div className="min-h-0 flex-1" onContextMenu={showBackgroundContextMenu}>
++          {ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
++            <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
++              <T>No matching files.</T>
++            </div>
++          ) : null}
++        </div>
+       ) : (
+         <FileTree
+           model={model}
+           aria-label={gt("{projectName} files", { projectName })}
+           className="min-h-0 flex-1 overflow-hidden"
++          onContextMenu={showBackgroundContextMenu}
+           onClickCapture={(event) => {
+             if (
+               event.defaultPrevented ||
+diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
+index fb3d3327e99fe2aaa3dff743c4dd9d0533559688..5e524420d1ec5cd4adbe83021dcb55908228703f 100644
+--- a/apps/web/src/components/files/FilePreviewPanel.tsx
++++ b/apps/web/src/components/files/FilePreviewPanel.tsx
+@@ -167,6 +167,7 @@ interface FilePreviewPanelProps {
+   revealLine: number | null;
+   revealRequestId: number;
+   onOpenFile: (relativePath: string) => void;
++  onClearSelection?: () => void;
+   onNavigateFolder: (relativePath: string, folderTrail: string, keepSource: boolean) => void;
+   /** Retained descendant breadcrumb path after navigating up; see navigateFolder. */
+   folderTrail: string | undefined;
+@@ -1296,6 +1297,7 @@ function FilePreviewPanelContent({
+   revealLine,
+   revealRequestId,
+   onOpenFile,
++  onClearSelection,
+   onNavigateFolder,
+   folderTrail,
+   onPendingChange,
+@@ -2007,6 +2009,8 @@ function FilePreviewPanelContent({
+                   setRenderMarkdownPreferred(true);
+                   onOpenFile(path);
+                 }}
++                onClearSelection={onClearSelection}
++                selectedFilePending={selectedFilePending}
+                 answersPanelFind={!previewPath}
+                 workspaceMutationId={workspaceMutationId}
+                 {...(previewPath
+diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
+index 8b661b90039489fa7cb972d7bc52310918a4e79d..015fd93cec5f7fc3521613909311531edb657f85 100644
+--- a/apps/web/src/i18n/translations/de.json
++++ b/apps/web/src/i18n/translations/de.json
+@@ -3241,7 +3241,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
++      "c": [
++        " ",
++        "auf dem Computer, der diese Seite geöffnet hat"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3253,7 +3256,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
++      "c": [
++        " ",
++        "· wer es ausführt, erhält diesen Zugriff"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
+@@ -13281,5 +13287,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Versucht, nach Pull Requests zu suchen} other {{count}-mal versucht, nach Pull Requests zu suchen}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}",
+   "0ab16faca23d31b4": "An Chat anhängen",
+-  "5fa1bf9356566f49": "Öffne den Chat, aus dem diese Aufnahme stammt, und versuche es erneut."
++  "5fa1bf9356566f49": "Öffne den Chat, aus dem diese Aufnahme stammt, und versuche es erneut.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Dateipfad",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Wird erstellt…",
++  "baaf07d893736ec8": "Erstellen",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Wird ausgeführt…",
++  "9b20df3e21a3d401": "Umbenennen",
++  "aba29e77e52bca46": "Löschen",
++  "cb47b5907e24179f": "Neue Datei",
++  "da49b8271b9dffa0": "Löschen",
++  "a85651f4c6c5e449": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
++  "052cfecdebf6081d": "Neuer Ordner",
++  "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
++  "117072c3108e16ff": "Neuer Ordner"
+ }
+diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
+index 40f70b1157aef0e3f73b5506ed272604c9484207..5ef24782a3ee3269e9f4b253d8f92c6b979dd6bc 100644
+--- a/apps/web/src/i18n/translations/en.json
++++ b/apps/web/src/i18n/translations/en.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "on the computer that opened this page"]
++      "c": [
++        " ",
++        "on the computer that opened this page"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· whoever runs it gets this access"]
++      "c": [
++        " ",
++        "· whoever runs it gets this access"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
+@@ -13289,5 +13295,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Tried to search pull requests} other {Tried to search pull requests {count} times}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
+   "0ab16faca23d31b4": "Attach to chat",
+-  "5fa1bf9356566f49": "Open the chat this capture came from and try again."
++  "5fa1bf9356566f49": "Open the chat this capture came from and try again.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "File path",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Creating…",
++  "baaf07d893736ec8": "Create",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Working…",
++  "9b20df3e21a3d401": "Rename",
++  "aba29e77e52bca46": "Delete",
++  "cb47b5907e24179f": "New file",
++  "da49b8271b9dffa0": "Delete",
++  "a85651f4c6c5e449": "Could not create folder. Try again.",
++  "052cfecdebf6081d": "New folder",
++  "5b3b63d0c9d04238": "Folder creation is unavailable on this connection.",
++  "117072c3108e16ff": "New folder"
+ }
+diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
+index c052a4341e244dc70cb56f8a8916a3cc49aef9b7..a5b61d472bbdcbb82ac0b3be0e1cfdb46c8d7276 100644
+--- a/apps/web/src/i18n/translations/es.json
++++ b/apps/web/src/i18n/translations/es.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "en el ordenador que abrió esta página"]
++      "c": [
++        " ",
++        "en el ordenador que abrió esta página"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quien lo ejecute obtiene este acceso"]
++      "c": [
++        " ",
++        "· quien lo ejecute obtiene este acceso"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
+@@ -13276,5 +13282,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Se intentó buscar pull requests} other {Se intentó buscar pull requests {count} veces}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}",
+   "0ab16faca23d31b4": "Adjuntar al chat",
+-  "5fa1bf9356566f49": "Abre el chat del que procede esta captura e inténtalo de nuevo."
++  "5fa1bf9356566f49": "Abre el chat del que procede esta captura e inténtalo de nuevo.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Ruta del archivo",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Creando…",
++  "baaf07d893736ec8": "Crear",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Trabajando…",
++  "9b20df3e21a3d401": "Cambiar nombre",
++  "aba29e77e52bca46": "Eliminar",
++  "cb47b5907e24179f": "Nuevo archivo",
++  "da49b8271b9dffa0": "Eliminar",
++  "a85651f4c6c5e449": "No se pudo crear la carpeta. Inténtalo de nuevo.",
++  "052cfecdebf6081d": "Nueva carpeta",
++  "5b3b63d0c9d04238": "Esta conexión no permite crear carpetas.",
++  "117072c3108e16ff": "Nueva carpeta"
+ }
+diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
+index 338ac9df7b568d0ceade08eb5c6fd29c64d36ced..d9f96a041bfd372126637f35a4dfe1c75f50a4ca 100644
+--- a/apps/web/src/i18n/translations/fr.json
++++ b/apps/web/src/i18n/translations/fr.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
++      "c": [
++        " ",
++        "sur l’ordinateur qui a ouvert cette page"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
++      "c": [
++        " ",
++        "· quiconque l’exécute obtient cet accès"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
+@@ -13281,5 +13287,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Tentative de recherche de pull requests} other {{count} tentatives de recherche de pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
+   "0ab16faca23d31b4": "Joindre au chat",
+-  "5fa1bf9356566f49": "Ouvrez le chat d’où provient cette capture, puis réessayez."
++  "5fa1bf9356566f49": "Ouvrez le chat d’où provient cette capture, puis réessayez.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Chemin du fichier",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Création…",
++  "baaf07d893736ec8": "Créer",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "En cours…",
++  "9b20df3e21a3d401": "Renommer",
++  "aba29e77e52bca46": "Supprimer",
++  "cb47b5907e24179f": "Nouveau fichier",
++  "da49b8271b9dffa0": "Supprimer",
++  "a85651f4c6c5e449": "Impossible de créer le dossier. Réessayez.",
++  "052cfecdebf6081d": "Nouveau dossier",
++  "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
++  "117072c3108e16ff": "Nouveau dossier"
+ }
+diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
+index f2186a70e4af18bab7af700be5cf8ab0d299eaa8..877788132bc504d5be911b5a976b6a44a5812549 100644
+--- a/apps/web/src/i18n/translations/ja.json
++++ b/apps/web/src/i18n/translations/ja.json
+@@ -3238,7 +3238,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "(このページを開いたコンピューター上)"]
++      "c": [
++        " ",
++        "(このページを開いたコンピューター上)"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3250,7 +3253,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 実行した人にこのアクセス権が付与されます"]
++      "c": [
++        " ",
++        "· 実行した人にこのアクセス権が付与されます"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "自分で開始したばかりのサインインだけを承認してください。",
+@@ -13217,5 +13223,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {プルリクエストの検索を試みました} other {プルリクエストの検索を{count}回試みました}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {プルリクエストを検索中} completed {プルリクエストを検索しました} failed {プルリクエストの検索に失敗しました} declined {プルリクエストの検索が拒否されました} stopped {プルリクエストの検索を停止しました} other {プルリクエストを検索中}}",
+   "0ab16faca23d31b4": "チャットに添付",
+-  "5fa1bf9356566f49": "このキャプチャの元のチャットを開いて、もう一度お試しください。"
++  "5fa1bf9356566f49": "このキャプチャの元のチャットを開いて、もう一度お試しください。",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "ファイルパス",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "作成しています…",
++  "baaf07d893736ec8": "作成",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "処理中…",
++  "9b20df3e21a3d401": "名前を変更",
++  "aba29e77e52bca46": "削除",
++  "cb47b5907e24179f": "新しいファイル",
++  "da49b8271b9dffa0": "削除",
++  "a85651f4c6c5e449": "フォルダーを作成できませんでした。もう一度お試しください。",
++  "052cfecdebf6081d": "新しいフォルダー",
++  "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
++  "117072c3108e16ff": "新しいフォルダー"
+ }
+diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
+index dc823ed1f146851409d773b36ee4eea0fca40497..6c83e0c4931008573c588a10e9a7a779d2978a4f 100644
+--- a/apps/web/src/i18n/translations/ko.json
++++ b/apps/web/src/i18n/translations/ko.json
+@@ -3239,7 +3239,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "(이 페이지를 연 컴퓨터)"]
++      "c": [
++        " ",
++        "(이 페이지를 연 컴퓨터)"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3251,7 +3254,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 실행하는 사람이 이 액세스 권한을 얻습니다"]
++      "c": [
++        " ",
++        "· 실행하는 사람이 이 액세스 권한을 얻습니다"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
+@@ -13214,5 +13220,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {풀 리퀘스트 검색을 시도했습니다} other {풀 리퀘스트 검색을 {count}번 시도했습니다}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}",
+   "0ab16faca23d31b4": "채팅에 첨부",
+-  "5fa1bf9356566f49": "이 캡처를 만든 채팅을 열고 다시 시도하세요."
++  "5fa1bf9356566f49": "이 캡처를 만든 채팅을 열고 다시 시도하세요.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "파일 경로",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "만드는 중…",
++  "baaf07d893736ec8": "만들기",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "작업 중…",
++  "9b20df3e21a3d401": "이름 바꾸기",
++  "aba29e77e52bca46": "삭제",
++  "cb47b5907e24179f": "새 파일",
++  "da49b8271b9dffa0": "삭제",
++  "a85651f4c6c5e449": "폴더를 만들 수 없습니다. 다시 시도하세요.",
++  "052cfecdebf6081d": "새 폴더",
++  "5b3b63d0c9d04238": "이 연결에서는 폴더를 만들 수 없습니다.",
++  "117072c3108e16ff": "새 폴더"
+ }
+diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
+index c7bf939ce4e614c9c82552ca3d0d4ec8259e0f71..a6add75b7c1ef91351fad989c206a1e7a91f3b4c 100644
+--- a/apps/web/src/i18n/translations/pl.json
++++ b/apps/web/src/i18n/translations/pl.json
+@@ -3239,7 +3239,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "na komputerze, który otworzył tę stronę"]
++      "c": [
++        " ",
++        "na komputerze, który otworzył tę stronę"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3251,7 +3254,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· dostęp otrzymuje każdy, kto go uruchamia"]
++      "c": [
++        " ",
++        "· dostęp otrzymuje każdy, kto go uruchamia"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Zatwierdzaj tylko logowanie, które właśnie rozpocząłeś.",
+@@ -13289,5 +13295,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+   "0ab16faca23d31b4": "Załącz do czatu",
+-  "5fa1bf9356566f49": "Otwórz czat, z którego pochodzi ten zrzut ekranu lub nagranie, i spróbuj ponownie."
++  "5fa1bf9356566f49": "Otwórz czat, z którego pochodzi ten zrzut ekranu lub nagranie, i spróbuj ponownie.",
++  "d83e2ecc6c831f72": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
++  "cd6cdd50959aed9c": [
++    "Wprowadź ścieżkę względem ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Brakujące foldery zostaną utworzone."
++  ],
++  "23158ae6eacf4736": "Ścieżka pliku",
++  "6a1f875982918d7e": "Tworzenie plików jest niedostępne w tym połączeniu.",
++  "a9259586993dea80": "Tworzenie…",
++  "baaf07d893736ec8": "Utwórz",
++  "1f3abea230ca5224": "Nie udało się zmienić elementu. Spróbuj ponownie.",
++  "d623e937acd85cfe": "Zmień nazwę folderu",
++  "571baa956c2e551a": "Zmień nazwę pliku",
++  "bf919920ecc83b13": "Usuń folder",
++  "65b1d31fd5ed3cf3": "Usuń plik",
++  "fd8e23000dcf1e37": [
++    "Usunąć trwale „",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” wraz z całą zawartością? Tej operacji nie można cofnąć."
++  ],
++  "05e685e0091c42c8": [
++    "Usunąć trwale „",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? Tej operacji nie można cofnąć."
++  ],
++  "ed37ec213f383c3e": "Zapisz lub odrzuć zmiany w otwartym pliku przed zmianą pliku lub jego folderu.",
++  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
++  "4ded69266072369e": "Przetwarzanie…",
++  "9b20df3e21a3d401": "Zmień nazwę",
++  "aba29e77e52bca46": "Usuń",
++  "cb47b5907e24179f": "Nowy plik",
++  "da49b8271b9dffa0": "Usuń",
++  "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
++  "052cfecdebf6081d": "Nowy folder",
++  "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
++  "117072c3108e16ff": "Nowy folder"
+ }
+diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
+index 4fd3bc4a550e4e3b01c5a4dd758d1653028989b3..4b058a160abb94097778bd7de63adce287476d83 100644
+--- a/apps/web/src/i18n/translations/pt-BR.json
++++ b/apps/web/src/i18n/translations/pt-BR.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "no computador que abriu esta página"]
++      "c": [
++        " ",
++        "no computador que abriu esta página"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quem executar recebe este acesso"]
++      "c": [
++        " ",
++        "· quem executar recebe este acesso"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
+@@ -13281,5 +13287,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Tentou buscar pull requests} other {Tentou buscar pull requests {count} vezes}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+   "0ab16faca23d31b4": "Anexar ao chat",
+-  "5fa1bf9356566f49": "Abra o chat de onde veio esta captura e tente novamente."
++  "5fa1bf9356566f49": "Abra o chat de onde veio esta captura e tente novamente.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Caminho do arquivo",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Criando…",
++  "baaf07d893736ec8": "Criar",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Trabalhando…",
++  "9b20df3e21a3d401": "Renomear",
++  "aba29e77e52bca46": "Excluir",
++  "cb47b5907e24179f": "Novo arquivo",
++  "da49b8271b9dffa0": "Excluir",
++  "a85651f4c6c5e449": "Não foi possível criar a pasta. Tente novamente.",
++  "052cfecdebf6081d": "Nova pasta",
++  "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
++  "117072c3108e16ff": "Nova pasta"
+ }
+diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
+index 0b647eb12b0d40efa30331809be516b3a4ad9efa..d7e33832ce42ed0a271d5d72eafcc914730f6eca 100644
+--- a/apps/web/src/i18n/translations/ru.json
++++ b/apps/web/src/i18n/translations/ru.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "на компьютере, который открыл эту страницу"]
++      "c": [
++        " ",
++        "на компьютере, который открыл эту страницу"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· этот доступ получит любой, кто это запустит"]
++      "c": [
++        " ",
++        "· этот доступ получит любой, кто это запустит"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Подтверждайте только тот вход, который вы только что начали.",
+@@ -13280,5 +13286,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Была попытка поиска пул-реквестов} other {Попыток поиска пул-реквестов: {count}}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Поиск пул-реквестов} completed {Выполнен поиск пул-реквестов} failed {Не удалось выполнить поиск пул-реквестов} declined {Поиск пул-реквестов отклонён} stopped {Поиск пул-реквестов остановлен} other {Поиск пул-реквестов}}",
+   "0ab16faca23d31b4": "Прикрепить к чату",
+-  "5fa1bf9356566f49": "Откройте чат, из которого сделан этот снимок экрана или запись, и повторите попытку."
++  "5fa1bf9356566f49": "Откройте чат, из которого сделан этот снимок экрана или запись, и повторите попытку.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Путь к файлу",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Создание…",
++  "baaf07d893736ec8": "Создать",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Выполняется…",
++  "9b20df3e21a3d401": "Переименовать",
++  "aba29e77e52bca46": "Удалить",
++  "cb47b5907e24179f": "Новый файл",
++  "da49b8271b9dffa0": "Удалить",
++  "a85651f4c6c5e449": "Не удалось создать папку. Попробуйте ещё раз.",
++  "052cfecdebf6081d": "Новая папка",
++  "5b3b63d0c9d04238": "Это подключение не позволяет создавать папки.",
++  "117072c3108e16ff": "Новая папка"
+ }
+diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
+index 9f98e3c7f98af44a563db758234036c440ecbfd0..b6aac064946058977faf19a954ae0da2c090aef4 100644
+--- a/apps/web/src/i18n/translations/sv.json
++++ b/apps/web/src/i18n/translations/sv.json
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "på datorn som öppnade den här sidan"]
++      "c": [
++        " ",
++        "på datorn som öppnade den här sidan"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· den som kör den får den här åtkomsten"]
++      "c": [
++        " ",
++        "· den som kör den får den här åtkomsten"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
+@@ -13288,5 +13294,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+   "0ab16faca23d31b4": "Bifoga i chatten",
+-  "5fa1bf9356566f49": "Öppna chatten som den här skärmbilden eller inspelningen kommer från och försök igen."
++  "5fa1bf9356566f49": "Öppna chatten som den här skärmbilden eller inspelningen kommer från och försök igen.",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "Filsökväg",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Skapar…",
++  "baaf07d893736ec8": "Skapa",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Arbetar…",
++  "9b20df3e21a3d401": "Byt namn",
++  "aba29e77e52bca46": "Ta bort",
++  "cb47b5907e24179f": "Ny fil",
++  "da49b8271b9dffa0": "Ta bort",
++  "a85651f4c6c5e449": "Det gick inte att skapa mappen. Försök igen.",
++  "052cfecdebf6081d": "Ny mapp",
++  "5b3b63d0c9d04238": "Det går inte att skapa mappar via den här anslutningen.",
++  "117072c3108e16ff": "Ny mapp"
+ }
+diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
+index 140967e3f6ac0baf5c226bb0334bb888e2ad2777..4a2792d25984be3a06200b39406a55f4a398aea2 100644
+--- a/apps/web/src/i18n/translations/zh.json
++++ b/apps/web/src/i18n/translations/zh.json
+@@ -3244,7 +3244,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "位于打开此页面的计算机上"]
++      "c": [
++        " ",
++        "位于打开此页面的计算机上"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3256,7 +3259,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 运行它的任何人都会获得此访问权限"]
++      "c": [
++        " ",
++        "· 运行它的任何人都会获得此访问权限"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "请只批准你刚刚发起的登录。",
+@@ -13295,5 +13301,53 @@
+   "bd9130b2a7ca2500": "{count, plural, =1 {已尝试搜索 PR} other {已尝试搜索 PR {count} 次}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {正在搜索 PR} completed {已搜索 PR} failed {搜索 PR 失败} declined {已拒绝搜索 PR} stopped {已停止搜索 PR} other {正在搜索 PR}}",
+   "0ab16faca23d31b4": "附加到聊天",
+-  "5fa1bf9356566f49": "请打开此捕获所属的聊天，然后重试。"
++  "5fa1bf9356566f49": "请打开此捕获所属的聊天，然后重试。",
++  "d83e2ecc6c831f72": "Could not create file. Try again.",
++  "cd6cdd50959aed9c": [
++    "Enter a path relative to ",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    ". Missing folders will be created."
++  ],
++  "23158ae6eacf4736": "文件路径",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "正在创建…",
++  "baaf07d893736ec8": "创建",
++  "1f3abea230ca5224": "Could not change entry. Try again.",
++  "d623e937acd85cfe": "Rename folder",
++  "571baa956c2e551a": "Rename file",
++  "bf919920ecc83b13": "Delete folder",
++  "65b1d31fd5ed3cf3": "Delete file",
++  "fd8e23000dcf1e37": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "” and all its contents? This cannot be undone."
++  ],
++  "05e685e0091c42c8": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "k": "_gt_value_1",
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "处理中…",
++  "9b20df3e21a3d401": "重命名",
++  "aba29e77e52bca46": "删除",
++  "cb47b5907e24179f": "新建文件",
++  "da49b8271b9dffa0": "删除",
++  "a85651f4c6c5e449": "无法创建文件夹。请重试。",
++  "052cfecdebf6081d": "新建文件夹",
++  "5b3b63d0c9d04238": "此连接不支持创建文件夹。",
++  "117072c3108e16ff": "新建文件夹"
+ }
+diff --git a/docs/user/composer.md b/docs/user/composer.md
+index 41788200aa105eb862620c633e7b21204988fc19..32baf0e7888a070572dd00b4fdaef32c36584d2e 100644
+--- a/docs/user/composer.md
++++ b/docs/user/composer.md
+@@ -173,6 +173,19 @@ Select an image or video attachment or link to preview it.
+ 
+ File links point to the file on the environment's machine, so moving or deleting the original breaks the preview—save a copy if you need to keep it.
+ 
++## Create, rename, and delete workspace files
++
++On web and desktop, right-click empty space in **Files** and select **New file** or **New folder**.
++To start inside an existing folder, right-click that folder.
++Enter a workspace-relative path, such as `src/example.ts` or `src/examples`.
++T3 Code creates missing parent folders and opens new files in the editor.
++Existing files remain unchanged.
++
++Creating files or folders requires filesystem write permission and a server that supports the action.
++Files outside the workspace remain read-only.
++
++Right-click a file or folder in **Files** to rename or permanently delete it. Rename accepts a workspace-relative path and creates missing destination folders. It never replaces an existing entry. Deleting a folder also deletes its contents. Save pending edits before changing the open file or its folder. These actions require filesystem write permission and a server that supports them.
++
+ ## Files outside the workspace
+ 
+ Following an agent's file link to a file outside the workspace opens it read-only. External HTML files cannot load neighboring scripts, styles, or images.
+diff --git a/docs/user/remote-access.md b/docs/user/remote-access.md
+index dc7064e0aec6e10f970dea9ea09b38b86a0a9579..edc69cea2f6c8faa95c77029b0b2fbbc5e886977 100644
+--- a/docs/user/remote-access.md
++++ b/docs/user/remote-access.md
+@@ -110,6 +110,8 @@ Manage pairing links and active client sessions in **Settings → Sharing & acce
+ 
+ Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same T3 home, **Open in** still works locally).
+ 
++Use `filesystem:write` to allow creating, editing, renaming, or deleting workspace files and folders.
++
+ ## Troubleshooting
+ 
+ See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
+diff --git a/packages/client-runtime/src/state/commandPermissions.test.ts b/packages/client-runtime/src/state/commandPermissions.test.ts
+index 12b86b2f8b45974d52167bbfd008b8cde5f068e9..f886f8bf730d1a28ad033f47ae10d98dad6cd39d 100644
+--- a/packages/client-runtime/src/state/commandPermissions.test.ts
++++ b/packages/client-runtime/src/state/commandPermissions.test.ts
+@@ -10,6 +10,7 @@ import {
+   AuthAccessReadScope,
+   AuthAccessWriteScope,
+   AuthEnvironmentMaintainScope,
++  AuthFilesystemWriteScope,
+   AuthOrchestrationOperateScope,
+   AuthTerminalOperateScope,
+   AuthOrchestrationReadScope,
+@@ -70,6 +71,40 @@ const setup = Effect.gen(function* () {
+ });
+ 
+ describe("command permissions", () => {
++  it.effect.each([
++    WS_METHODS.projectsCreateFile,
++    WS_METHODS.projectsCreateDirectory,
++    WS_METHODS.projectsRenameEntry,
++    WS_METHODS.projectsDeleteEntry,
++  ] as const)("requires the destination filesystem write grant for %s", (method) =>
++    Effect.scoped(
++      Effect.gen(function* () {
++        const registry = yield* setup;
++        const create = createCommandPermissions(runtime, method);
++        registry.set(sessions(env), AsyncResult.success(grant(true)));
++        expect(registry.get(create.permissionAtom(env))).toBe(false);
++        expect((yield* create.authorize(registry, env).pipe(Effect.flip))._tag).toBe(
++          "EnvironmentAuthorizationError",
++        );
++        registry.set(
++          sessions(env),
++          AsyncResult.success({
++            ...grant(false),
++            scopes: [AuthFilesystemWriteScope],
++            permissions: [AuthFilesystemWriteScope],
++          }),
++        );
++        expect(registry.get(create.permissionAtom(env))).toBe(true);
++        yield* create.authorize(registry, env);
++        registry.set(sessions(other), AsyncResult.success(grant(false)));
++        expect(registry.get(create.permissionAtom(other))).toBe(false);
++        expect((yield* create.authorize(registry, other).pipe(Effect.flip))._tag).toBe(
++          "EnvironmentAuthorizationError",
++        );
++      }),
++    ),
++  );
++
+   it.effect("requires the destination read grant to refresh providers", () =>
+     Effect.gen(function* () {
+       const registry = yield* setup;
+diff --git a/packages/client-runtime/src/state/fileMetadata.ts b/packages/client-runtime/src/state/fileMetadata.ts
+index 88bc3f6fc0a2dcc066b17b28446363a38aa4cd99..26535e2b2937d91c4e3b3b098b80c709eac10ad6 100644
+--- a/packages/client-runtime/src/state/fileMetadata.ts
++++ b/packages/client-runtime/src/state/fileMetadata.ts
+@@ -80,8 +80,14 @@ export function createFileMetadataAtoms<R, E>(
+   const revisions = Atom.family((key: string) =>
+     Atom.make(0).pipe(Atom.withLabel(`file-metadata-revision:${key}`)),
+   );
+-  const revision = (environmentId: EnvironmentId, path: string) =>
+-    revisions(JSON.stringify([environmentId, normalizeProjectPathForComparison(path)]));
++  const observedPaths = new Map<EnvironmentId, Set<string>>();
++  const revision = (environmentId: EnvironmentId, path: string) => {
++    let paths = observedPaths.get(environmentId);
++    if (!paths) observedPaths.set(environmentId, (paths = new Set()));
++    paths.add(path);
++    if (paths.size > METADATA_CACHE_LIMIT) paths.delete(paths.values().next().value!);
++    return revisions(JSON.stringify([environmentId, normalizeProjectPathForComparison(path)]));
++  };
+   const knownEntry = (session: RpcSession, path: string, now: number) => {
+     const key = normalizeProjectPathForComparison(path);
+     const cached = cache.get(session)?.get(key);
+@@ -362,6 +368,10 @@ export function createFileMetadataAtoms<R, E>(
+     rememberFile,
+     seedAfterRead,
+     invalidate,
++    affectedPaths: (environmentId: EnvironmentId, roots: ReadonlyArray<string>) =>
++      [...new Set([...roots, ...(observedPaths.get(environmentId) ?? [])])].filter((path) =>
++        roots.some((root) => path === root || path.startsWith(`${root}/`)),
++      ),
+     refreshPath,
+   };
+ }
+diff --git a/packages/client-runtime/src/state/projectCommands.ts b/packages/client-runtime/src/state/projectCommands.ts
+index 2abd3607de359d087db6dd2960d6896aa3c20136..28153b14941d9b2ffdfa0ec0ac366c0386b893e0 100644
+--- a/packages/client-runtime/src/state/projectCommands.ts
++++ b/packages/client-runtime/src/state/projectCommands.ts
+@@ -1,5 +1,6 @@
+ import { msg } from "gt-i18n";
+ import { type MarkedText, markedTextEnglish } from "../errors/translatable.ts";
++import * as EnvironmentSupervisor from "../connection/supervisor.ts";
+ import {
+   type EnvironmentId,
+   ProjectId,
+@@ -15,12 +16,7 @@ import * as Schema from "effect/Schema";
+ import * as Stream from "effect/Stream";
+ import { Atom, AtomRegistry } from "effect/reactivity";
+ 
+-import {
+-  type EnvironmentRpcInput,
+-  type EnvironmentRpcSuccess,
+-  request,
+-  requestGuarded,
+-} from "../rpc/client.ts";
++import { type EnvironmentRpcInput, request, requestGuarded } from "../rpc/client.ts";
+ import type { EnvironmentProject } from "./models.ts";
+ import {
+   createAtomCommandScheduler,
+@@ -61,8 +57,8 @@ function optimisticProjectFileKey(target: OptimisticProjectFileTarget): string {
+ }
+ 
+ function writtenFilePaths(
+-  input: EnvironmentRpcInput<typeof WS_METHODS.projectsWriteFile>,
+-  result: EnvironmentRpcSuccess<typeof WS_METHODS.projectsWriteFile>,
++  input: { readonly cwd: string; readonly relativePath: string },
++  result: { readonly relativePath: string },
+ ) {
+   return new Set(
+     [result.relativePath, input.relativePath].map((path) =>
+@@ -100,7 +96,7 @@ export function createProjectEnvironmentAtoms<R, E>(
+       Atom.withLabel(`environment-data:projects:optimistic-file:${key}`),
+     ),
+   );
+-  const readFile = createEnvironmentRpcQueryAtomFamily(runtime, {
++  const readFileFamily = createEnvironmentRpcQueryAtomFamily(runtime, {
+     label: "environment-data:projects:read-file",
+     tag: WS_METHODS.projectsReadFile,
+     // A file can change outside this client, so reopening it reads it again. The idle TTL only
+@@ -128,6 +124,37 @@ export function createProjectEnvironmentAtoms<R, E>(
+     key: ({ environmentId, input }: { environmentId: string; input: { projectId: string } }) =>
+       JSON.stringify([environmentId, input.projectId]),
+   };
++  const readTargets = new Map<string, Parameters<typeof readFileFamily>[0]>();
++  const readFile = (target: Parameters<typeof readFileFamily>[0]) => {
++    readTargets.set(JSON.stringify(target), target);
++    if (readTargets.size > 1024) readTargets.delete(readTargets.keys().next().value!);
++    return readFileFamily(target);
++  };
++  const mutationPaths = (
++    environmentId: EnvironmentId,
++    cwd: string,
++    roots: ReadonlyArray<string>,
++  ) => {
++    const relativePaths = new Set(roots);
++    for (const target of readTargets.values()) {
++      if (
++        target.environmentId === environmentId &&
++        target.input.cwd === cwd &&
++        roots.some(
++          (root) =>
++            target.input.relativePath === root || target.input.relativePath.startsWith(`${root}/`),
++        )
++      )
++        relativePaths.add(target.input.relativePath);
++    }
++    return {
++      relativePaths,
++      paths: fileMetadata.affectedPaths(
++        environmentId,
++        [...relativePaths].map((relativePath) => resolveWorkspaceFilePath(relativePath, cwd)),
++      ),
++    };
++  };
+   return {
+     fileMetadata: fileMetadata.metadata,
+     fileMetadataThread: fileMetadata.retainThread,
+@@ -231,6 +258,152 @@ export function createProjectEnvironmentAtoms<R, E>(
+       scheduler: projectScheduler,
+       concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
+     }),
++    renameEntry: createEnvironmentRpcCommand(runtime, {
++      label: "environment-data:projects:renameEntry",
++      tag: WS_METHODS.projectsRenameEntry,
++      scheduler: fileScheduler,
++      concurrency: {
++        mode: "serial",
++        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.cwd]),
++      },
++      execute: Effect.fn("projects.mutateEntry")(function* (input) {
++        const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
++        return yield* requestGuarded(WS_METHODS.projectsRenameEntry, input).pipe(
++          Effect.tap((result) =>
++            Effect.forEach(
++              mutationPaths(supervisor.target.environmentId, input.cwd, [
++                input.relativePath,
++                input.newRelativePath,
++                result.relativePath,
++              ]).paths,
++              fileMetadata.invalidate,
++            ),
++          ),
++        );
++      }),
++      onSuccess: ({ environmentId, input }, registry, result) =>
++        Effect.sync(() => {
++          const affected = mutationPaths(environmentId, input.cwd, [
++            input.relativePath,
++            input.newRelativePath,
++            result.relativePath,
++          ]);
++          for (const path of affected.paths)
++            fileMetadata.refreshPath(environmentId, path, registry);
++          for (const relativePath of affected.relativePaths)
++            for (const allowMissing of [undefined, true])
++              registry.refresh(
++                readFile({
++                  environmentId,
++                  input: {
++                    cwd: input.cwd,
++                    relativePath,
++                    ...(allowMissing ? { allowMissing } : {}),
++                  },
++                }),
++              );
++        }),
++    }),
++    deleteEntry: createEnvironmentRpcCommand(runtime, {
++      label: "environment-data:projects:deleteEntry",
++      tag: WS_METHODS.projectsDeleteEntry,
++      scheduler: fileScheduler,
++      concurrency: {
++        mode: "serial",
++        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.cwd]),
++      },
++      execute: Effect.fn("projects.mutateEntry")(function* (input) {
++        const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
++        return yield* requestGuarded(WS_METHODS.projectsDeleteEntry, input).pipe(
++          Effect.tap((result) =>
++            Effect.forEach(
++              mutationPaths(supervisor.target.environmentId, input.cwd, [
++                input.relativePath,
++                result.relativePath,
++              ]).paths,
++              fileMetadata.invalidate,
++            ),
++          ),
++        );
++      }),
++      onSuccess: ({ environmentId, input }, registry, result) =>
++        Effect.sync(() => {
++          const affected = mutationPaths(environmentId, input.cwd, [
++            input.relativePath,
++            result.relativePath,
++          ]);
++          for (const path of affected.paths)
++            fileMetadata.refreshPath(environmentId, path, registry);
++          for (const relativePath of affected.relativePaths)
++            for (const allowMissing of [undefined, true])
++              registry.refresh(
++                readFile({
++                  environmentId,
++                  input: {
++                    cwd: input.cwd,
++                    relativePath,
++                    ...(allowMissing ? { allowMissing } : {}),
++                  },
++                }),
++              );
++        }),
++    }),
++    createFile: createEnvironmentRpcCommand(runtime, {
++      label: "environment-data:projects:create-file",
++      tag: WS_METHODS.projectsCreateFile,
++      scheduler: fileScheduler,
++      concurrency: {
++        mode: "serial",
++        key: ({ environmentId, input }) =>
++          JSON.stringify([environmentId, input.cwd, input.relativePath]),
++      },
++      execute: (input) =>
++        requestGuarded(WS_METHODS.projectsCreateFile, input).pipe(
++          Effect.tap((result) =>
++            Effect.forEach(writtenFilePaths(input, result), fileMetadata.invalidate),
++          ),
++        ),
++      onSuccess: ({ environmentId, input }, registry, result) =>
++        Effect.sync(() => {
++          for (const path of writtenFilePaths(input, result))
++            fileMetadata.refreshPath(environmentId, path, registry);
++          for (const relativePath of new Set([input.relativePath, result.relativePath])) {
++            for (const allowMissing of [undefined, true]) {
++              registry.refresh(
++                readFile({
++                  environmentId,
++                  input: {
++                    cwd: input.cwd,
++                    relativePath,
++                    ...(allowMissing ? { allowMissing } : {}),
++                  },
++                }),
++              );
++            }
++          }
++        }),
++    }),
++    createDirectory: createEnvironmentRpcCommand(runtime, {
++      label: "environment-data:projects:create-directory",
++      tag: WS_METHODS.projectsCreateDirectory,
++      scheduler: fileScheduler,
++      concurrency: {
++        mode: "serial",
++        key: ({ environmentId, input }) =>
++          JSON.stringify([environmentId, input.cwd, input.relativePath]),
++      },
++      execute: (input) =>
++        requestGuarded(WS_METHODS.projectsCreateDirectory, input).pipe(
++          Effect.tap((result) =>
++            Effect.forEach(writtenFilePaths(input, result), fileMetadata.invalidate),
++          ),
++        ),
++      onSuccess: ({ environmentId, input }, registry, result) =>
++        Effect.sync(() => {
++          for (const path of writtenFilePaths(input, result))
++            fileMetadata.refreshPath(environmentId, path, registry);
++        }),
++    }),
+     writeFile: createEnvironmentRpcCommand(runtime, {
+       label: "environment-data:projects:write-file",
+       tag: WS_METHODS.projectsWriteFile,
+diff --git a/packages/contracts/src/clientRpcPermissions.ts b/packages/contracts/src/clientRpcPermissions.ts
+index 86a5408e7a5a7f68e751f241d78e9ec64cfb3d86..002dc34892d2ad44fda52b330698d4f4e69a785a 100644
+--- a/packages/contracts/src/clientRpcPermissions.ts
++++ b/packages/contracts/src/clientRpcPermissions.ts
+@@ -3,6 +3,7 @@ import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./gi
+ import {
+   AuthAccessWriteScope,
+   AuthEnvironmentMaintainScope,
++  AuthFilesystemWriteScope,
+   AuthOrchestrationOperateScope,
+   AuthOrchestrationReadScope,
+   AuthPreviewOperateScope,
+@@ -23,6 +24,10 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
+   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
+   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,
+   [WS_METHODS.providerMcpSignInComplete]: AuthProvidersManageScope,
++  [WS_METHODS.projectsCreateFile]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsCreateDirectory]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsRenameEntry]: AuthFilesystemWriteScope,
++  [WS_METHODS.projectsDeleteEntry]: AuthFilesystemWriteScope,
+   [WS_METHODS.previewClose]: AuthPreviewOperateScope,
+   // Stopping a server signals its processes, as closing a terminal does.
+   [WS_METHODS.previewStopLocalServer]: AuthTerminalOperateScope,
+diff --git a/packages/contracts/src/project.ts b/packages/contracts/src/project.ts
+index b677e7e3b2c3793d6aa5b9e9030a5665b7a4eb7b..dea8ec4563ef3b87d2e322f46012b889963e1567 100644
+--- a/packages/contracts/src/project.ts
++++ b/packages/contracts/src/project.ts
+@@ -564,6 +564,58 @@ export const ProjectWriteFileResult = Schema.Struct({
+ });
+ export type ProjectWriteFileResult = typeof ProjectWriteFileResult.Type;
+ 
++export const ProjectCreateFileInput = Schema.Struct({
++  cwd: TrimmedNonEmptyString,
++  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
++});
++export type ProjectCreateFileInput = typeof ProjectCreateFileInput.Type;
++
++export const ProjectCreateDirectoryInput = ProjectCreateFileInput;
++export type ProjectCreateDirectoryInput = typeof ProjectCreateDirectoryInput.Type;
++
++export class ProjectCreateFileError extends Schema.TaggedError<ProjectCreateFileError>()(
++  "ProjectCreateFileError",
++  {
++    cwd: TrimmedNonEmptyString,
++    relativePath: TrimmedNonEmptyString,
++    reason: Schema.Literals([
++      "already_exists",
++      "permission_denied",
++      "invalid_path",
++      "unknown_workspace",
++      "operation_failed",
++    ]),
++    message: TrimmedNonEmptyString,
++    cause: Schema.optional(Schema.Defect()),
++  },
++) {}
++
++export const ProjectRenameEntryInput = Schema.Struct({
++  ...ProjectCreateFileInput.fields,
++  newRelativePath: ProjectCreateFileInput.fields.relativePath,
++});
++export type ProjectRenameEntryInput = typeof ProjectRenameEntryInput.Type;
++export const ProjectDeleteEntryInput = ProjectCreateFileInput;
++export type ProjectDeleteEntryInput = typeof ProjectDeleteEntryInput.Type;
++
++export class ProjectEntryMutationError extends Schema.TaggedError<ProjectEntryMutationError>()(
++  "ProjectEntryMutationError",
++  {
++    cwd: Schema.String,
++    relativePath: Schema.String,
++    reason: Schema.Literals([
++      "not_found",
++      "already_exists",
++      "permission_denied",
++      "invalid_path",
++      "unknown_workspace",
++      "operation_failed",
++    ]),
++    message: Schema.String,
++    cause: Schema.optional(Schema.Defect()),
++  },
++) {}
++
+ export const ProjectEnsureScratchResult = Schema.Struct({
+   projectId: ProjectId,
+ });
+diff --git a/packages/contracts/src/rpc.ts b/packages/contracts/src/rpc.ts
+index 4ae51aa9994c4845fd41bc4b38c8357cbac32537..644703a770bb9ed38a2cdd61b6a30ca9a0e47529 100644
+--- a/packages/contracts/src/rpc.ts
++++ b/packages/contracts/src/rpc.ts
+@@ -324,6 +324,12 @@ import {
+   ProjectSearchEntriesInput,
+   ProjectSearchEntriesResult,
+   ProjectWriteFileError,
++  ProjectRenameEntryInput,
++  ProjectDeleteEntryInput,
++  ProjectEntryMutationError,
++  ProjectCreateDirectoryInput,
++  ProjectCreateFileInput,
++  ProjectCreateFileError,
+   ProjectWriteFileInput,
+   ProjectWriteFileResult,
+ } from "./project.ts";
+@@ -510,6 +516,10 @@ export const WS_METHODS = {
+   projectsSearchContents: "projects.searchContents",
+   projectsSearchEntries: "projects.searchEntries",
+   projectsWriteFile: "projects.writeFile",
++  projectsRenameEntry: "projects.renameEntry",
++  projectsDeleteEntry: "projects.deleteEntry",
++  projectsCreateFile: "projects.createFile",
++  projectsCreateDirectory: "projects.createDirectory",
+   projectsMutate: "projects.mutate",
+   projectsEnsureScratch: "projects.ensureScratch",
+   projectsCreateNew: "projects.createNew",
+@@ -1759,6 +1769,29 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
+   error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
+ });
+ 
++const WsProjectsRenameEntryRpc = Rpc.make(WS_METHODS.projectsRenameEntry, {
++  payload: ProjectRenameEntryInput,
++  success: ProjectWriteFileResult,
++  error: Schema.Union([ProjectEntryMutationError, EnvironmentAuthorizationError]),
++});
++const WsProjectsDeleteEntryRpc = Rpc.make(WS_METHODS.projectsDeleteEntry, {
++  payload: ProjectDeleteEntryInput,
++  success: ProjectWriteFileResult,
++  error: Schema.Union([ProjectEntryMutationError, EnvironmentAuthorizationError]),
++});
++
++const WsProjectsCreateFileRpc = Rpc.make(WS_METHODS.projectsCreateFile, {
++  payload: ProjectCreateFileInput,
++  success: ProjectWriteFileResult,
++  error: Schema.Union([ProjectCreateFileError, EnvironmentAuthorizationError]),
++});
++
++const WsProjectsCreateDirectoryRpc = Rpc.make(WS_METHODS.projectsCreateDirectory, {
++  payload: ProjectCreateDirectoryInput,
++  success: ProjectWriteFileResult,
++  error: Schema.Union([ProjectCreateFileError, EnvironmentAuthorizationError]),
++});
++
+ const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
+   payload: ProjectMutation,
+   success: Project,
+@@ -2754,6 +2787,10 @@ export const WsRpcGroup = RpcGroup.make(
+   WsProjectsCreateNewRpc,
+   WsProjectsCreateFromThreadRpc,
+   WsProjectsWriteFileRpc,
++  WsProjectsRenameEntryRpc,
++  WsProjectsDeleteEntryRpc,
++  WsProjectsCreateFileRpc,
++  WsProjectsCreateDirectoryRpc,
+   WsProjectsMutateRpc,
+   WsShellOpenInEditorRpc,
+   WsFilesystemBrowseRpc,
+diff --git a/packages/contracts/src/server.ts b/packages/contracts/src/server.ts
+index 4c2ef9fac27c6203a23731d91b5ff0ec8cd010e3..143090101b9755b7cd3a43127ac242031e5b35a3 100644
+--- a/packages/contracts/src/server.ts
++++ b/packages/contracts/src/server.ts
+@@ -770,6 +770,9 @@ export const ServerConfig = Schema.Struct({
+    * `getOlderSettledThreads` serves them. Only servers that also advertise `shellThreadFamilies`.
+    */
+   shellOlderSettled: Schema.optionalKey(Schema.Boolean),
++  workspaceFileCreation: Schema.optionalKey(Schema.Boolean),
++  workspaceDirectoryCreation: Schema.optionalKey(Schema.Boolean),
++  workspaceEntryMutations: Schema.optionalKey(Schema.Boolean),
+   shellRevealInFileManager: Schema.optionalKey(Schema.Boolean),
+   shellRevealInFileManagerKind: Schema.optionalKey(FileManagerRevealKind),
+   threadResumeCompletionMarker: Schema.optionalKey(Schema.Boolean),

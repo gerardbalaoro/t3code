@@ -20,6 +20,6 @@ changes="$(git log --first-parent --diff-merges=first-parent --format= --name-on
   apps/web/src/components/T3Wordmark.tsx apps/mobile/src/components/T3Wordmark.tsx)"
 changes="$(printf '%s\n' "$changes" | sed '/^$/d' | sort -u)"
 if [[ -n "$changes" ]]; then
-  printf 'Upstream changed product icons. Review these files before rebasing dev/patch:\n%s\n' "$changes" >&2
+  printf 'Upstream changed product icons. Review these files before updating the distribution patch:\n%s\n' "$changes" >&2
   exit 1
 fi

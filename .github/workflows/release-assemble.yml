@@ -20,35 +20,40 @@ permissions:
 
 jobs:
   assemble:
+    name: Assemble and queue the build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           package-manager-cache: false
-      - id: release
+      - name: Verify the release record
+        id: release
         env:
           VERSION: ${{ inputs.version }}
         run: |
           if [[ -n "$VERSION" ]]; then
-            node release/version.mjs verify "$VERSION"
+            node release/scripts/version.mjs verify "$VERSION"
           else
-            node release/version.mjs verify
+            node release/scripts/version.mjs verify
           fi
-      - id: source
+      - name: Assemble the recorded source
+        id: source
         env:
           RECORD: ${{ steps.release.outputs.record }}
         run: |
           candidate="$(mktemp -d)"
-          node release/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$RECORD"
+          node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$RECORD"
           echo "directory=$candidate" >> "$GITHUB_OUTPUT"
       # An App push triggers the build workflow on dev/main.
-      - id: app
+      - name: Create release app token
+        id: app
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
@@ -61,4 +66,4 @@ jobs:
           NOTES: ${{ steps.release.outputs.notes }}
           VERSION: ${{ steps.release.outputs.version }}
           PREVIOUS_TAG: ${{ steps.release.outputs.previous_tag }}
-        run: bash release/push-build.sh
+        run: bash release/scripts/push-build.sh

@@ -4,9 +4,9 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { assemble, nightlyPattern } from "./assemble.mjs";
-import { checkCatalogs } from "./check-catalogs.mjs";
-import { releaseNotes, validateUpstreamHighlight } from "./version.mjs";
+import { assemble, nightlyPattern } from "../scripts/assemble.mjs";
+import { checkCatalogs } from "../scripts/check-catalogs.mjs";
+import { releaseNotes, validateUpstreamHighlight } from "../scripts/version.mjs";
 
 test("release notes preserve Markdown and put upstream last in a fixed order", () => {
   const tag = "v0.1.13-nightly.20261125.5258";
@@ -30,7 +30,7 @@ test("release notes preserve Markdown and put upstream last in a fixed order", (
 });
 
 test("upstream highlights omit the link that release notes generate", () => {
-  const directory = new URL("./upstream/", import.meta.url);
+  const directory = new URL("../upstream/", import.meta.url);
   for (const file of readdirSync(directory)) {
     const tag = file.slice(0, -3);
     if (file.endsWith(".md") && nightlyPattern.test(tag)) {

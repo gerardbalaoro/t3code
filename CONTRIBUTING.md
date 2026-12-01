@@ -1,74 +1,52 @@
 # Contributing to G Code
 
-## Branch Layout
+The `main` branch holds [the upstream source pin](release/source.json), [the patch stack](patches/), and the release tooling. GitHub Actions assembles the application from these inputs and builds it from `dev/main`.
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | Holds the approved source manifest, release notes, and workflows. |
-| `upstream/main` | Mirrors the official T3 Code commit pinned in the source manifest. |
-| `feature/*` | Holds application features. A feature can build on another feature. |
-| `dev/patch` | Holds distribution changes and the G Code build workflow. |
-| `dev/main` | Holds the assembled app source, build workflow, and release notes for the current build. |
-| `dev/<name>` | Proposes application revisions or an upstream update in a PR to `main`. |
-| `gcode/release` | Holds the release PR generated from pending Changesets. |
-| `gcode/inputs/*` | Retains pinned patch revisions for release assembly. |
+## Change a Patch
 
-Use an application worktree for feature and distribution development.
+1. Keep the root checkout on `main`. Develop and test application changes in a checkout under `.worktrees/`.
+2. Put each patch in `patches/NN_name/` with a `changes.patch` file and a `README.md` file. Set `title` and `branch` in YAML front matter.
+3. Give each patch a unique two-digit prefix. The assembler applies patches in ascending order. Keep `99_distribution` last because it adds G Code branding and the build workflow.
+4. Export the diff with `git diff --binary --full-index --no-renames <base> <tip>`. Use the commits immediately before and after the patch so its diff excludes earlier patches. Refresh any later patches affected by the change.
+5. Add a [Changeset](.changeset/) for the `gcode` package. Start each user-facing section with a `####` heading.
+6. Run `npm run readme` to compile the feature section from the patch READMEs.
+7. Open a `dev/<name>` PR to `main` with the patch files, Changeset, and any README update.
 
-Sync `upstream/main` directly to the official commit used for the current rebase.
-Never target `upstream/main` with a pull request.
+## Update the Upstream Nightly
 
-## Propose a Change
+[Check for an upstream nightly](.github/workflows/upstream-nightly.yml) reports when the latest nightly differs from the approved pin.
 
-1. Open a `dev/<name>` PR to `main` with an updated [source manifest](release/source.json). Pin the official T3 Code nightly tag and commit.
-2. For each patch, pin its full `base` and `commit` SHAs. CI replays the linear range `base..commit` in manifest order.
-3. For a stacked patch, set `parent` to the earlier branch it depends on. Set `base` to that branch’s pinned commit. Apply distribution changes last.
-4. Add a Markdown file in [`.changeset/`](.changeset/) with a `gcode` bump and the user-facing change. Use a `####` heading for each subject. Include any details below it.
-5. When changing the upstream tag, add highlights in `release/upstream/<tag>.md`. For an upstream-only refresh, use a `patch` Changeset with an empty body.
+1. Verify the published nightly tag and the commit it points to. Pin both in [release/source.json](release/source.json).
+2. Replay the patch stack on that commit. If assembly reports upstream icon changes, review them, update the distribution patch as needed, and set `iconBase` to the reviewed commit.
+3. Add highlights to `release/upstream/<tag>.md`. For an upstream-only update, add a `patch` Changeset with an empty body.
+4. Open a `dev/<name>` PR to `main` and wait for **Check release inputs**.
 
-A PR can bring in several feature revisions and an upstream update together. If the parent of a stacked patch moves, update the dependent patch in the same PR.
+## Validate Locally
 
-[G Code release inputs](.github/workflows/release-inputs.yml) reports the latest official nightly on a schedule and checks whether PR inputs can be replayed. Review any icon changes it reports before advancing the upstream base.
-
-## Build and Release
-
-1. Merge the input PRs you want to ship. [Prepare G Code Release](.github/workflows/gcode-version.yml) opens or updates the release PR.
-2. Review its version, notes, and final source instructions. Wait for the source check to pass.
-3. Merge the release PR. [Assemble G Code release](.github/workflows/gcode-release.yml) replays those instructions and force-pushes `dev/main` with a lease.
-4. GitHub builds the pushed commit using the workflow from `dev/patch`. After verification, it tags that commit and publishes the installers, CLI, and updater manifests.
-
-The release PR saves the notes and source instructions for its version. Changesets that merge later stay pending for the next release.
-
-For a failed assembly, rerun its workflow or dispatch **Assemble G Code release** on `main` with the version. For a failed build or publish, rerun the original `dev/main` run. GitHub then uses the same pushed commit. Publish each recorded release before advancing to the next one.
-
-## Correct an Unpublished Release
-
-If a build needs a source fix, wait for its Actions run to finish. Open a PR that corrects the saved source instructions for that version in `release/versions/`. The source check replays the correction. Merging the PR replaces the failed build while its version is untagged.
-
-If publishing already created the tag, rerun the original build to finish uploading the release.
-
-## Local Checks
-
-Run these commands from the release tooling checkout.
+Use Node.js 24 and jq. Run these commands from the checkout containing your proposed release inputs. Run version validation when the PR adds or updates a Changeset.
 
 ```sh
 npm ci --ignore-scripts
 npm test
-node release/version.mjs validate
-candidate="$(mktemp -d)"
-node release/assemble.mjs "$candidate" https://github.com/gerardbalaoro/t3code.git
+node release/scripts/version.mjs validate
+
+mkdir -p .worktrees
+candidate="$(mktemp -d .worktrees/gcode.XXXXXX)"
+node release/scripts/assemble.mjs "$candidate" https://github.com/gerardbalaoro/t3code.git
+node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .upstream.commit release/source.json)"
 ```
 
-## Publishing Credentials
+Run tests for the affected application code in the assembled checkout.
 
-Configure the GitHub App ID in `RELEASE_APP_ID` and its private key in `RELEASE_APP_PRIVATE_KEY`. The app needs Contents, Workflows, and Pull Requests write access.
+## Publish a Release
 
-Require the PR checks before merging. Keep `gcode/inputs/*` and published tags available for retries. Allow the release app to update `dev/main` and create tags.
+1. Merge the input PRs you want to ship. [Prepare G Code release](.github/workflows/release-prepare.yml) uses the pending Changesets to generate the version, changelog, and files under `release/versions/`. It opens or updates the release PR from `dev/release`.
+2. Review the release notes, source record, and PR checks. The record pins the upstream commit and the exact `main` commit containing the numbered patches.
+3. Merge the release PR after **Check release inputs** passes. [Assemble G Code release](.github/workflows/release-assemble.yml) replays the record and pushes the assembled app to `dev/main`.
+4. Follow **Build and publish G Code** through artifact verification and check that the release appears on [GitHub Releases](https://github.com/gerardbalaoro/t3code/releases). Finish publication before advancing to the next release.
 
-## Switch From Nightly Releases
+If assembly fails, rerun **Assemble G Code release** or dispatch it on `main` for the recorded version. If the build or upload fails, rerun the original `dev/main` build so it uses the same assembled commit.
 
-1. Verify that legacy **Sync** is disabled. Disable legacy **Nightly** and wait for any active legacy runs to finish.
-2. Push the `dev/patch` revision pinned by the new source manifest. Then merge the release tooling into `main`.
-3. If GitHub lists **Build and publish G Code** as disabled, enable it before merging the first release PR.
+### Publishing Credentials
 
-Legacy Sync can disable the new build workflow if it replays the new patch. Until the first stable release publishes, the existing nightly remains the available download. Nightly users can follow the [manual upgrade steps](README.md#upgrade-from-a-g-code-nightly) once stable is available.
+Release workflows use the GitHub App configured through `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The app needs Contents, Workflows, and Pull Requests write access. It must be able to update `dev/main` and create release tags.

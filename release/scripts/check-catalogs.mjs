@@ -62,6 +62,6 @@ export function checkCatalogs(directory, upstream) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [directory, upstream] = process.argv.slice(2);
-  if (!directory || !upstream) throw new Error("Usage: node release/check-catalogs.mjs <assembled-directory> <upstream-commit>");
+  if (!directory || !upstream) throw new Error("Usage: node release/scripts/check-catalogs.mjs <assembled-directory> <upstream-commit>");
   checkCatalogs(directory, upstream);
 }
