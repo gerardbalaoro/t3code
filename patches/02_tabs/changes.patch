@@ -352,7 +352,7 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f52ec3c1b 100644
+index d449211eb96d1770ac10ec9e547089e2359c4c50..6ea42fbb231eb259c0098f125c7a67f27bffc46a 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -960,7 +960,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
      onToggleRightPanel: toggleRightPanelStable,
    } satisfies PanelLayoutControlsProps;
    const rightPanelMaximizeShortcutLabel = shortcutLabelForCommand(
-@@ -3577,16 +3805,103 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3577,16 +3805,102 @@ export default function ChatView(props: ChatViewProps) {
        {panelToggleControls}
      </WorkspaceTitlebarControls>
    );
@@ -1057,7 +1057,6 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
      <div
        ref={setWorkspaceLayoutElement}
 -      className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
-+      data-workspace-pane-chrome={surfaceTabStrip ? true : undefined}
 +      className={cn(
 +        "relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background",
 +        surfaceTabStrip && "[--workspace-topbar-height:2.625rem]",
@@ -1065,7 +1064,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
      >
        {embedded ? null : (
          <DeviceSetupDialogHost
-@@ -3598,7 +3913,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3598,7 +3912,7 @@ export default function ChatView(props: ChatViewProps) {
        {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
        <div
          className={cn(
@@ -1074,7 +1073,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
            rightPanelMaximized ? "w-0 flex-none" : "flex-1",
          )}
          data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
-@@ -3606,6 +3921,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3606,6 +3920,8 @@ export default function ChatView(props: ChatViewProps) {
          style={
            {
              "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -1083,7 +1082,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
            } as CSSProperties
          }
          inert={rightPanelMaximized}
-@@ -3615,6 +3932,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3615,6 +3931,7 @@ export default function ChatView(props: ChatViewProps) {
            <header
              ref={threadPanelPopoverAnchorRef}
              data-chat-header
@@ -1091,7 +1090,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
              className={cn(
                "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
                isElectron
-@@ -3626,6 +3944,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3626,6 +3943,7 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
                COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
@@ -1099,7 +1098,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
              )}
            >
              {isElectron && rightPanelControlsAtRoot ? (
-@@ -3636,26 +3955,36 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3636,26 +3954,35 @@ export default function ChatView(props: ChatViewProps) {
              ) : null}
              {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
              {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
@@ -1144,7 +1143,6 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
 -        <div className="relative flex min-h-0 min-w-0 flex-1">
 +        <div
 +          className="relative flex min-h-0 min-w-0 flex-1"
-+          data-workspace-pane-content
 +          // Hidden, not unmounted: the thread keeps its layout, scroll position and draft.
 +          style={surfaceTabActive ? { visibility: "hidden" } : undefined}
 +          inert={surfaceTabActive}
@@ -1153,7 +1151,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
            <ThreadFindCanvas
              findOptions={{
                skills: timelineSkills,
-@@ -4165,13 +4494,10 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4165,13 +4492,10 @@ export default function ChatView(props: ChatViewProps) {
              {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser && !embedded ? (
                <PreviewSessionSync threadRef={activeThreadRef} />
              ) : null}
@@ -1171,7 +1169,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
  
              {embedded ? null : (
                <>
-@@ -4268,32 +4594,129 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4268,32 +4592,129 @@ export default function ChatView(props: ChatViewProps) {
          </div>
  
          {embedded ? null : (
@@ -1225,7 +1223,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
 +              aria-valuemin={20}
 +              aria-valuemax={70}
 +              aria-valuenow={Math.round(splitHeight)}
-+              className="z-10 h-1 shrink-0 cursor-row-resize touch-none bg-transparent hover:bg-accent focus-visible:bg-accent"
++              className="z-10 h-1 shrink-0 cursor-row-resize touch-none bg-border hover:bg-accent"
 +              onPointerDown={(event) => {
 +                if (event.button === 0) event.currentTarget.setPointerCapture(event.pointerId);
 +              }}
@@ -1316,7 +1314,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..d8959d5fec88b9fedde33fcb6bf4765f
            maximized={rightPanelMaximized}
            layoutControls={
              rightPanelOpen ? (
-@@ -4311,45 +4734,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4311,45 +4732,8 @@ export default function ChatView(props: ChatViewProps) {
            selectionScope={activeThreadKey}
            environmentId={activeThreadRef.environmentId}
            activeSurfaceId={renderedRightPanelSurface?.id ?? null}
@@ -4447,7 +4445,7 @@ index c7f0e9afdc6834ee695e5b82ee3bca7ad395ef45..6e244caa1a505b835aa38401cc1e5910
  
    return {
 diff --git a/apps/web/src/index.css b/apps/web/src/index.css
-index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a50179d97d 100644
+index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..ca889a8a3c0e06fd7582380ff702141fe93ee867 100644
 --- a/apps/web/src/index.css
 +++ b/apps/web/src/index.css
 @@ -171,7 +171,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
@@ -4459,13 +4457,15 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
    --font-mono:
      ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
  }
-@@ -1494,10 +1494,140 @@ html[data-theme-token-probe] *::after {
+@@ -1494,6 +1494,97 @@ html[data-theme-token-probe] *::after {
    top: calc(100% + 0.35rem);
  }
  
 +[data-thread-tab-titlebar] {
 +  --thread-tab-divider: color-mix(in srgb, var(--foreground) 12%, var(--background));
 +  --thread-tab-shoulder: 10px;
++  --thread-tab-top-radius: 12px;
++  --thread-tab-outline: color-mix(in srgb, var(--foreground) 7%, var(--background));
 +  --thread-tab-chrome: color-mix(in srgb, var(--foreground) 8%, var(--background));
 +  background-color: var(--thread-tab-chrome);
 +  box-shadow: inset 0 -1px var(--thread-tab-divider);
@@ -4474,7 +4474,7 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
 +[data-thread-tab-strip] [data-active-tab] {
 +  height: 100%;
 +  border: 1px solid transparent;
-+  border-radius: var(--thread-tab-shoulder) var(--thread-tab-shoulder) 0 0;
++  border-radius: var(--thread-tab-top-radius) var(--thread-tab-top-radius) 0 0;
 +  font-size: 0.8125rem;
 +  font-weight: 500;
 +}
@@ -4483,8 +4483,16 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
 +[data-thread-tab-highlight] {
 +  position: relative;
 +  background-color: var(--background);
-+  border-color: var(--thread-tab-divider);
++  border-color: var(--thread-tab-outline);
 +  border-bottom-color: var(--background);
++}
++
++[data-thread-tab-strip] [data-active-tab="false"]:not(:hover) {
++  color: var(--muted-foreground);
++}
++
++[data-thread-tab-strip] [data-active-tab="true"] {
++  color: var(--foreground);
 +}
 +
 +[data-thread-tab-highlight] {
@@ -4492,9 +4500,9 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
 +  z-index: -1;
 +  top: 0.375rem;
 +  bottom: 0;
-+  border: 1px solid var(--thread-tab-divider);
++  border: 1px solid var(--thread-tab-outline);
 +  border-bottom-color: var(--background);
-+  border-radius: var(--thread-tab-shoulder) var(--thread-tab-shoulder) 0 0;
++  border-radius: var(--thread-tab-top-radius) var(--thread-tab-top-radius) 0 0;
 +  pointer-events: none;
 +}
 +
@@ -4527,7 +4535,7 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
 +  background: radial-gradient(
 +    circle at var(--tab-corner) top,
 +    transparent calc(var(--thread-tab-shoulder) - 1.5px),
-+    var(--thread-tab-divider) calc(var(--thread-tab-shoulder) - 0.75px),
++    var(--thread-tab-outline) calc(var(--thread-tab-shoulder) - 0.75px),
 +    var(--background) var(--thread-tab-shoulder)
 +  );
 +}
@@ -4544,63 +4552,9 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..a6c550c9bef4d4f6d436de98cdaea1a5
 +  left: 100%;
 +}
 +
-+/* Workspace tabs join the content surface of their own pane. */
-+[data-workspace-pane-chrome] {
-+  --workspace-pane-radius: 0.875rem;
-+  --workspace-pane-chrome: color-mix(in srgb, var(--foreground) 9%, var(--background));
-+  --workspace-pane-grid: color-mix(in srgb, var(--foreground) 3%, transparent);
-+  --workspace-pane-surface: color-mix(in srgb, var(--foreground) 2%, var(--background));
-+  gap: 0.5rem;
-+  padding-inline: 0.375rem;
-+  padding-block-end: 0.375rem;
-+  background-color: var(--workspace-pane-chrome);
-+  background-image:
-+    linear-gradient(var(--workspace-pane-grid) 1px, transparent 1px),
-+    linear-gradient(90deg, var(--workspace-pane-grid) 1px, transparent 1px);
-+  background-size: 1rem 1rem;
-+}
-+
-+[data-workspace-pane-chrome] [data-thread-tab-titlebar] {
-+  --thread-tab-shoulder: 0.625rem;
-+  --thread-tab-divider: color-mix(in srgb, var(--foreground) 8%, transparent);
-+  --background: var(--workspace-pane-surface);
-+  background-color: transparent;
-+  box-shadow: none;
-+}
-+
-+[data-workspace-pane-chrome] > [data-chat-column] > [data-workspace-pane-content],
-+[data-workspace-pane-chrome] > [data-chat-column] > [data-thread-surface-tab-panel],
-+[data-workspace-pane-chrome]
-+  > [data-preview-panel-mode="inline"]
-+  [data-right-panel-surface-content],
-+[data-workspace-pane-chrome] [data-workspace-bottom-pane] [data-right-panel-surface-content] {
-+  border-radius: 0 var(--workspace-pane-radius) var(--workspace-pane-radius)
-+    var(--workspace-pane-radius);
-+  background-color: var(--workspace-pane-surface);
-+  overflow: clip;
-+}
-+
-+[data-workspace-pane-chrome] > [data-preview-panel-mode="inline"],
-+[data-workspace-pane-chrome] [data-workspace-bottom-pane] > [data-preview-panel-mode="embedded"],
-+[data-workspace-pane-chrome]
-+  > [data-chat-column]
-+  > [data-thread-surface-tab-panel]
-+  > [data-preview-panel-mode="embedded"] {
-+  background-color: transparent;
-+}
-+
-+[data-workspace-pane-chrome] > [data-preview-panel-mode="inline"] {
-+  border-inline-start-color: transparent;
-+}
-+
  /* Workspace actions use a small, separate chrome hierarchy. Keeping these
     roles explicit prevents the thread toolbar from falling back to the default
     dark-mode whites while preserving the same theme file across clients. */
--html[data-theme-id] [data-chat-header] {
-+html[data-theme-id] [data-chat-header]:not([data-thread-tab-titlebar]) {
-   background-color: var(--toolbar-background);
-   color: var(--contrast-toolbar-foreground);
- }
 diff --git a/apps/web/src/keybindings.test.ts b/apps/web/src/keybindings.test.ts
 index 4ca6eda5de18fd4506a8e0231bd90e2d61846fbd..dd91b5f6bcbde342dfbe6bf3482f7e1322ff82cb 100644
 --- a/apps/web/src/keybindings.test.ts
