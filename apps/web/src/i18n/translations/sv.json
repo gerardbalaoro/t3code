@@ -13350,5 +13350,234 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "Kommandot gcode",
+  "ccf9b9f3089a07b2": "Det gick inte att läsa in statusen för kommandot gcode.",
+  "25654c1fb38a3107": "Baserad på T3 Code {version}",
+  "b826dd1542c63d58": "G Code kan inte installera reläklienten automatiskt på {platform}-{arch}.",
+  "a14a8becefe2ba44": "G Code-miljö",
+  "1a148e4d6cd09c82": "Star the upstream T3 Code project on GitHub.",
+  "ea0d0e57f7c6b57a": "Gillar du G Code?",
+  "b27fc900df49dcc7": "Den här Macen har Apple Silicon, men G Code kör fortfarande Intel-versionen under Rosetta. Ladda ned den tillgängliga uppdateringen för att byta till den inbyggda Apple Silicon-versionen.",
+  "043c313f4e0c5c1a": "Den här Macen har Apple Silicon, men G Code kör fortfarande Intel-versionen under Rosetta. Starta om för att installera den nedladdade Apple Silicon-versionen.",
+  "fbd1021c81af75cd": "Den här Macen har Apple Silicon, men G Code kör fortfarande Intel-versionen under Rosetta. Nästa appuppdatering ersätter den med den inbyggda Apple Silicon-versionen.",
+  "4028d5fd42c0792a": "Installera uppdateringen {version} och starta om G Code?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
+  "f386574ecfd9de15": "Installera uppdateringen och starta om G Code?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
+  "85c76fae2836a141": "G Code kunde inte bekräfta den här arbetsytan.",
+  "e0033adf2d6b2171": "Välkommen till G Code",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Integritetspolicy för T3 Code"
+    },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Integritetspolicy för T3 Code"
+    },
+    "."
+  ],
+  "a4b4aa282ab56cbb": [
+    "G Code kan läsa din sessionshistorik från ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " för att hitta mapparna du arbetat i och deras git-remotes."
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "82cee52a82e98589": "Åtkomst krävs fortfarande. Avsluta och öppna G Code igen om du precis tillät det, och försök sedan importera igen.",
+  "db39e76b12e4dfea": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna G Code igen och försök sedan importera igen.",
+  "62cec8fa8a79f29c": [
+    "Låt G Code läsa cookies från ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "7d0894affbca890f": [
+    "För att importera cookies från ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " behöver G Code Full skivåtkomst. Aktivera det i Systeminställningar och kom sedan tillbaka för att slutföra importen. Du kan återkalla det igen när importen är klar."
+  ],
+  "e8b1dec134c6886f": "Run G Code's CLI as `gcode` from any terminal.",
+  "76128b28d1511f54": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `gcode`.",
+  "b491e59b34ccaa7c": "Kör bara WSL-backenden. G Code startar om när detta ändras.",
+  "19f64a5f2961cbc0": "Låt dina andra enheter ansluta till G Code via nätverket. Parkoppla enheter för att ge dem åtkomst. G Code startas om.",
+  "91dbfb5eee3e9a9c": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. G Code startas om.",
+  "eb389e80922a569e": "G Code startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
+  "f0b0bbfdd2706c07": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i G Code förrän du aktiverar WSL igen.",
+  "cb3c74196bd5688e": "G Code startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
+  "52b8659b63187709": "G Code startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
+  "1b1a21676afa554c": "G Code startar om och startar Windows-backenden igen parallellt med WSL.",
+  "b537143482428881": "G Code startar om den lokala backenden utan Tailscale Serve.",
+  "99a796b05a3268dc": "G Code startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
+  "cd4d1fd0d74e106e": "G Code där startar om och är tillbaka om cirka {minutes} min.",
+  "39b48986b47fd097": "Startar om G Code där. Det är offline i cirka {minutes} min.",
+  "be3a2284d0c4c67f": [
+    "G Code på ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " stoppar, bygger om sin databas och startar igen. Det är offline i cirka ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " min. Agenter som körs stoppas vid omstarten."
+  ],
+  "c2580f606d8c4a93": "G Code känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
+  "9cc07d9078ca13a2": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "82869938d77eff68": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "71883460ac220fe8": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "daf0c901215e648b": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan G Code är öppen.",
+  "0ba5956057d92665": "Lämna tomt för att låta G Code starta servern vid behov.",
+  "fa38ef88ea6a2141": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "8b52b7a5d6dea58c": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "9a57d654379a3e48": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "7d0d252913722c38": "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. {telemetryOff}",
+  "3deaddbb7e328ac7": "Släpp .json-filer från G Code eller VS Code",
+  "444c2cabfbcf701e": "T3 Code mobile app",
+  "b95b594ee73ca2b9": "Integritetspolicy för T3 Code",
+  "352b5b96735c21dc": "G Code start",
+  "32e14234b36dcc4e": "{free} kvar där G Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver.",
+  "91c308f2814eae4c": "Uppdatera den här miljöns G Code-server för att använda sidochattar.",
+  "a572e4cf228ab94e": "En agent undersöker ett problem i G Code och hjälper till att skapa ett ärende",
+  "50547e3749da7f5b": "Använd G Code i en annan app (MCP)",
+  "3bbe018d5aeaf262": "G Code kunde inte lägga till projektet.",
+  "8a7467e7f6345596": "G Code kunde inte öppna en ny tråd.",
+  "e5a8ff24767f4a32": "Öppna G Code i skrivbordsappen för att använda förhandsvisningen i appen.",
+  "be6ef639134c3214": [
+    "Hämta en från Använd G Code i en annan app (MCP), Inställningar → Delning och åtkomst eller",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " på den här datorn."
+  ],
+  "a11edeaeccb70078": "G Code förbereder den här miljön för säker åtkomst via T3 Connect.",
+  "f5ea02655cf3efe6": "G Code behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
+  "64838c84b8869beb": "Håll G Code öppet medan reläklienten installeras.",
+  "e89a0ef34bbf78a4": [
+    "G Code laddar ned och installerar version",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " lokalt."
+  ],
+  "88844e8c567568d6": [
+    "Ange lösenordet eller verifieringskoden som krävs av",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "k": "_gt_value_2",
+        "v": "v"
+      }
+    },
+    ". G Code skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. G Code skriver det inte till disk."
+  ],
+  "0adeaa610685117a": "Uppdatera G Code på {environment}",
+  "02abb3968e2cb5b0": [
+    "Starta om G Code på ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "392c42d12edb9745": "Förhandsvisning finns bara i skrivbordsappen G Code.",
+  "04a41aeadf8ca769": "Den här fliken är öppen i skrivbordsappen G Code.",
+  "965ac878f3122e0d": "Den här datorn kan inte klona från en länk. Uppdatera G Code på den eller klona repot från kommandopaletten.",
+  "d1f8f3b56f7ce383": "Starta om G Code för att slutföra anslutningen av ditt kortkommando.",
+  "fc5cc19985b8a105": "Låt G Code läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
+  "48b5e86f2e2985da": "G Code läser också alla filer som den här filen inkluderar.",
+  "8192f6b62da6b137": [
+    "Stäng av inspelning i G Code för att stoppa den. Ta bort kortkommandot från ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    "för att frigöra tangenterna."
+  ],
+  "9ce0ed63b1fe755d": "Hanteras av G Code · v{version}.",
+  "27b2133119e0ccfe": "Hanteras av G Code.",
+  "f42954abfa63535b": "G Code laddar ned och hanterar Codex åt dig.",
+  "5c061fe0aa3ce944": "Vald av G Code.",
+  "66b9de516968d81a": "Om inloggningen inte återvänder till G Code, klistra in URL:en från den sista localhost-sidan.",
+  "6d7e7db6e183abf2": "När du klickar på en länk till en pull request öppnas den i G Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
+  "9e196da22b88e32c": "Återställ Öppna pull requests i G Code till standard",
+  "3ddc86dfefdab551": "Öppna pull requests i G Code",
+  "6fdb87f605828f61": [
+    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    "-",
+    "pool, tillagd under",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Enheter"
+    },
+    ". En alfaversion som kan ändras eller sluta fungera. G Code installerar aldrig Simlock."
+  ],
+  "fddcbf892e0b54b6": "Kör agenter på den här datorn. Stäng av för att bara använda G Code med fjärrmiljöer.",
+  "559f060bc6fddaa5": "G Code startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
+  "a6ab5907d52fa8de": "G Code startar om och börjar köra en server på den här datorn igen.",
+  "e79e119661ca7767": [
+    "Vi rekommenderar inte att du hanterar flera ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "-konton i G Code.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "Mer info"
+    }
+  ],
+  "4562a550df0adbe5": "G Code använder redan detta för ”{command}”.",
+  "5c0c12a241a4603c": "Om G Code inte öppnas igen efter omstarten öppnar du det igen.",
+  "e991bb7b52bdd9c8": "Leverantören är installerad men inaktiverad för nya sessioner i G Code.",
+  "4a56862885f1a64a": "G Code kunde inte läsa mappens sökväg.",
+  "18f2aec7bf6a3ae8": "G Code har fortfarande {current}. Installera {version} igen med uppdateringsknappen.",
+  "c0c3e4ea794510a1": "G Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code."
 }

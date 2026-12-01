@@ -13357,5 +13357,234 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "gcode 命令",
+  "ccf9b9f3089a07b2": "无法加载 gcode 命令状态。",
+  "25654c1fb38a3107": "基于 T3 Code {version}",
+  "b826dd1542c63d58": "G Code 无法在 {platform}-{arch} 上自动安装中继客户端。",
+  "a14a8becefe2ba44": "G Code 环境",
+  "1a148e4d6cd09c82": "Star the upstream T3 Code project on GitHub.",
+  "ea0d0e57f7c6b57a": "喜欢 G Code 吗？",
+  "b27fc900df49dcc7": "这台 Mac 使用 Apple Silicon，但 G Code 仍以 Rosetta 运行 Intel 版本。下载可用更新即可切换到原生的 Apple Silicon 版本。",
+  "043c313f4e0c5c1a": "这台 Mac 使用 Apple Silicon，但 G Code 仍以 Rosetta 运行 Intel 版本。重启即可安装已下载的 Apple Silicon 版本。",
+  "fbd1021c81af75cd": "这台 Mac 使用 Apple Silicon，但 G Code 仍以 Rosetta 运行 Intel 版本。下次应用更新会将其替换为原生的 Apple Silicon 版本。",
+  "4028d5fd42c0792a": "安装更新 {version} 并重启 G Code？\n\n正在运行的任务会被中断。请确认已准备好再继续。",
+  "f386574ecfd9de15": "安装更新并重启 G Code？\n\n正在运行的任务会被中断。请确认已准备好再继续。",
+  "85c76fae2836a141": "G Code 无法确认此工作区。",
+  "e0033adf2d6b2171": "欢迎使用 G Code",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code 隐私政策"
+    },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code 隐私政策"
+    },
+    "."
+  ],
+  "a4b4aa282ab56cbb": [
+    "G Code 可以读取你的 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 会话历史，以找到你工作过的文件夹及其 git 远程仓库。"
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "82cee52a82e98589": "仍需要访问权限。如果你刚刚授权，请退出并重新打开 G Code，然后重试导入。",
+  "db39e76b12e4dfea": "如果授权后权限状态未更新，请退出并重新打开 G Code，然后重试导入。",
+  "62cec8fa8a79f29c": [
+    "允许 G Code 读取 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 的 Cookie"
+  ],
+  "7d0894affbca890f": [
+    "要从 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 导入 Cookie，G Code 需要完全磁盘访问权限。请在系统设置中开启，然后返回完成导入。导入完成后你可以再次撤销。"
+  ],
+  "e8b1dec134c6886f": "Run G Code's CLI as `gcode` from any terminal.",
+  "76128b28d1511f54": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `gcode`.",
+  "b491e59b34ccaa7c": "仅运行 WSL 后端。更改后 G Code 会重启。",
+  "19f64a5f2961cbc0": "允许你的其他设备通过网络连接 G Code。设备配对后即可获得访问权限。G Code 将重启。",
+  "91dbfb5eee3e9a9c": "通过本地网络连接的设备将断开连接。T3 Connect、Tailscale HTTPS 等现有隧道仍可使用。G Code 将重启。",
+  "eb389e80922a569e": "G Code 将重启并使用 Windows 后端。WSL 中的会话和项目会保留在发行版内，重新启用 WSL 后即可继续访问。",
+  "f0b0bbfdd2706c07": "WSL 后端将停止。WSL 中的会话和项目会保留在发行版内，重新启用 WSL 前无法在 G Code 中访问。",
+  "cb3c74196bd5688e": "G Code 将在新发行版中重启 WSL 后端。当前发行版中仍在运行的会话会中断。",
+  "52b8659b63187709": "G Code 将重启并仅启动 WSL 后端。关闭此选项前，你将无法访问 Windows 中的项目。",
+  "1b1a21676afa554c": "G Code 将重启，并在运行 WSL 的同时重新启动 Windows 后端。",
+  "b537143482428881": "G Code 将重启本地后端，并停用 Tailscale Serve。",
+  "99a796b05a3268dc": "G Code 将重启本地后端并启用 Tailscale Serve，由 Tailscale 将 HTTPS 流量代理到此后端。",
+  "cd4d1fd0d74e106e": "该设备上的 G Code 会重启，约 {minutes} 分钟后恢复。",
+  "39b48986b47fd097": "会重启该设备上的 G Code，大约离线 {minutes} 分钟。",
+  "be3a2284d0c4c67f": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 上的 G Code 将停止、重建数据库并重新启动，约 ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " 分钟内处于离线状态。重启时正在运行的智能体会停止。"
+  ],
+  "c2580f606d8c4a93": "G Code 尚不识别此条件。仍可保存，但只有运行时提供该条件时才可能匹配。",
+  "9cc07d9078ca13a2": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "82869938d77eff68": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "71883460ac220fe8": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "daf0c901215e648b": "会话完成、失败或需要输入或批准时发送系统提醒。仅在此设备上打开 G Code 时生效。",
+  "0ba5956057d92665": "留空则让 G Code 在需要时启动服务器。",
+  "fa38ef88ea6a2141": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "8b52b7a5d6dea58c": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "9a57d654379a3e48": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "7d0d252913722c38": "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. {telemetryOff}",
+  "3deaddbb7e328ac7": "拖入 G Code 或 VS Code .json 文件",
+  "444c2cabfbcf701e": "T3 Code mobile app",
+  "b95b594ee73ca2b9": "T3 Code 隐私政策",
+  "352b5b96735c21dc": "G Code 首页",
+  "32e14234b36dcc4e": "G Code 存放数据和工作树的位置还剩 {free}。空间用尽后智能体会失败。请删除不再需要的工作树。",
+  "91c308f2814eae4c": "请更新此环境的 G Code 服务器后再使用侧聊。",
+  "a572e4cf228ab94e": "由智能体排查 G Code 的问题并协助提交 issue",
+  "50547e3749da7f5b": "在其他应用中使用 G Code（MCP）",
+  "3bbe018d5aeaf262": "G Code 无法添加该项目。",
+  "8a7467e7f6345596": "G Code 无法打开新会话。",
+  "e5a8ff24767f4a32": "请在桌面应用中打开 G Code 以使用内置预览。",
+  "be6ef639134c3214": [
+    "可从“在其他应用中使用 G Code（MCP）”、“设置 → 共享与访问”获取，或在本机运行",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    "。"
+  ],
+  "a11edeaeccb70078": "G Code 正在为此环境做准备，以便通过 T3 Connect 安全访问。",
+  "f5ea02655cf3efe6": "G Code 需要中继客户端，才能通过 T3 Connect 访问此环境。",
+  "64838c84b8869beb": "安装中继客户端期间，请保持 G Code 打开。",
+  "e89a0ef34bbf78a4": [
+    "G Code 将在本地下载并安装版本",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "。"
+  ],
+  "88844e8c567568d6": [
+    "请输入",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "k": "_gt_value_2",
+        "v": "v"
+      }
+    },
+    " 要求的密码或验证码。G Code 会将你的回应传给本地 SSH 进程，并保存在内存中供此主机复用。G Code 不会将其写入磁盘。"
+  ],
+  "0adeaa610685117a": "更新 {environment} 上的 G Code",
+  "02abb3968e2cb5b0": [
+    "请在 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 上重启 G Code。"
+  ],
+  "392c42d12edb9745": "预览仅在 G Code 桌面应用中可用。",
+  "04a41aeadf8ca769": "此标签页已在 G Code 桌面应用中打开。",
+  "965ac878f3122e0d": "这台机器无法从链接克隆。请更新其上的 G Code，或从命令面板克隆仓库。",
+  "d1f8f3b56f7ce383": "重启 G Code 以完成快捷键连接。",
+  "fc5cc19985b8a105": "允许 G Code 读取桌面设置。保存前，你可以在此检查所有更改。",
+  "48b5e86f2e2985da": "G Code 还会读取此文件引用的其他文件。",
+  "8192f6b62da6b137": [
+    "在 G Code 中关闭截图即可停止。从 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    "中移除快捷键以释放按键。"
+  ],
+  "9ce0ed63b1fe755d": "由 G Code 管理 · v{version}。",
+  "27b2133119e0ccfe": "由 G Code 管理。",
+  "f42954abfa63535b": "G Code 会为你下载和管理 Codex。",
+  "5c061fe0aa3ce944": "由 G Code 选择。",
+  "66b9de516968d81a": "如果登录后没有返回 G Code，请粘贴最后一个 localhost 页面的 URL。",
+  "6d7e7db6e183abf2": "点击 pull request 链接时在 G Code 中打开。关闭后会像其他链接一样，在 Git 托管平台上打开。",
+  "9e196da22b88e32c": "重置在 G Code 中打开 PR 为默认值",
+  "3ddc86dfefdab551": "在 G Code 中打开 PR",
+  "6fdb87f605828f61": [
+    "让设备面板从你自己的",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "池租用模拟器，该池在",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "设备"
+    },
+    "中添加。此为 alpha 功能，可能会变更或失效。G Code 从不安装 Simlock。"
+  ],
+  "fddcbf892e0b54b6": "在本机上运行智能体。关闭后，G Code 将仅使用远程环境。",
+  "559f060bc6fddaa5": "G Code 将重启，不再在本机上运行服务器。本机上运行的智能体和终端将停止，其他设备也将无法连接本机。你的项目、历史记录和远程环境不受影响。",
+  "a6ab5907d52fa8de": "G Code 将重启，并重新在本机上运行服务器。",
+  "e79e119661ca7767": [
+    "我们不建议在 G Code 中管理多个 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 账户。",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "了解详情"
+    }
+  ],
+  "4562a550df0adbe5": "G Code 已将此快捷键用于“{command}”。",
+  "5c0c12a241a4603c": "如果 G Code 重启后没有重新打开，请再次打开。",
+  "e991bb7b52bdd9c8": "此提供方已安装，但已停用，无法用于 G Code 的新会话。",
+  "4a56862885f1a64a": "G Code 无法读取文件夹路径。",
+  "18f2aec7bf6a3ae8": "G Code 仍为 {current}。请通过更新按钮重新安装 {version}。",
+  "c0c3e4ea794510a1": "G Code 会在整个系统范围内读取每个智能体的这些内容。请选择允许哪些智能体。",
+  "6df104e7c86210ec": "使用你提供给 G Code 的 API 密钥，向 Grok Build 查询你账户的用量。"
 }

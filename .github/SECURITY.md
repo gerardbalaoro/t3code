@@ -1,8 +1,5 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+For a vulnerability specific to G Code, contact the [G Code maintainer](https://github.com/gerardbalaoro) privately before disclosure.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+For vulnerabilities in upstream T3 Code or services operated by T3 Tools, follow the [T3 Code security policy](https://t3.codes/security-policy).

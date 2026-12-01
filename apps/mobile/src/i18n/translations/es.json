@@ -3392,6 +3392,7 @@
   "dbee351bab2cd123": "Descargando…",
   "bd6818c7f005654c": "Actualización lista",
   "ca48915197db99c8": "Reiniciando…",
+  "25654c1fb38a3107": "Basado en T3 Code {version}",
   "f803abb4617fbc0f": "App",
   "18040c4f55f3b533": "Versión",
   "5d9e3e1823c5639d": "¿Borrar la caché de {environment}?",
@@ -5877,5 +5878,6 @@
   "f8cfb0a4af931a49": "Favoritos",
   "47d674b1232b75b5": "{count, plural, =1 {Se buscaron pull requests} other {Se buscaron pull requests {count} veces}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Se intentó buscar pull requests} other {Se intentó buscar pull requests {count} veces}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}",
+  "629d86e0046db305": "T3 Code legal documents"
 }

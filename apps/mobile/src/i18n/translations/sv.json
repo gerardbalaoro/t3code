@@ -3398,6 +3398,7 @@
   "dbee351bab2cd123": "Laddar ned…",
   "bd6818c7f005654c": "Uppdatering klar",
   "ca48915197db99c8": "Startar om…",
+  "25654c1fb38a3107": "Baserad på T3 Code {version}",
   "f803abb4617fbc0f": "App",
   "18040c4f55f3b533": "Version",
   "5d9e3e1823c5639d": "Rensa cache för {environment}?",
@@ -5883,5 +5884,6 @@
   "f8cfb0a4af931a49": "Favoriter",
   "47d674b1232b75b5": "{count, plural, =1 {Sökte efter pull requests} other {Sökte efter pull requests {count} gånger}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+  "629d86e0046db305": "T3 Code legal documents"
 }

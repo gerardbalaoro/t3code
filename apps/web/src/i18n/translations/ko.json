@@ -13276,5 +13276,231 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "gcode 명령",
+  "ccf9b9f3089a07b2": "gcode 명령 상태를 불러오지 못했습니다.",
+  "25654c1fb38a3107": "T3 Code {version} 기반",
+  "b826dd1542c63d58": "G Code는 {platform}-{arch}에 릴레이 클라이언트를 자동으로 설치할 수 없습니다.",
+  "a14a8becefe2ba44": "G Code 환경",
+  "1a148e4d6cd09c82": "Star the upstream T3 Code project on GitHub.",
+  "ea0d0e57f7c6b57a": "G Code가 마음에 드시나요?",
+  "b27fc900df49dcc7": "이 Mac은 Apple Silicon을 사용하지만 G Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 사용 가능한 업데이트를 다운로드하여 네이티브 Apple Silicon 빌드로 전환하세요.",
+  "043c313f4e0c5c1a": "이 Mac은 Apple Silicon을 사용하지만 G Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다운로드한 Apple Silicon 빌드를 설치하려면 다시 시작하세요.",
+  "fbd1021c81af75cd": "이 Mac은 Apple Silicon을 사용하지만 G Code는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다음 앱 업데이트 때 네이티브 Apple Silicon 빌드로 교체됩니다.",
+  "4028d5fd42c0792a": "업데이트 {version}을(를) 설치하고 G Code를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요.",
+  "f386574ecfd9de15": "업데이트를 설치하고 G Code를 다시 시작할까요?\n\n실행 중인 작업은 모두 중단됩니다. 계속하기 전에 준비가 되었는지 확인하세요.",
+  "85c76fae2836a141": "G Code에서 이 작업 영역을 확인할 수 없습니다.",
+  "e0033adf2d6b2171": "G Code에 오신 것을 환영합니다",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code 개인정보 처리방침"
+    },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code 개인정보 처리방침"
+    },
+    "."
+  ],
+  "a4b4aa282ab56cbb": [
+    "G Code는 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 세션 기록을 읽어 작업한 폴더와 해당 git 원격 저장소를 찾을 수 있습니다."
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "82cee52a82e98589": "아직 액세스 권한이 필요합니다. 방금 허용했다면 G Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
+  "db39e76b12e4dfea": "허용한 후에도 액세스가 업데이트되지 않으면 G Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
+  "62cec8fa8a79f29c": [
+    "G Code가 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "의 쿠키를 읽도록 허용"
+  ],
+  "7d0894affbca890f": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "에서 쿠키를 가져오려면 G Code에 전체 디스크 접근 권한이 필요합니다. 시스템 설정에서 켠 다음 돌아와서 가져오기를 완료하세요. 가져오기가 끝나면 다시 취소할 수 있습니다."
+  ],
+  "e8b1dec134c6886f": "Run G Code's CLI as `gcode` from any terminal.",
+  "76128b28d1511f54": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `gcode`.",
+  "b491e59b34ccaa7c": "WSL 백엔드만 실행합니다. 이 설정을 바꾸면 G Code가 다시 시작됩니다.",
+  "19f64a5f2961cbc0": "다른 기기가 네트워크를 통해 G Code에 연결할 수 있게 합니다. 기기를 페어링하여 액세스 권한을 부여하세요. G Code가 다시 시작됩니다.",
+  "91dbfb5eee3e9a9c": "로컬 네트워크로 연결된 기기의 연결이 끊어집니다. T3 Connect나 Tailscale HTTPS 같은 기존 터널은 계속 작동합니다. G Code가 다시 시작됩니다.",
+  "eb389e80922a569e": "G Code가 Windows 백엔드로 다시 시작됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있으며 WSL을 다시 켜면 다시 사용할 수 있습니다.",
+  "f0b0bbfdd2706c07": "WSL 백엔드가 중지됩니다. WSL에서 연 스레드와 프로젝트는 배포판 안에 안전하게 남아 있지만 WSL을 다시 켤 때까지 G Code에서 사용할 수 없습니다.",
+  "cb3c74196bd5688e": "G Code가 새 배포판에서 WSL 백엔드를 다시 시작합니다. 현재 배포판에서 실행 중인 세션은 중단됩니다.",
+  "52b8659b63187709": "G Code가 다시 시작되고 WSL 백엔드만 실행합니다. 이 설정을 다시 끌 때까지 Windows 쪽 프로젝트에 액세스할 수 없습니다.",
+  "1b1a21676afa554c": "G Code가 다시 시작되고 WSL과 함께 Windows 백엔드를 다시 실행합니다.",
+  "b537143482428881": "G Code가 Tailscale Serve 없이 로컬 백엔드를 다시 시작합니다.",
+  "99a796b05a3268dc": "G Code가 Tailscale Serve를 켠 상태로 로컬 백엔드를 다시 시작하고, Tailscale에 HTTPS 트래픽을 이 백엔드로 프록시하도록 요청합니다.",
+  "cd4d1fd0d74e106e": "해당 G Code가 다시 시작되며 약 {minutes}분 후 복구됩니다.",
+  "39b48986b47fd097": "해당 G Code를 다시 시작합니다. 약 {minutes}분 동안 오프라인 상태가 됩니다.",
+  "be3a2284d0c4c67f": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "의 G Code가 중지되고 데이터베이스를 다시 빌드한 뒤 다시 시작됩니다. 약 ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "분 동안 오프라인 상태가 됩니다. 실행 중인 에이전트는 다시 시작할 때 중지됩니다."
+  ],
+  "c2580f606d8c4a93": "G Code가 아직 이 조건을 인식하지 못합니다. 저장할 수는 있지만 런타임이 제공하지 않으면 일치하지 않을 수 있습니다.",
+  "9cc07d9078ca13a2": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "82869938d77eff68": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "71883460ac220fe8": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "daf0c901215e648b": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. G Code가 열려 있는 동안 이 기기에 적용됩니다.",
+  "0ba5956057d92665": "비워 두면 필요할 때 G Code가 서버를 실행합니다.",
+  "fa38ef88ea6a2141": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "8b52b7a5d6dea58c": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "9a57d654379a3e48": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "7d0d252913722c38": "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. {telemetryOff}",
+  "3deaddbb7e328ac7": "G Code 또는 VS Code .json 파일을 끌어다 놓으세요",
+  "444c2cabfbcf701e": "T3 Code mobile app",
+  "b95b594ee73ca2b9": "T3 Code 개인정보 처리방침",
+  "352b5b96735c21dc": "G Code 홈",
+  "32e14234b36dcc4e": "G Code가 데이터와 워크트리를 보관하는 곳에 {free} 남았습니다. 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요.",
+  "91c308f2814eae4c": "사이드 채팅을 사용하려면 이 환경의 G Code 서버를 업데이트하세요.",
+  "a572e4cf228ab94e": "에이전트가 G Code 문제를 조사하고 이슈 작성을 돕습니다",
+  "50547e3749da7f5b": "다른 앱에서 G Code 사용(MCP)",
+  "3bbe018d5aeaf262": "G Code에서 프로젝트를 추가할 수 없습니다.",
+  "8a7467e7f6345596": "G Code에서 새 스레드를 열 수 없습니다.",
+  "e5a8ff24767f4a32": "앱 내 미리 보기를 사용하려면 데스크톱 앱에서 G Code를 여세요.",
+  "be6ef639134c3214": [
+    "다른 앱에서 G Code 사용(MCP), 설정 → 공유 및 액세스, 또는 이 머신의",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    "에서 받으세요."
+  ],
+  "a11edeaeccb70078": "G Code가 T3 Connect를 통한 보안 액세스를 위해 이 환경을 준비하고 있습니다.",
+  "f5ea02655cf3efe6": "이 환경을 T3 Connect로 사용하려면 G Code에 릴레이 클라이언트가 필요합니다.",
+  "64838c84b8869beb": "릴레이 클라이언트를 설치하는 동안 G Code를 열어 두세요.",
+  "e89a0ef34bbf78a4": [
+    "G Code가 버전",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "을(를) 로컬에 다운로드하여 설치합니다."
+  ],
+  "88844e8c567568d6": [
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "k": "_gt_value_2",
+        "v": "v"
+      }
+    },
+    "에 필요한 비밀번호 또는 확인 코드를 입력하세요. G Code는 입력값을 로컬 SSH 프로세스에 전달하고 이 호스트에 다시 사용하도록 메모리에 보관합니다. 디스크에는 기록하지 않습니다."
+  ],
+  "0adeaa610685117a": "{environment}의 G Code를 업데이트하세요",
+  "02abb3968e2cb5b0": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "에서 G Code를 다시 시작하세요."
+  ],
+  "392c42d12edb9745": "미리 보기는 G Code 데스크톱 앱에서만 사용할 수 있습니다.",
+  "04a41aeadf8ca769": "이 탭은 G Code 데스크톱 앱에서 열려 있습니다.",
+  "965ac878f3122e0d": "이 머신은 링크에서 복제할 수 없습니다. G Code를 업데이트하거나 명령 팔레트에서 저장소를 복제하세요.",
+  "d1f8f3b56f7ce383": "단축키 연결을 완료하려면 G Code를 다시 시작하세요.",
+  "fc5cc19985b8a105": "G Code가 데스크톱 설정을 읽도록 허용하세요. 저장하기 전에 모든 변경 사항을 여기서 검토합니다.",
+  "48b5e86f2e2985da": "G Code는 이 파일에 포함된 파일도 읽습니다.",
+  "8192f6b62da6b137": [
+    "중지하려면 G Code에서 캡처를 끄세요. 키를 해제하려면 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "에서",
+    " ",
+    "단축키를 제거하세요."
+  ],
+  "9ce0ed63b1fe755d": "G Code에서 관리 · v{version}.",
+  "27b2133119e0ccfe": "G Code에서 관리합니다.",
+  "f42954abfa63535b": "G Code가 Codex를 다운로드하고 관리합니다.",
+  "5c061fe0aa3ce944": "G Code에서 선택함.",
+  "66b9de516968d81a": "로그인 후 G Code로 돌아오지 않으면 마지막 localhost 페이지의 URL을 붙여 넣으세요.",
+  "6d7e7db6e183abf2": "풀 리퀘스트 링크를 클릭하면 G Code에서 열립니다. 끄면 풀 리퀘스트 링크를 다른 링크처럼 Git 호스트에서 엽니다.",
+  "9e196da22b88e32c": "G Code에서 풀 리퀘스트 열기 기본값으로 재설정",
+  "3ddc86dfefdab551": "G Code에서 풀 리퀘스트 열기",
+  "6fdb87f605828f61": [
+    "기기 패널이",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "풀에서 시뮬레이터와 에뮬레이터를 임대하도록 허용합니다. 풀은",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "기기"
+    },
+    "에서 추가합니다. 알파 기능으로 변경되거나 동작하지 않을 수 있습니다. G Code는 Simlock을 설치하지 않습니다."
+  ],
+  "fddcbf892e0b54b6": "이 컴퓨터에서 에이전트를 실행합니다. 끄면 원격 환경에서만 G Code를 사용합니다.",
+  "559f060bc6fddaa5": "G Code가 이 컴퓨터에서 서버를 실행하지 않은 상태로 다시 시작됩니다. 여기서 실행 중인 에이전트와 터미널은 중지되고, 다른 기기는 더 이상 이 컴퓨터에 연결할 수 없습니다. 프로젝트, 기록, 원격 환경에는 영향이 없습니다.",
+  "a6ab5907d52fa8de": "G Code가 다시 시작되고 이 컴퓨터에서 서버를 다시 실행합니다.",
+  "e79e119661ca7767": [
+    "G Code에서 여러 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 계정을 관리하는 것은 권장하지 않습니다.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "자세히 알아보기"
+    }
+  ],
+  "4562a550df0adbe5": "G Code가 이미 \"{command}\"에 이 단축키를 사용합니다.",
+  "5c0c12a241a4603c": "다시 시작한 후 G Code가 다시 열리지 않으면 직접 여세요.",
+  "e991bb7b52bdd9c8": "이 제공자는 설치되어 있지만 G Code의 새 세션에서는 사용 안 함으로 설정되어 있습니다.",
+  "4a56862885f1a64a": "G Code가 폴더 경로를 읽을 수 없습니다.",
+  "18f2aec7bf6a3ae8": "G Code가 아직 {current}입니다. 업데이트 버튼에서 {version}을(를) 다시 설치하세요.",
+  "c0c3e4ea794510a1": "G Code는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
+  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다."
 }

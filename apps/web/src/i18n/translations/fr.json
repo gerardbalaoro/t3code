@@ -13343,5 +13343,235 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "Commande gcode",
+  "ccf9b9f3089a07b2": "Échec du chargement de l’état de la commande gcode.",
+  "25654c1fb38a3107": "Basé sur T3 Code {version}",
+  "b826dd1542c63d58": "G Code ne peut pas installer automatiquement le client relais sur {platform}-{arch}.",
+  "a14a8becefe2ba44": "Environnement G Code",
+  "1a148e4d6cd09c82": "Star the upstream T3 Code project on GitHub.",
+  "ea0d0e57f7c6b57a": "Vous aimez G Code ?",
+  "b27fc900df49dcc7": "Ce Mac est équipé d’Apple Silicon, mais G Code exécute encore la version Intel sous Rosetta. Téléchargez la mise à jour disponible pour passer à la version native Apple Silicon.",
+  "043c313f4e0c5c1a": "Ce Mac est équipé d’Apple Silicon, mais G Code exécute encore la version Intel sous Rosetta. Redémarrez pour installer la version Apple Silicon téléchargée.",
+  "fbd1021c81af75cd": "Ce Mac est équipé d’Apple Silicon, mais G Code exécute encore la version Intel sous Rosetta. La prochaine mise à jour de l’app la remplacera par la version native Apple Silicon.",
+  "4028d5fd42c0792a": "Installer la mise à jour {version} et redémarrer G Code ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer.",
+  "f386574ecfd9de15": "Installer la mise à jour et redémarrer G Code ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer.",
+  "85c76fae2836a141": "G Code n’a pas pu confirmer cet espace de travail.",
+  "e0033adf2d6b2171": "Bienvenue dans G Code",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Politique de confidentialité de T3 Code"
+    },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Politique de confidentialité de T3 Code"
+    },
+    "."
+  ],
+  "a4b4aa282ab56cbb": [
+    "G Code peut lire votre historique de sessions ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " pour trouver les dossiers dans lesquels vous avez travaillé et leurs remotes git."
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "82cee52a82e98589": "L’accès est toujours requis. Quittez et rouvrez G Code si vous venez de l’autoriser, puis relancez l’import.",
+  "db39e76b12e4dfea": "Si l’accès ne se met pas à jour après l’avoir autorisé, quittez et rouvrez G Code, puis relancez l’import.",
+  "62cec8fa8a79f29c": [
+    "Autoriser G Code à lire les cookies de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "7d0894affbca890f": [
+    "Pour importer les cookies de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ", G Code a besoin de l’accès complet au disque. Activez-le dans les Réglages Système, puis revenez terminer l’import. Vous pourrez le révoquer une fois l’import terminé."
+  ],
+  "e8b1dec134c6886f": "Run G Code's CLI as `gcode` from any terminal.",
+  "76128b28d1511f54": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `gcode`.",
+  "b491e59b34ccaa7c": "Exécuter uniquement le backend WSL. G Code redémarre quand ce paramètre change.",
+  "19f64a5f2961cbc0": "Permettez à vos autres appareils de se connecter à G Code via le réseau. Appairez des appareils pour leur donner accès. G Code va redémarrer.",
+  "91dbfb5eee3e9a9c": "Les appareils connectés via votre réseau local seront déconnectés. Les tunnels existants, comme T3 Connect ou Tailscale HTTPS, continuent de fonctionner. G Code va redémarrer.",
+  "eb389e80922a569e": "G Code va redémarrer sur le backend Windows. Les fils et projets ouverts dans WSL restent en sécurité dans la distribution et redeviennent disponibles quand vous réactivez WSL.",
+  "f0b0bbfdd2706c07": "Le backend WSL va s’arrêter. Les fils et projets ouverts dans WSL restent en sécurité dans la distribution, mais ils seront indisponibles dans G Code jusqu’à ce que vous réactiviez WSL.",
+  "cb3c74196bd5688e": "G Code va redémarrer le backend WSL sur la nouvelle distribution. Les sessions encore en cours sur la distribution actuelle seront interrompues.",
+  "52b8659b63187709": "G Code va redémarrer et lancer uniquement le backend WSL. Vos projets côté Windows ne seront pas accessibles tant que vous n’aurez pas désactivé cette option.",
+  "1b1a21676afa554c": "G Code va redémarrer et relancer le backend Windows en parallèle de WSL.",
+  "b537143482428881": "G Code va redémarrer le backend local sans Tailscale Serve.",
+  "99a796b05a3268dc": "G Code va redémarrer le backend local avec Tailscale Serve activé et demander à Tailscale de relayer le trafic HTTPS vers ce backend.",
+  "cd4d1fd0d74e106e": "G Code y redémarre et revient dans environ {minutes} min.",
+  "39b48986b47fd097": "Redémarre G Code sur cette machine. Il sera hors ligne pendant environ {minutes} min.",
+  "be3a2284d0c4c67f": [
+    "G Code sur ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " s’arrête, reconstruit sa base de données et redémarre. Il sera hors ligne pendant environ ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " min. Les agents en cours s’arrêtent au redémarrage."
+  ],
+  "c2580f606d8c4a93": "G Code ne reconnaît pas encore cette condition. Vous pouvez l’enregistrer, mais elle ne correspondra peut-être pas, sauf si l’environnement d’exécution la fournit.",
+  "9cc07d9078ca13a2": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "82869938d77eff68": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "71883460ac220fe8": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "daf0c901215e648b": "Alertes système quand un fil se termine, échoue ou attend une réponse ou une approbation. S’applique à cet appareil tant que G Code est ouvert.",
+  "0ba5956057d92665": "Laissez vide pour que G Code lance le serveur quand nécessaire.",
+  "fa38ef88ea6a2141": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "8b52b7a5d6dea58c": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "9a57d654379a3e48": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "7d0d252913722c38": "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. {telemetryOff}",
+  "3deaddbb7e328ac7": "Déposez des fichiers .json G Code ou VS Code",
+  "444c2cabfbcf701e": "T3 Code mobile app",
+  "b95b594ee73ca2b9": "Politique de confidentialité de T3 Code",
+  "352b5b96735c21dc": "Accueil G Code",
+  "32e14234b36dcc4e": "Il reste {free} là où G Code conserve ses données et ses worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin.",
+  "91c308f2814eae4c": "Mettez à jour le serveur G Code de cet environnement pour utiliser les discussions annexes.",
+  "a572e4cf228ab94e": "Un agent examine un problème de G Code et vous aide à ouvrir un ticket",
+  "50547e3749da7f5b": "Utiliser G Code dans une autre app (MCP)",
+  "3bbe018d5aeaf262": "G Code n’a pas pu ajouter le projet.",
+  "8a7467e7f6345596": "G Code n’a pas pu ouvrir de nouveau fil.",
+  "e5a8ff24767f4a32": "Ouvrez G Code dans l’app desktop pour utiliser l’aperçu intégré.",
+  "be6ef639134c3214": [
+    "Obtenez-en un via Utiliser G Code dans une autre app (MCP), Paramètres → Partage et accès, ou",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " sur cette machine."
+  ],
+  "a11edeaeccb70078": "G Code prépare cet environnement pour un accès sécurisé via T3 Connect.",
+  "f5ea02655cf3efe6": "G Code a besoin du client relais pour rendre cet environnement disponible via T3 Connect.",
+  "64838c84b8869beb": "Gardez G Code ouvert pendant l’installation du client relais.",
+  "e89a0ef34bbf78a4": [
+    "G Code va télécharger et installer la version",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " en local."
+  ],
+  "88844e8c567568d6": [
+    "Saisissez le mot de passe ou le code de vérification demandé par",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "k": "_gt_value_2",
+        "v": "v"
+      }
+    },
+    ". G Code transmet votre réponse au processus SSH local et la garde en mémoire pour la réutiliser avec cet hôte. G Code ne l’écrit pas sur le disque."
+  ],
+  "0adeaa610685117a": "Mettez à jour G Code sur {environment}",
+  "02abb3968e2cb5b0": [
+    "Redémarrez G Code sur ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "392c42d12edb9745": "L’aperçu n’est disponible que dans l’app desktop G Code.",
+  "04a41aeadf8ca769": "Cet onglet est ouvert dans l’app desktop G Code.",
+  "965ac878f3122e0d": "Cette machine ne peut pas cloner depuis un lien. Mettez-y G Code à jour, ou clonez le dépôt depuis la palette de commandes.",
+  "d1f8f3b56f7ce383": "Redémarrez G Code pour terminer la connexion de votre raccourci.",
+  "fc5cc19985b8a105": "Autorisez G Code à lire les paramètres de votre bureau. Vous vérifierez ici toute modification avant de l’enregistrer.",
+  "48b5e86f2e2985da": "G Code lit aussi tous les fichiers inclus par ce fichier.",
+  "8192f6b62da6b137": [
+    "Désactivez la capture dans G Code pour l’arrêter. Supprimez le raccourci de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    "pour libérer les touches."
+  ],
+  "9ce0ed63b1fe755d": "Géré par G Code · v{version}.",
+  "27b2133119e0ccfe": "Géré par G Code.",
+  "f42954abfa63535b": "G Code télécharge et gère Codex pour vous.",
+  "5c061fe0aa3ce944": "Sélectionné par G Code.",
+  "66b9de516968d81a": "Si la connexion ne revient pas à G Code, collez l’URL de la dernière page localhost.",
+  "6d7e7db6e183abf2": "Un clic sur un lien de pull request l’ouvre dans G Code. Désactivez cette option pour ouvrir ces liens comme les autres, sur votre hébergeur git.",
+  "9e196da22b88e32c": "Réinitialiser l’ouverture des pull requests dans G Code à la valeur par défaut",
+  "3ddc86dfefdab551": "Ouvrir les pull requests dans G Code",
+  "6fdb87f605828f61": [
+    "Permet au panneau Appareils de louer des simulateurs et des émulateurs depuis votre propre pool",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    ",",
+    " ",
+    "ajouté dans",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Appareils"
+    },
+    ". Une version alpha susceptible de changer ou de casser. G Code n’installe jamais Simlock."
+  ],
+  "fddcbf892e0b54b6": "Exécute des agents sur cet ordinateur. Désactivez l’option pour utiliser G Code uniquement avec des environnements distants.",
+  "559f060bc6fddaa5": "G Code va redémarrer sans exécuter de serveur sur cet ordinateur. Les agents et terminaux en cours ici s’arrêteront, et les autres appareils ne pourront plus se connecter à cet ordinateur. Vos projets, votre historique et vos environnements distants ne sont pas affectés.",
+  "a6ab5907d52fa8de": "G Code va redémarrer et exécuter à nouveau un serveur sur cet ordinateur.",
+  "e79e119661ca7767": [
+    "Nous déconseillons de gérer plusieurs comptes ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " dans G Code.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "En savoir plus"
+    }
+  ],
+  "4562a550df0adbe5": "G Code utilise déjà ce raccourci pour « {command} ».",
+  "5c0c12a241a4603c": "Si G Code ne se rouvre pas après le redémarrage, ouvrez-le à nouveau.",
+  "e991bb7b52bdd9c8": "Ce fournisseur est installé mais désactivé pour les nouvelles sessions dans G Code.",
+  "4a56862885f1a64a": "G Code n’a pas pu lire le chemin du dossier.",
+  "18f2aec7bf6a3ae8": "G Code est toujours en {current}. Installez à nouveau {version} depuis le bouton de mise à jour.",
+  "c0c3e4ea794510a1": "G Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
+  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code."
 }

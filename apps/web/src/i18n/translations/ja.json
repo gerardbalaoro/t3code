@@ -13279,5 +13279,230 @@
       "v": "v"
     },
     "” and all its contents? This cannot be undone."
-  ]
+  ],
+  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
+  "b809cbe6295abf97": "Could not add gcode to PATH",
+  "8603b14caccb672c": "gcode コマンド",
+  "ccf9b9f3089a07b2": "gcode コマンドの状態を読み込めませんでした。",
+  "25654c1fb38a3107": "T3 Code {version} をベースにしています",
+  "b826dd1542c63d58": "G Code は {platform}-{arch} にリレークライアントを自動インストールできません。",
+  "a14a8becefe2ba44": "G Code 環境",
+  "1a148e4d6cd09c82": "Star the upstream T3 Code project on GitHub.",
+  "ea0d0e57f7c6b57a": "G Code を気に入っていただけましたか？",
+  "b27fc900df49dcc7": "この Mac は Apple Silicon ですが、G Code はまだ Rosetta で Intel ビルドを実行しています。ネイティブの Apple Silicon ビルドに切り替えるには、利用可能な更新をダウンロードしてください。",
+  "043c313f4e0c5c1a": "この Mac は Apple Silicon ですが、G Code はまだ Rosetta で Intel ビルドを実行しています。ダウンロードした Apple Silicon ビルドをインストールするには再起動してください。",
+  "fbd1021c81af75cd": "この Mac は Apple Silicon ですが、G Code はまだ Rosetta で Intel ビルドを実行しています。次回のアプリ更新でネイティブの Apple Silicon ビルドに置き換えられます。",
+  "4028d5fd42c0792a": "更新 {version} をインストールして G Code を再起動しますか？\n\n実行中のタスクはすべて中断されます。準備ができていることを確認してから続行してください。",
+  "f386574ecfd9de15": "更新をインストールして G Code を再起動しますか？\n\n実行中のタスクはすべて中断されます。準備ができていることを確認してから続行してください。",
+  "85c76fae2836a141": "G Code はこのワークスペースを確認できませんでした。",
+  "e0033adf2d6b2171": "G Code へようこそ",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code プライバシーポリシー"
+    },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "T3 Code プライバシーポリシー"
+    },
+    "."
+  ],
+  "a4b4aa282ab56cbb": [
+    "G Code は、",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " のセッション履歴を読み取り、作業したフォルダとその git リモートを見つけることができます。"
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "82cee52a82e98589": "まだアクセス権が必要です。許可したばかりの場合は、G Code を終了して開き直してから、インポートを再試行してください。",
+  "db39e76b12e4dfea": "許可した後もアクセスが反映されない場合は、G Code を終了して開き直してから、インポートを再試行してください。",
+  "62cec8fa8a79f29c": [
+    "G Code に ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " の Cookie の読み取りを許可"
+  ],
+  "7d0894affbca890f": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " から Cookie をインポートするには、G Code にフルディスクアクセスが必要です。システム設定でオンにしてから戻り、インポートを完了してください。インポートが終わったら再び取り消せます。"
+  ],
+  "e8b1dec134c6886f": "Run G Code's CLI as `gcode` from any terminal.",
+  "76128b28d1511f54": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `gcode`.",
+  "b491e59b34ccaa7c": "WSL バックエンドのみを実行します。変更すると G Code が再起動します。",
+  "19f64a5f2961cbc0": "他のデバイスからネットワーク経由で G Code に接続できるようにします。アクセスを許可するにはデバイスをペアリングしてください。G Code が再起動します。",
+  "91dbfb5eee3e9a9c": "ローカルネットワーク経由で接続しているデバイスは切断されます。T3 Connect や Tailscale HTTPS などの既存のトンネルは引き続き動作します。G Code が再起動します。",
+  "eb389e80922a569e": "G Code は Windows バックエンドで再起動します。WSL で開いたスレッドとプロジェクトはディストリビューション内に安全に残り、WSL を再度有効にすると再び利用できるようになります。",
+  "f0b0bbfdd2706c07": "WSL バックエンドが停止します。WSL で開いたスレッドとプロジェクトはディストリビューション内に安全に残りますが、WSL を再度有効にするまで G Code では利用できません。",
+  "cb3c74196bd5688e": "G Code は新しいディストリビューションで WSL バックエンドを再起動します。現在のディストリビューションで実行中のセッションは中断されます。",
+  "52b8659b63187709": "G Code が再起動し、WSL バックエンドのみを起動します。この設定をオフに戻すまで、Windows 側のプロジェクトにはアクセスできません。",
+  "1b1a21676afa554c": "G Code が再起動し、WSL と並行して Windows バックエンドを再び起動します。",
+  "b537143482428881": "G Code は Tailscale Serve なしでローカルバックエンドを再起動します。",
+  "99a796b05a3268dc": "G Code は Tailscale Serve を有効にしてローカルバックエンドを再起動し、HTTPS トラフィックをこのバックエンドにプロキシするよう Tailscale に依頼します。",
+  "cd4d1fd0d74e106e": "そちらの G Code は再起動し、約 {minutes} 分で復帰します。",
+  "39b48986b47fd097": "そちらの G Code を再起動します。約 {minutes} 分間オフラインになります。",
+  "be3a2284d0c4c67f": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " の G Code は停止してデータベースを再構築し、再び起動します。約 ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " 分間オフラインになります。再起動すると実行中のエージェントは停止します。"
+  ],
+  "c2580f606d8c4a93": "G Code はこの条件をまだ認識していません。保存はできますが、ランタイムが提供しない限り一致しない可能性があります。",
+  "9cc07d9078ca13a2": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "82869938d77eff68": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "71883460ac220fe8": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "daf0c901215e648b": "スレッドが完了、失敗したとき、または入力や承認が必要なときにシステム通知を表示します。G Code を開いている間、このデバイスに適用されます。",
+  "0ba5956057d92665": "空欄にすると、必要に応じて G Code がサーバーを起動します。",
+  "fa38ef88ea6a2141": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "8b52b7a5d6dea58c": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "9a57d654379a3e48": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "7d0d252913722c38": "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. {telemetryOff}",
+  "3deaddbb7e328ac7": "G Code または VS Code の .json ファイルをドロップ",
+  "444c2cabfbcf701e": "T3 Code mobile app",
+  "b95b594ee73ca2b9": "T3 Code プライバシーポリシー",
+  "352b5b96735c21dc": "G Code ホーム",
+  "32e14234b36dcc4e": "G Code がデータとワークツリーを保存している場所の残りは {free} です。いっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
+  "91c308f2814eae4c": "サイドチャットを使うには、この環境の G Code サーバーを更新してください。",
+  "a572e4cf228ab94e": "エージェントが G Code の問題を調査し、Issue の作成を手伝います",
+  "50547e3749da7f5b": "他のアプリで G Code を使用 (MCP)",
+  "3bbe018d5aeaf262": "G Code はプロジェクトを追加できませんでした。",
+  "8a7467e7f6345596": "G Code は新しいスレッドを開けませんでした。",
+  "e5a8ff24767f4a32": "アプリ内プレビューを使うには、デスクトップアプリで G Code を開いてください。",
+  "be6ef639134c3214": [
+    "[他のアプリで G Code を使用 (MCP)]、[設定] → [共有とアクセス]、またはこのマシンで",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " を実行して取得します。"
+  ],
+  "a11edeaeccb70078": "G Code は、T3 Connect 経由で安全にアクセスできるよう、この環境を準備しています。",
+  "f5ea02655cf3efe6": "この環境を T3 Connect 経由で利用できるようにするには、リレークライアントが必要です。",
+  "64838c84b8869beb": "リレークライアントのインストール中は G Code を開いたままにしてください。",
+  "e89a0ef34bbf78a4": [
+    "G Code はバージョン",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " をローカルにダウンロードしてインストールします。"
+  ],
+  "88844e8c567568d6": [
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "k": "_gt_value_2",
+        "v": "v"
+      }
+    },
+    " が要求するパスワードまたは確認コードを入力してください。G Code は応答をローカルの SSH プロセスに渡し、このホストで再利用するためにメモリに保持します。ディスクには書き込みません。"
+  ],
+  "0adeaa610685117a": "{environment} の G Code を更新",
+  "02abb3968e2cb5b0": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " で G Code を再起動してください。"
+  ],
+  "392c42d12edb9745": "プレビューは G Code デスクトップアプリでのみ利用できます。",
+  "04a41aeadf8ca769": "このタブは G Code デスクトップアプリで開いています。",
+  "965ac878f3122e0d": "このマシンはリンクからクローンできません。G Code を更新するか、コマンドパレットからリポジトリをクローンしてください。",
+  "d1f8f3b56f7ce383": "ショートカットの接続を完了するには G Code を再起動してください。",
+  "fc5cc19985b8a105": "G Code にデスクトップの設定の読み取りを許可してください。変更は保存前にここで確認できます。",
+  "48b5e86f2e2985da": "G Code は、このファイルがインクルードしているファイルも読み取ります。",
+  "8192f6b62da6b137": [
+    "停止するには G Code でキャプチャをオフにしてください。キーを解放するには ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    "からショートカットを削除してください。"
+  ],
+  "9ce0ed63b1fe755d": "G Code が管理 · v{version}。",
+  "27b2133119e0ccfe": "G Code が管理しています。",
+  "f42954abfa63535b": "G Code が Codex をダウンロードして管理します。",
+  "5c061fe0aa3ce944": "G Code が選択しました。",
+  "66b9de516968d81a": "サインイン後に G Code に戻らない場合は、最後の localhost ページの URL を貼り付けてください。",
+  "6d7e7db6e183abf2": "プルリクエストのリンクをクリックすると G Code で開きます。オフにすると、他のリンクと同様に Git ホストで開きます。",
+  "9e196da22b88e32c": "「プルリクエストを G Code で開く」をデフォルトにリセット",
+  "3ddc86dfefdab551": "プルリクエストを G Code で開く",
+  "6fdb87f605828f61": [
+    "デバイスパネルが、",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "デバイス"
+    },
+    " で追加した自分の",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "プールからシミュレーターとエミュレーターを借りられるようにします。アルファ版のため、変更されたり動作しなくなったりする可能性があります。G Code が Simlock をインストールすることはありません。"
+  ],
+  "fddcbf892e0b54b6": "このコンピューターでエージェントを実行します。オフにすると、G Code はリモート環境でのみ使用します。",
+  "559f060bc6fddaa5": "G Code はこのコンピューターでサーバーを実行せずに再起動します。ここで実行中のエージェントとターミナルは停止し、他のデバイスはこのコンピューターに接続できなくなります。プロジェクト、履歴、リモート環境には影響しません。",
+  "a6ab5907d52fa8de": "G Code が再起動し、このコンピューターで再びサーバーを実行します。",
+  "e79e119661ca7767": [
+    "G Code で複数の ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " アカウントを管理することはお勧めしません。",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "詳細"
+    }
+  ],
+  "4562a550df0adbe5": "G Code はすでにこれを「{command}」に使用しています。",
+  "5c0c12a241a4603c": "再起動後に G Code が再び開かない場合は、もう一度開いてください。",
+  "e991bb7b52bdd9c8": "このプロバイダーはインストールされていますが、G Code の新しいセッションでは無効になっています。",
+  "4a56862885f1a64a": "G Code はフォルダーのパスを読み取れませんでした。",
+  "18f2aec7bf6a3ae8": "G Code はまだ {current} です。更新ボタンからもう一度 {version} をインストールしてください。",
+  "c0c3e4ea794510a1": "G Code はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
+  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。"
 }

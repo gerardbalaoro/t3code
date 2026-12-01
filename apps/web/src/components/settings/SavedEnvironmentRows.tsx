@@ -810,7 +810,7 @@ function ConfiguredCloudLinkRow({
               ? connectDenial
               : signedOut
                 ? gt(
-                    "Sign in to make this environment available to your other devices through T3 Connect.",
+                    "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
                   )
                 : linkRevoked
                   ? gt("This environment was removed from T3 Connect. Turn it on to link it again.")
@@ -827,7 +827,7 @@ function ConfiguredCloudLinkRow({
                           "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
                         )
                       : gt(
-                          "Make this environment available to your other devices through T3 Connect.",
+                          "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
                         )
           }
           status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
