@@ -1353,7 +1353,7 @@ index c9985a1aecdbdab58a22416528d238646c8ba738..bf1ba027b6f0bb98c5341c9e0a22ffba
      const menuListeners = new Set<(action: string) => void>();
      using _bridge = stubGlobal("desktopBridge", {
 diff --git a/apps/web/src/components/RightPanelTabs.tsx b/apps/web/src/components/RightPanelTabs.tsx
-index be1da6d1b446b64c3c2418577b814c218f873907..7ba3d5eda253400909de80b220261fca39453ee8 100644
+index be1da6d1b446b64c3c2418577b814c218f873907..b003d66e8d1f6b0fc0185ce085171d3e62da451f 100644
 --- a/apps/web/src/components/RightPanelTabs.tsx
 +++ b/apps/web/src/components/RightPanelTabs.tsx
 @@ -1,3 +1,4 @@
@@ -1883,13 +1883,12 @@ index be1da6d1b446b64c3c2418577b814c218f873907..7ba3d5eda253400909de80b220261fca
            )}
            data-right-panel-tab-list
            onKeyDown={(event) => {
-@@ -1629,7 +1786,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1629,7 +1786,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
              clearSelection();
            }}
          >
 -          <div className="flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
 +          <div
-+            data-single-thread-tab={strip && props.surfaces.length === 0 ? true : undefined}
 +            ref={styledTabs ? tabRow : undefined}
 +            className={cn(
 +              "flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip",
@@ -1903,7 +1902,7 @@ index be1da6d1b446b64c3c2418577b814c218f873907..7ba3d5eda253400909de80b220261fca
              <SortableTabList
                surfaces={props.surfaces}
                selectedIds={selectedIds}
-@@ -1671,7 +1839,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1671,7 +1838,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                      pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
                      renaming={renamingDevice === surface.id}
                      canRename={props.onRenameDevice !== undefined}
@@ -1912,7 +1911,7 @@ index be1da6d1b446b64c3c2418577b814c218f873907..7ba3d5eda253400909de80b220261fca
                      onActivate={onActivateTab}
                      onClose={onCloseTab}
                      onAuxClick={onTabAuxClick}
-@@ -1682,7 +1850,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1682,7 +1849,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                  );
                })}
              </SortableTabList>
@@ -1932,17 +1931,7 @@ index be1da6d1b446b64c3c2418577b814c218f873907..7ba3d5eda253400909de80b220261fca
                <Menu open={addSurfaceMenuOpen} onOpenChange={setAddSurfaceMenuOpen}>
                  <MenuTrigger
                    ref={addSurfaceTriggerRef}
-@@ -1756,6 +1935,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
-                 </MenuPopup>
-               </Menu>
-             ) : null}
-+            {strip && props.surfaces.length === 0 ? (
-+              <div aria-hidden="true" data-thread-tab-recess-fill />
-+            ) : null}
-           </div>
-         </ScrollArea>
-         {tabScrollState.hasOverflow ? (
-@@ -1817,33 +1999,72 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1817,33 +1995,72 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
            />
          ) : null}
        </div>
@@ -4216,7 +4205,7 @@ index c7f0e9afdc6834ee695e5b82ee3bca7ad395ef45..0536c880edeba4590922d6708767a544
  
    return {
 diff --git a/apps/web/src/index.css b/apps/web/src/index.css
-index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..c221c672db427b9d7f5a6998793f80eb4fc6a363 100644
+index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..46d2069854322203831237b78a86ba85d955b360 100644
 --- a/apps/web/src/index.css
 +++ b/apps/web/src/index.css
 @@ -171,7 +171,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
@@ -4228,7 +4217,7 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..c221c672db427b9d7f5a6998793f80eb
    --font-mono:
      ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
  }
-@@ -1494,6 +1494,135 @@ html[data-theme-token-probe] *::after {
+@@ -1494,6 +1494,87 @@ html[data-theme-token-probe] *::after {
    top: calc(100% + 0.35rem);
  }
  
@@ -4299,54 +4288,6 @@ index 5f80057be572e85ff6e7be4a55903fcd5d71a7e5..c221c672db427b9d7f5a6998793f80eb
 +    var(--thread-tab-divider) calc(var(--thread-tab-shoulder) - 0.75px),
 +    var(--background) var(--thread-tab-shoulder)
 +  );
-+}
-+
-+[data-thread-tab-titlebar]:has([data-single-thread-tab]) {
-+  background:
-+    linear-gradient(var(--thread-tab-chrome), var(--thread-tab-chrome)) left / 4px 100% no-repeat,
-+    linear-gradient(to bottom, var(--thread-tab-chrome) 0.375rem, var(--background) 0.375rem);
-+  box-shadow: none;
-+}
-+
-+[data-single-thread-tab] {
-+  padding-inline-end: 0;
-+  background: var(--thread-tab-chrome);
-+}
-+
-+[data-single-thread-tab] [data-thread-tab][data-active-tab="true"] {
-+  background: transparent;
-+  border-color: transparent;
-+}
-+
-+[data-single-thread-tab] [data-thread-tab]::before,
-+[data-single-thread-tab] [data-thread-tab]::after {
-+  display: none;
-+}
-+
-+[data-thread-tab-recess-fill] {
-+  --recess-radius: 14px;
-+  position: relative;
-+  align-self: end;
-+  flex: 1;
-+  height: 100%;
-+  min-width: var(--recess-radius);
-+  margin-inline-start: var(--recess-radius);
-+  border-start-start-radius: var(--recess-radius);
-+  background: var(--background);
-+}
-+
-+[data-thread-tab-recess-fill]::before {
-+  position: absolute;
-+  inset-block-end: 0;
-+  inset-inline-end: 100%;
-+  width: var(--recess-radius);
-+  height: var(--recess-radius);
-+  background: radial-gradient(
-+    circle at left top,
-+    transparent calc(var(--recess-radius) - 0.5px),
-+    var(--background) var(--recess-radius)
-+  );
-+  content: "";
 +}
 +
 +[data-thread-tab-strip] [data-active-tab="true"]::before,
