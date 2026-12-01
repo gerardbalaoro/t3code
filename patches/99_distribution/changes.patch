@@ -189,7 +189,7 @@ index 6672ca5ccea0bb2c4d6b36d955b9ff1015e26aec..466e7a3089363418c7b94fc76c9d1187
        # startup and sidebar changes. Packaging and signing stay release-only.
 diff --git a/.github/workflows/gcode-build.yml b/.github/workflows/gcode-build.yml
 new file mode 100644
-index 0000000000000000000000000000000000000000..2f756b271630776656863c4da6b9c331dcf1f907
+index 0000000000000000000000000000000000000000..12e541525c8a612df871381b863adae6b81df8d0
 --- /dev/null
 +++ b/.github/workflows/gcode-build.yml
 @@ -0,0 +1,401 @@
@@ -371,7 +371,7 @@ index 0000000000000000000000000000000000000000..2f756b271630776656863c4da6b9c331
 +      clerk_cli_oauth_client_id: ${{ needs.preflight.outputs.clerk_cli_oauth_client_id }}
 +      relay_url: ${{ needs.preflight.outputs.relay_url }}
 +      label: macOS arm64
-+      runner: macos-15
++      runner: groundbox-macos
 +      platform: mac
 +      target: dmg
 +      arch: arm64
