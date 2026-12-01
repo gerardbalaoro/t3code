@@ -3,7 +3,7 @@ set -euo pipefail
 
 gh auth setup-git
 base="$(git rev-parse HEAD)"
-branch=gcode/release
+branch=dev/release
 branch_ref="refs/heads/$branch"
 previous="$(git ls-remote --refs origin "$branch_ref" | cut -f1)"
 

@@ -1,11 +1,8 @@
-name: G Code release inputs
+name: Validate G Code release inputs
 
 on:
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "8,23,38,53 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,7 +10,6 @@ permissions:
 jobs:
   source:
     name: Check release inputs
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -32,8 +28,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           files="$(git diff --name-only "$BASE" HEAD)"
-          if grep -Fxq release/source.json <<< "$files" ||
-             grep -Fxq .github/workflows/release-inputs.yml <<< "$files"; then
+          if grep -qE '^(release/source\.json$|patches/)' <<< "$files" ||
+             grep -Fxq .github/workflows/release-check.yml <<< "$files"; then
             typecheck=true
           else
             typecheck=false
@@ -81,27 +77,3 @@ jobs:
         run: |
           vp install --filter @t3tools/web... --filter @t3tools/monorepo --frozen-lockfile
           vp run --filter @t3tools/web typecheck
-
-  discover:
-    name: Check for an upstream nightly
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Compare the approved base with upstream
-        run: |
-          latest="$(git ls-remote --tags --refs https://github.com/pingdotgg/t3code.git 'v*-nightly.*' |
-            sed 's|.*refs/tags/||' | sort -V | tail -n 1)"
-          [[ -n "$latest" ]]
-          approved="$(jq -r .upstream.tag release/source.json)"
-          {
-            echo "Approved T3 Code base: $approved"
-            echo "Latest T3 Code nightly: $latest"
-            if [[ "$latest" != "$approved" ]]; then
-              echo "Open a dev/* PR to review this upstream update."
-            fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
