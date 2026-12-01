@@ -3,29 +3,6 @@
     "tag": "v0.1.14-nightly.20261130.5492",
     "commit": "801da69aafe4fbd6f99c25451e00376b4782440a"
   },
-  "patches": [
-    {
-      "branch": "feature/create-files-nightly",
-      "base": "9c5dea3b06f06f9882537fff85c97566fbf15892",
-      "commit": "95d1881213c9f8ad91c404c403c44523ec23dc0a"
-    },
-    {
-      "branch": "feat/mobile-lucide-icons",
-      "parent": "feature/create-files-nightly",
-      "base": "95d1881213c9f8ad91c404c403c44523ec23dc0a",
-      "commit": "176332c1ce7940c14ac75d4e92e078550aaf969d"
-    },
-    {
-      "branch": "feat/workspace-tabs-release",
-      "parent": "feature/create-files-nightly",
-      "base": "95d1881213c9f8ad91c404c403c44523ec23dc0a",
-      "commit": "38e191781c2aaeec939bfba191ca87f05d820d31"
-    },
-    {
-      "branch": "dev/patch",
-      "parent": "feature/create-files-nightly",
-      "base": "95d1881213c9f8ad91c404c403c44523ec23dc0a",
-      "commit": "59cb84070922fea7603358ec49e207b66b0673aa"
-    }
-  ]
+  "patchFormat": "numbered",
+  "iconBase": "801da69aafe4fbd6f99c25451e00376b4782440a"
 }

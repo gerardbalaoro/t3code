@@ -36,16 +36,16 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           if [[ -n "$VERSION" ]]; then
-            node release/version.mjs verify "$VERSION"
+            node release/scripts/version.mjs verify "$VERSION"
           else
-            node release/version.mjs verify
+            node release/scripts/version.mjs verify
           fi
       - id: source
         env:
           RECORD: ${{ steps.release.outputs.record }}
         run: |
           candidate="$(mktemp -d)"
-          node release/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$RECORD"
+          node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "" "$RECORD"
           echo "directory=$candidate" >> "$GITHUB_OUTPUT"
       # An App push triggers the build workflow on dev/main.
       - id: app
@@ -61,4 +61,4 @@ jobs:
           NOTES: ${{ steps.release.outputs.notes }}
           VERSION: ${{ steps.release.outputs.version }}
           PREVIOUS_TAG: ${{ steps.release.outputs.previous_tag }}
-        run: bash release/push-build.sh
+        run: bash release/scripts/push-build.sh

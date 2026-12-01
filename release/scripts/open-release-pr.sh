@@ -17,7 +17,7 @@ retain() {
 
 while read -r sha; do
   retain "$sha" inputs
-done < <(jq -r '.patches[].commit' release/source.json)
+done < <(jq -r '.patches[]?.commit' release/source.json)
 
 if [[ "$(git ls-remote --refs origin refs/heads/main | cut -f1)" != "$base" ]]; then
   echo "main advanced during preparation. Rerun Prepare G Code release on main."

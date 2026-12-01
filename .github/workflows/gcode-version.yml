@@ -29,17 +29,17 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - id: pending
-        run: echo "count=$(node release/version.mjs pending)" >> "$GITHUB_OUTPUT"
+        run: echo "count=$(node release/scripts/version.mjs pending)" >> "$GITHUB_OUTPUT"
       - id: source
         if: steps.pending.outputs.count != '0'
         run: |
           npm ci --ignore-scripts
-          node release/version.mjs validate
+          node release/scripts/version.mjs validate
           candidate="$(mktemp -d)"
-          source="$(node release/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git")"
-          node release/version.mjs prepare
+          source="$(node release/scripts/assemble.mjs "$candidate" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git")"
+          node release/scripts/version.mjs prepare
           npm install --package-lock-only --ignore-scripts --offline
-          node release/version.mjs verify
+          node release/scripts/version.mjs verify
           echo "directory=$candidate" >> "$GITHUB_OUTPUT"
           echo "commit=$source" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
@@ -55,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SOURCE_DIR: ${{ steps.source.outputs.directory }}
           VERSION: ${{ steps.source.outputs.version }}
-        run: bash release/open-release-pr.sh
+        run: bash release/scripts/open-release-pr.sh
 
       # Retaining an application commit can register upstream workflows in the
       # fork. Keep the G Code build and its reusable packaging workflow.
