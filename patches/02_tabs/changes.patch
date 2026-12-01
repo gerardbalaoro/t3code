@@ -47,7 +47,7 @@ index e818b4b400dc1fb9ae2f615092c70cc2c4609b26..bc1a64f00efea5681ceb43b57de25c42
  }
  
 diff --git a/apps/web/src/browser/openFileInPreview.ts b/apps/web/src/browser/openFileInPreview.ts
-index e93edfeac91c55c025058dd882de256372399a8f..5fba48cce4552010ed490d00ea1abfa9c1c6bed4 100644
+index cd302f1391e9d7b553cddc43c5ef294ab26d55cd..7ba796c35c33c393ce7ef42b6697391b6f1ca009 100644
 --- a/apps/web/src/browser/openFileInPreview.ts
 +++ b/apps/web/src/browser/openFileInPreview.ts
 @@ -27,7 +27,9 @@ import {
@@ -60,7 +60,7 @@ index e93edfeac91c55c025058dd882de256372399a8f..5fba48cce4552010ed490d00ea1abfa9
  } from "~/rightPanelStore";
  
  import { resolveBrowserDefaults } from "./browserDefaults";
-@@ -64,6 +66,7 @@ export async function openUrlInPreview<E>(input: {
+@@ -63,6 +65,7 @@ export async function openUrlInPreview<E>(input: {
    readonly openPreview: OpenPreviewMutation<E>;
    readonly profileId?: PreviewOpenInput["profileId"];
    readonly background?: boolean;
@@ -68,7 +68,7 @@ index e93edfeac91c55c025058dd882de256372399a8f..5fba48cce4552010ed490d00ea1abfa9
  }): Promise<AtomCommandResult<void, E | BrowserSettingsReadError>> {
    // Read before any await: a side chat pane that unmounts meanwhile drops its host mapping.
    const threadRef = rightPanelHostRef(input.threadRef);
-@@ -107,7 +110,9 @@ export async function openUrlInPreview<E>(input: {
+@@ -106,7 +109,9 @@ export async function openUrlInPreview<E>(input: {
        return;
      }
      applyPreviewServerSnapshot(threadRef, snapshot);
@@ -2110,7 +2110,7 @@ index a323b5abdc0944f68fc1a51f2994db8db7af9125..9ffe2ab2e1f786b9b16cc93f00c17111
      using stack = new DisposableStack();
      const terminal = document.createElement("div");
 diff --git a/apps/web/src/components/Sidebar.logic.ts b/apps/web/src/components/Sidebar.logic.ts
-index cbeb23deb694de7058da0aba7519fb87644567c3..bf5c5278645cdd1ec79706fd10da686a91d3dfe6 100644
+index 7b03640465be9824a2da97ae5202ea02e570ebff..b3571ce79a4d1625f4192afb01c756c96200b249 100644
 --- a/apps/web/src/components/Sidebar.logic.ts
 +++ b/apps/web/src/components/Sidebar.logic.ts
 @@ -1,3 +1,4 @@
@@ -2131,7 +2131,7 @@ index cbeb23deb694de7058da0aba7519fb87644567c3..bf5c5278645cdd1ec79706fd10da686a
  
  export function shouldNavigateAfterThreadPark(input: {
    readonly threadKey: string;
-@@ -680,8 +685,17 @@ type ThreadStatusInput = Pick<
+@@ -681,8 +686,17 @@ type ThreadStatusInput = Pick<
  };
  
  // Read at event time: subscribing Sidebar to terminal or modifier state re-renders every row.
@@ -2150,7 +2150,7 @@ index cbeb23deb694de7058da0aba7519fb87644567c3..bf5c5278645cdd1ec79706fd10da686a
      terminalFocus: isTerminalFocused(),
      terminalOpen:
        routeThreadRef !== null &&
-@@ -769,15 +783,13 @@ export function useThreadJumpHintsVisible(
+@@ -770,15 +784,13 @@ export function useThreadJumpHintsVisible(
    keybindings: ResolvedKeybindingsConfig,
    routeThreadRef: ScopedThreadRef | null,
  ): boolean {
@@ -2174,7 +2174,7 @@ index cbeb23deb694de7058da0aba7519fb87644567c3..bf5c5278645cdd1ec79706fd10da686a
  
  export function resolveThreadLastVisitedAt(
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 1243c892e0ae88da7ac47420b923292ac9a89b91..dcf3c5df4955f7fb53725094f4cf734e2a110524 100644
+index 56c2d339d8b40cc1318dafa811f37064782ce5c3..802ba850baac8d239f9adae08b197d7727e0b45f 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
 @@ -1511,10 +1511,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
@@ -2190,7 +2190,7 @@ index 1243c892e0ae88da7ac47420b923292ac9a89b91..dcf3c5df4955f7fb53725094f4cf734e
        if (label) mapping.set(rowKey, label);
      }
      return mapping;
-@@ -3041,7 +3042,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -3040,7 +3041,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
        }
        const command = resolveShortcutCommand(event, keybindings, {
          platform: navigator.platform,
@@ -3357,7 +3357,7 @@ index c03b14394993119780b2462a9fbbf372c811701f..771b363b69a45e6221b0af8b0ef5fe09
      using pageUrl = (() => {
        const page = `<script>parent.postMessage(${JSON.stringify(sizeChanged(321))}, "*");</script>`;
 diff --git a/apps/web/src/components/files/BrowserDocumentFrame.tsx b/apps/web/src/components/files/BrowserDocumentFrame.tsx
-index af079bab7c441c5fce7c89688b0b160893b451f1..68598ac0d87ba157f0020e59bc60426e9b44e38c 100644
+index 5b2cd7421118e96d2cc29026f4f7888d710b3ac8..85fbc675e3412b72fbdfa6adb92b13e96b982897 100644
 --- a/apps/web/src/components/files/BrowserDocumentFrame.tsx
 +++ b/apps/web/src/components/files/BrowserDocumentFrame.tsx
 @@ -5,6 +5,7 @@ import {
@@ -3377,10 +3377,10 @@ index af079bab7c441c5fce7c89688b0b160893b451f1..68598ac0d87ba157f0020e59bc60426e
  ]);
  
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index f6445a3e446ad19310936c1028486cd4afbe08e0..196dd963ca7b3e18df0e1eb4c2f690383c59e6f2 100644
+index 5e524420d1ec5cd4adbe83021dcb55908228703f..e199d0cd8b22defe79f80af4957cc2ea887a89ce 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
-@@ -1515,7 +1515,8 @@ function FilePreviewPanelContent({
+@@ -1518,7 +1518,8 @@ function FilePreviewPanelContent({
        );
      const path = row?.getAttribute("data-item-path");
      if (!path || path.endsWith("/")) return;
@@ -3427,7 +3427,7 @@ index 24e4a9a76e0a02f071c96243b89f93411e5de237..bdb9365c72740737473a01f22805b168
        />
      </PreviewPanelShell>
 diff --git a/apps/web/src/components/preview/PreviewPanelShell.tsx b/apps/web/src/components/preview/PreviewPanelShell.tsx
-index 81d60a4cfd756b9808f1db8671293c330957a25c..e04a5e57b1277faa73adfbf7a9383e3c02fa5fe0 100644
+index 980b987f75d0835d136e8f1c8340e709cbf7bf36..1bce0425375dc1ca75dd1b80199457d6daf631d9 100644
 --- a/apps/web/src/components/preview/PreviewPanelShell.tsx
 +++ b/apps/web/src/components/preview/PreviewPanelShell.tsx
 @@ -22,6 +22,7 @@ export type PreviewPanelMode = "inline" | "sheet" | "sidebar" | "embedded";
@@ -3438,7 +3438,7 @@ index 81d60a4cfd756b9808f1db8671293c330957a25c..e04a5e57b1277faa73adfbf7a9383e3c
    workspaceFocusKey?: string;
    workspaceLabel?: string;
    mode: PreviewPanelMode;
-@@ -70,7 +71,11 @@ function PreviewPanelShellFrame(
+@@ -80,7 +81,11 @@ function PreviewPanelShellFrame(
    props: PreviewPanelShellProps & { inlineSize: PreviewPanelInlineSize },
  ) {
    const gt = useGT();
@@ -3452,10 +3452,10 @@ index 81d60a4cfd756b9808f1db8671293c330957a25c..e04a5e57b1277faa73adfbf7a9383e3c
    const collapsible = isInline && props.open !== undefined;
    const open = props.open ?? true;
 diff --git a/apps/web/src/components/preview/PreviewView.browser.test.tsx b/apps/web/src/components/preview/PreviewView.browser.test.tsx
-index 5e232a8e6ffa932392f9f7bf88f2db4217a3a583..f1126b86323852e4ebdf0b4ca832409f0cc93199 100644
+index 934b1edac51fb7711b84863018f8aa5e495c96fb..58a863c197bd95eb17c7c3881ae70c3a4a266865 100644
 --- a/apps/web/src/components/preview/PreviewView.browser.test.tsx
 +++ b/apps/web/src/components/preview/PreviewView.browser.test.tsx
-@@ -191,7 +191,7 @@ import {
+@@ -207,7 +207,7 @@ import {
    selectThreadPreviewMiniPlayer,
    usePreviewMiniPlayerStore,
  } from "~/previewMiniPlayerStore";
@@ -3463,8 +3463,8 @@ index 5e232a8e6ffa932392f9f7bf88f2db4217a3a583..f1126b86323852e4ebdf0b4ca832409f
 +import { dispatchPreviewAction, getPreviewActionPlacement } from "./previewActionBus";
  import { PreviewView } from "./PreviewView";
  import { ToastProvider } from "~/components/ui/toast";
- 
-@@ -485,6 +485,33 @@ describe("PreviewView", () => {
+ import { ComposerHandleContext } from "~/composerHandleContext";
+@@ -613,6 +613,33 @@ describe("PreviewView", () => {
      await expect.element(address).toHaveFocus();
    });
  
@@ -3499,10 +3499,10 @@ index 5e232a8e6ffa932392f9f7bf88f2db4217a3a583..f1126b86323852e4ebdf0b4ca832409f
      setup();
      const tabView = (tabId: string) => (
 diff --git a/apps/web/src/components/preview/PreviewView.tsx b/apps/web/src/components/preview/PreviewView.tsx
-index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b7c08aed2 100644
+index 728b10119c992ac40c98866187d6520dfd3dc7fc..0a6f45eb91ac5eaf841ee9e626aa8b66fe45c60a 100644
 --- a/apps/web/src/components/preview/PreviewView.tsx
 +++ b/apps/web/src/components/preview/PreviewView.tsx
-@@ -62,14 +62,14 @@ import { usePreviewStreamAccess } from "~/state/previewStream";
+@@ -66,14 +66,14 @@ import { usePreviewStreamAccess } from "~/state/previewStream";
  import { useAtomCommand } from "~/state/use-atom-command";
  import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "~/previewMiniPlayerStore";
  import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
@@ -3519,7 +3519,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
  import { closePreviewSession } from "./closePreviewSession";
  import { openPreviewSession } from "./openPreviewSession";
  import { showPreviewPopup } from "./showPreviewPopup";
-@@ -116,6 +116,7 @@ interface Props {
+@@ -127,6 +127,7 @@ interface Props {
    tabId?: string | null;
    configuredUrls?: ReadonlyArray<string> | undefined;
    visible: boolean;
@@ -3527,7 +3527,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    onSendAnnotation?: (
      annotation: PreviewAnnotationPayload,
      image: ComposerImageAttachment | null,
-@@ -181,10 +182,12 @@ export function PreviewView({
+@@ -192,10 +193,12 @@ export function PreviewView({
    tabId: requestedTabId,
    configuredUrls,
    visible,
@@ -3540,7 +3540,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    const urlInputRef = useRef<HTMLInputElement | null>(null);
    const [find, setFind] = useState<{ tabId: string; requestId: number } | null>(null);
    const [pickActive, setPickActive] = useState(false);
-@@ -214,7 +217,7 @@ export function PreviewView({
+@@ -226,7 +229,7 @@ export function PreviewView({
  
    usePreviewSession(threadRef);
  
@@ -3549,7 +3549,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    const runtimeTabId = tabId
      ? previewRuntimeTabId(threadRef, previewState.serverEpoch, tabId)
      : null;
-@@ -296,9 +299,11 @@ export function PreviewView({
+@@ -308,9 +311,11 @@ export function PreviewView({
          });
        }
      }
@@ -3564,7 +3564,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    };
  
    // Incognito visits stay out of the project's persisted history.
-@@ -499,14 +504,16 @@ export function PreviewView({
+@@ -511,14 +516,16 @@ export function PreviewView({
        });
        return;
      }
@@ -3584,7 +3584,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    };
  
    const desktopCall = (op: ((tabId: string) => Promise<void>) | undefined) => () => {
-@@ -930,55 +937,41 @@ export function PreviewView({
+@@ -878,55 +885,41 @@ export function PreviewView({
    }, [runtimeTabId]);
  
    // Subscribe only while visible; ChatView always owns URL-aware toggle-panel handling.
@@ -3673,7 +3673,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
    }, [visible]);
  
    const desktopSlotShown = Boolean(
-@@ -1010,7 +1003,10 @@ export function PreviewView({
+@@ -958,7 +951,10 @@ export function PreviewView({
  
    return (
      <div
@@ -3684,7 +3684,7 @@ index 2bdb996ecf00f9eff2db1e8d49861820e5e206dc..b189edc80479075c5ed5f8dfadecde5b
        data-thread-key={scopedThreadKey(threadRef)}
        data-preview-view
      >
-@@ -1139,7 +1135,9 @@ export function PreviewView({
+@@ -1087,7 +1083,9 @@ export function PreviewView({
                  onControl={(control) =>
                    setServerControlledTabId(control?.controller === "you" ? runtimeTabId : null)
                  }
@@ -3960,7 +3960,7 @@ index c4238dc42b6b20b490baac95d3b2e9e2e446153d..5631b83094c5b45956eaecb9fd0abc05
    });
  }
 diff --git a/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx b/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
-index a69a67374b3f19a063ec1e56fbe20308c97bc3a1..d4dbcbac53a619ce8df78ea527c2716c3f5bf2cf 100644
+index 52054da96931de25bf74f9c2027a4d1076dc8591..bb6f565b4ef4ed42a8d41fb98fdfb73b35c29e37 100644
 --- a/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
 +++ b/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
 @@ -31,6 +31,7 @@ import { findProjectForChangeRequest } from "@t3tools/client-runtime/change-requ
@@ -4045,7 +4045,7 @@ index a69a67374b3f19a063ec1e56fbe20308c97bc3a1..d4dbcbac53a619ce8df78ea527c2716c
    const gt = useGT();
    const thread = useThreadShell(threadRef);
    const issues = thread?.issues ?? [];
-@@ -503,6 +524,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -504,6 +525,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
  
    // Legend rows update only for data/extraData changes; include all external inputs.
    const rowInputs = {
@@ -4053,7 +4053,7 @@ index a69a67374b3f19a063ec1e56fbe20308c97bc3a1..d4dbcbac53a619ce8df78ea527c2716c
      speedMode,
      environmentProjects,
      capabilities,
-@@ -554,6 +576,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -555,6 +577,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
                      threadRef={threadRef}
                      compact={false}
                      mountScope="linked-items"
@@ -4061,7 +4061,7 @@ index a69a67374b3f19a063ec1e56fbe20308c97bc3a1..d4dbcbac53a619ce8df78ea527c2716c
                    />
                  </section>
                  {linkCount > 0 ? (
-@@ -568,6 +591,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -569,6 +592,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
              <LinkRow
                line={line}
                threadRef={threadRef}
@@ -6113,7 +6113,7 @@ index 855afb74013a532ff6f824c7480ae7775ab68c98..0595f91f12f1f28d226b2942ea700d68
    "workspace.focusPrevious",
    "sidebar.toggle",
 diff --git a/packages/shared/src/keybindings.ts b/packages/shared/src/keybindings.ts
-index a6cbcfd6ada9783d5f99b31dab5a353e030523e4..87e16f5db4f62c2ed0ad11bd7be969530b937730 100644
+index 934e58ff8855eca531a4b42451a33dacfd05828e..25d7a596d4f627b8516dcdc9811bd65658b8841c 100644
 --- a/packages/shared/src/keybindings.ts
 +++ b/packages/shared/src/keybindings.ts
 @@ -8,6 +8,7 @@ import {

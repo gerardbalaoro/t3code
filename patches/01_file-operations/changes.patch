@@ -130,10 +130,10 @@ index 02145b9f587a30a0f596b603fd8ead9fa1845daf..ae8f4fbf445048d8f868b611c73ce881
    [WS_METHODS.projectsCreateNew]: "orchestration",
    [WS_METHODS.projectsCreateFromThread]: "orchestration",
 diff --git a/apps/server/src/workspace/WorkspaceFileSystem.test.ts b/apps/server/src/workspace/WorkspaceFileSystem.test.ts
-index 59e67b7ee121b05ebb0b742f82e4855bcf5fb656..7284e7c2fae4d6f5e8fe33a15fa39415f1ef5634 100644
+index cb16cfba8cd819b0478c8529356e65b4339e073f..e00fe19f9745f182d08d9fe8ca1017e784fda9a0 100644
 --- a/apps/server/src/workspace/WorkspaceFileSystem.test.ts
 +++ b/apps/server/src/workspace/WorkspaceFileSystem.test.ts
-@@ -639,6 +639,326 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
+@@ -652,6 +652,326 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
      );
    });
  
@@ -746,7 +746,7 @@ index d21379b7e08f9e6a1a3f4f52f19876eaaa857d35..f0ebb66deb4ce6a0d896acf64ab13084
  
  export const layer = Layer.effect(WorkspaceFileSystem, make);
 diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
-index 5767616098890dad2851462c4b73f8382e9fb0db..d3be7b82a92811d5cea43efaaa2686b6a7b817c4 100644
+index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fdad4fac046 100644
 --- a/apps/server/src/ws.ts
 +++ b/apps/server/src/ws.ts
 @@ -92,6 +92,8 @@ import {
@@ -758,7 +758,7 @@ index 5767616098890dad2851462c4b73f8382e9fb0db..d3be7b82a92811d5cea43efaaa2686b6
    ProjectMutationError,
    ProviderUploadFeedbackError,
    ProviderSetupError,
-@@ -735,6 +737,30 @@ function projectFileFailureContext(
+@@ -752,6 +754,30 @@ function projectFileFailureContext(
    }
  }
  
@@ -789,7 +789,7 @@ index 5767616098890dad2851462c4b73f8382e9fb0db..d3be7b82a92811d5cea43efaaa2686b6
  const PROVIDER_STATUS_DEBOUNCE_MS = 200;
  
  // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
-@@ -1969,6 +1995,9 @@ export const layerWsRpc = (
+@@ -2010,6 +2036,9 @@ export const layerWsRpc = (
            shellThreadFamilies: true,
            threadLinkMetadata: true,
            shellOlderSettled: true,
@@ -799,7 +799,7 @@ index 5767616098890dad2851462c4b73f8382e9fb0db..d3be7b82a92811d5cea43efaaa2686b6
            threadResumeCompletionMarker: true,
            threadSnapshotPagination: true,
            threadFind: true,
-@@ -3252,6 +3281,54 @@ export const layerWsRpc = (
+@@ -3293,6 +3322,54 @@ export const layerWsRpc = (
                  }),
              ),
            ),
@@ -1400,7 +1400,7 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
              if (
                event.defaultPrevented ||
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index b963e49e8c832709016170fca6728b8c63fa1647..f6445a3e446ad19310936c1028486cd4afbe08e0 100644
+index fb3d3327e99fe2aaa3dff743c4dd9d0533559688..5e524420d1ec5cd4adbe83021dcb55908228703f 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
 @@ -167,6 +167,7 @@ interface FilePreviewPanelProps {
@@ -1419,7 +1419,7 @@ index b963e49e8c832709016170fca6728b8c63fa1647..f6445a3e446ad19310936c1028486cd4
    onNavigateFolder,
    folderTrail,
    onPendingChange,
-@@ -2004,6 +2006,8 @@ function FilePreviewPanelContent({
+@@ -2007,6 +2009,8 @@ function FilePreviewPanelContent({
                    setRenderMarkdownPreferred(true);
                    onOpenFile(path);
                  }}
@@ -1429,15 +1429,39 @@ index b963e49e8c832709016170fca6728b8c63fa1647..f6445a3e446ad19310936c1028486cd4
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 4f8ec0cdf021c7a1d67e10beea664339e147fe54..35e82b2ca2975c4bed93b86d8b4a2d815cd2a571 100644
+index 8b661b90039489fa7cb972d7bc52310918a4e79d..015fd93cec5f7fc3521613909311531edb657f85 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -13281,5 +13281,53 @@
-   "38785e57e9d383b9": "Projekt hinzufügen und verschieben",
-   "47d674b1232b75b5": "{count, plural, =1 {Pull Requests gesucht} other {{count}-mal nach Pull Requests gesucht}}",
+@@ -3241,7 +3241,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
++      "c": [
++        " ",
++        "auf dem Computer, der diese Seite geöffnet hat"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3253,7 +3256,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
++      "c": [
++        " ",
++        "· wer es ausführt, erhält diesen Zugriff"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
+@@ -13281,5 +13287,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Versucht, nach Pull Requests zu suchen} other {{count}-mal versucht, nach Pull Requests zu suchen}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}",
+   "0ab16faca23d31b4": "An Chat anhängen",
+-  "5fa1bf9356566f49": "Öffne den Chat, aus dem diese Aufnahme stammt, und versuche es erneut."
++  "5fa1bf9356566f49": "Öffne den Chat, aus dem diese Aufnahme stammt, und versuche es erneut.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1488,15 +1512,39 @@ index 4f8ec0cdf021c7a1d67e10beea664339e147fe54..35e82b2ca2975c4bed93b86d8b4a2d81
 +  "117072c3108e16ff": "Neuer Ordner"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 4b36b7001d64a265b48d865db38a73ee0d1a2618..8fbcee4016d0dd9d6253d3bf4f99010a4d37da22 100644
+index 40f70b1157aef0e3f73b5506ed272604c9484207..5ef24782a3ee3269e9f4b253d8f92c6b979dd6bc 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -13289,5 +13289,53 @@
-   "38785e57e9d383b9": "Add project and move",
-   "47d674b1232b75b5": "{count, plural, =1 {Searched pull requests} other {Searched pull requests {count} times}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "on the computer that opened this page"]
++      "c": [
++        " ",
++        "on the computer that opened this page"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· whoever runs it gets this access"]
++      "c": [
++        " ",
++        "· whoever runs it gets this access"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
+@@ -13289,5 +13295,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Tried to search pull requests} other {Tried to search pull requests {count} times}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
+   "0ab16faca23d31b4": "Attach to chat",
+-  "5fa1bf9356566f49": "Open the chat this capture came from and try again."
++  "5fa1bf9356566f49": "Open the chat this capture came from and try again.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1547,15 +1595,39 @@ index 4b36b7001d64a265b48d865db38a73ee0d1a2618..8fbcee4016d0dd9d6253d3bf4f99010a
 +  "117072c3108e16ff": "New folder"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 52c106f12967dc278e15cedb35e19e7c1010e9ab..0f31cda65abbd002c0a18b545eb09fcea42ea561 100644
+index c052a4341e244dc70cb56f8a8916a3cc49aef9b7..a5b61d472bbdcbb82ac0b3be0e1cfdb46c8d7276 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -13276,5 +13276,53 @@
-   "38785e57e9d383b9": "Añadir proyecto y mover",
-   "47d674b1232b75b5": "{count, plural, =1 {Se buscaron pull requests} other {Se buscaron pull requests {count} veces}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "en el ordenador que abrió esta página"]
++      "c": [
++        " ",
++        "en el ordenador que abrió esta página"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quien lo ejecute obtiene este acceso"]
++      "c": [
++        " ",
++        "· quien lo ejecute obtiene este acceso"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
+@@ -13276,5 +13282,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Se intentó buscar pull requests} other {Se intentó buscar pull requests {count} veces}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Se buscaron pull requests} failed {No se pudieron buscar pull requests} declined {Se rechazó la búsqueda de pull requests} stopped {Se detuvo la búsqueda de pull requests} other {Buscando pull requests}}",
+   "0ab16faca23d31b4": "Adjuntar al chat",
+-  "5fa1bf9356566f49": "Abre el chat del que procede esta captura e inténtalo de nuevo."
++  "5fa1bf9356566f49": "Abre el chat del que procede esta captura e inténtalo de nuevo.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1606,15 +1678,39 @@ index 52c106f12967dc278e15cedb35e19e7c1010e9ab..0f31cda65abbd002c0a18b545eb09fce
 +  "117072c3108e16ff": "Nueva carpeta"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 08f15f413bb01775ef334823926f579d401657db..6878ce6db428e5df107c3556ef9e66573c95819c 100644
+index 338ac9df7b568d0ceade08eb5c6fd29c64d36ced..d9f96a041bfd372126637f35a4dfe1c75f50a4ca 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -13281,5 +13281,53 @@
-   "38785e57e9d383b9": "Ajouter le projet et déplacer",
-   "47d674b1232b75b5": "{count, plural, =1 {Pull requests recherchées} other {Recherche de pull requests effectuée {count} fois}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
++      "c": [
++        " ",
++        "sur l’ordinateur qui a ouvert cette page"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
++      "c": [
++        " ",
++        "· quiconque l’exécute obtient cet accès"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
+@@ -13281,5 +13287,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Tentative de recherche de pull requests} other {{count} tentatives de recherche de pull requests}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
+   "0ab16faca23d31b4": "Joindre au chat",
+-  "5fa1bf9356566f49": "Ouvrez le chat d’où provient cette capture, puis réessayez."
++  "5fa1bf9356566f49": "Ouvrez le chat d’où provient cette capture, puis réessayez.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1665,15 +1761,39 @@ index 08f15f413bb01775ef334823926f579d401657db..6878ce6db428e5df107c3556ef9e6657
 +  "117072c3108e16ff": "Nouveau dossier"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 7c5bb7fbae7c4f2b49e620fe61ad5324b4579840..1b39c300e98edb18b8c4c9a634be79c3e1f65492 100644
+index f2186a70e4af18bab7af700be5cf8ab0d299eaa8..877788132bc504d5be911b5a976b6a44a5812549 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -13217,5 +13217,53 @@
-   "38785e57e9d383b9": "プロジェクトを追加して移動",
-   "47d674b1232b75b5": "{count, plural, =1 {プルリクエストを検索しました} other {プルリクエストを{count}回検索しました}}",
+@@ -3238,7 +3238,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "(このページを開いたコンピューター上)"]
++      "c": [
++        " ",
++        "(このページを開いたコンピューター上)"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3250,7 +3253,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 実行した人にこのアクセス権が付与されます"]
++      "c": [
++        " ",
++        "· 実行した人にこのアクセス権が付与されます"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "自分で開始したばかりのサインインだけを承認してください。",
+@@ -13217,5 +13223,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {プルリクエストの検索を試みました} other {プルリクエストの検索を{count}回試みました}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {プルリクエストを検索中} completed {プルリクエストを検索しました} failed {プルリクエストの検索に失敗しました} declined {プルリクエストの検索が拒否されました} stopped {プルリクエストの検索を停止しました} other {プルリクエストを検索中}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {プルリクエストを検索中} completed {プルリクエストを検索しました} failed {プルリクエストの検索に失敗しました} declined {プルリクエストの検索が拒否されました} stopped {プルリクエストの検索を停止しました} other {プルリクエストを検索中}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {プルリクエストを検索中} completed {プルリクエストを検索しました} failed {プルリクエストの検索に失敗しました} declined {プルリクエストの検索が拒否されました} stopped {プルリクエストの検索を停止しました} other {プルリクエストを検索中}}",
+   "0ab16faca23d31b4": "チャットに添付",
+-  "5fa1bf9356566f49": "このキャプチャの元のチャットを開いて、もう一度お試しください。"
++  "5fa1bf9356566f49": "このキャプチャの元のチャットを開いて、もう一度お試しください。",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1724,15 +1844,39 @@ index 7c5bb7fbae7c4f2b49e620fe61ad5324b4579840..1b39c300e98edb18b8c4c9a634be79c3
 +  "117072c3108e16ff": "新しいフォルダー"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 4f54b40d67c4b361f17dcbfbf04dd1a7fd389ebf..e118803123a3913697c89e7206978779f35c3495 100644
+index dc823ed1f146851409d773b36ee4eea0fca40497..6c83e0c4931008573c588a10e9a7a779d2978a4f 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -13214,5 +13214,53 @@
-   "38785e57e9d383b9": "프로젝트를 추가하고 이동",
-   "47d674b1232b75b5": "{count, plural, =1 {풀 리퀘스트를 검색했습니다} other {풀 리퀘스트를 {count}번 검색했습니다}}",
+@@ -3239,7 +3239,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "(이 페이지를 연 컴퓨터)"]
++      "c": [
++        " ",
++        "(이 페이지를 연 컴퓨터)"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3251,7 +3254,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 실행하는 사람이 이 액세스 권한을 얻습니다"]
++      "c": [
++        " ",
++        "· 실행하는 사람이 이 액세스 권한을 얻습니다"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "방금 시작한 로그인만 승인하세요.",
+@@ -13214,5 +13220,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {풀 리퀘스트 검색을 시도했습니다} other {풀 리퀘스트 검색을 {count}번 시도했습니다}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {풀 리퀘스트 검색 중} completed {풀 리퀘스트를 검색했습니다} failed {풀 리퀘스트를 검색하지 못했습니다} declined {풀 리퀘스트 검색이 거부되었습니다} stopped {풀 리퀘스트 검색을 중지했습니다} other {풀 리퀘스트 검색 중}}",
+   "0ab16faca23d31b4": "채팅에 첨부",
+-  "5fa1bf9356566f49": "이 캡처를 만든 채팅을 열고 다시 시도하세요."
++  "5fa1bf9356566f49": "이 캡처를 만든 채팅을 열고 다시 시도하세요.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1783,15 +1927,39 @@ index 4f54b40d67c4b361f17dcbfbf04dd1a7fd389ebf..e118803123a3913697c89e7206978779
 +  "117072c3108e16ff": "새 폴더"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 8c8a9fc1e14ced8c5121754ee59209d9e104d366..f899931f3e155c4409ccdae07cc2c88257b655d6 100644
+index c7bf939ce4e614c9c82552ca3d0d4ec8259e0f71..a6add75b7c1ef91351fad989c206a1e7a91f3b4c 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -13289,5 +13289,53 @@
-   "38785e57e9d383b9": "Dodaj projekt i przenieś",
-   "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
+@@ -3239,7 +3239,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "na komputerze, który otworzył tę stronę"]
++      "c": [
++        " ",
++        "na komputerze, który otworzył tę stronę"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3251,7 +3254,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· dostęp otrzymuje każdy, kto go uruchamia"]
++      "c": [
++        " ",
++        "· dostęp otrzymuje każdy, kto go uruchamia"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Zatwierdzaj tylko logowanie, które właśnie rozpocząłeś.",
+@@ -13289,5 +13295,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+   "0ab16faca23d31b4": "Załącz do czatu",
+-  "5fa1bf9356566f49": "Otwórz czat, z którego pochodzi ten zrzut ekranu lub nagranie, i spróbuj ponownie."
++  "5fa1bf9356566f49": "Otwórz czat, z którego pochodzi ten zrzut ekranu lub nagranie, i spróbuj ponownie.",
 +  "d83e2ecc6c831f72": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "cd6cdd50959aed9c": [
 +    "Wprowadź ścieżkę względem ",
@@ -1842,15 +2010,39 @@ index 8c8a9fc1e14ced8c5121754ee59209d9e104d366..f899931f3e155c4409ccdae07cc2c882
 +  "117072c3108e16ff": "Nowy folder"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 220108713d27d6fbf5c74b36d77b565077c396a6..4134d9c08e0e7e1f73c91d08b69b6986dedc9454 100644
+index 4fd3bc4a550e4e3b01c5a4dd758d1653028989b3..4b058a160abb94097778bd7de63adce287476d83 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -13281,5 +13281,53 @@
-   "38785e57e9d383b9": "Adicionar projeto e mover",
-   "47d674b1232b75b5": "{count, plural, =1 {Pull requests buscados} other {Pull requests buscados {count} vezes}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "no computador que abriu esta página"]
++      "c": [
++        " ",
++        "no computador que abriu esta página"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· quem executar recebe este acesso"]
++      "c": [
++        " ",
++        "· quem executar recebe este acesso"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
+@@ -13281,5 +13287,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Tentou buscar pull requests} other {Tentou buscar pull requests {count} vezes}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+   "0ab16faca23d31b4": "Anexar ao chat",
+-  "5fa1bf9356566f49": "Abra o chat de onde veio esta captura e tente novamente."
++  "5fa1bf9356566f49": "Abra o chat de onde veio esta captura e tente novamente.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1901,15 +2093,39 @@ index 220108713d27d6fbf5c74b36d77b565077c396a6..4134d9c08e0e7e1f73c91d08b69b6986
 +  "117072c3108e16ff": "Nova pasta"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 6fa52726e794341163f5c9d3b888254cdad3c8db..646f03d6faee7695b55d6da0aaa4da360fca6216 100644
+index 0b647eb12b0d40efa30331809be516b3a4ad9efa..d7e33832ce42ed0a271d5d72eafcc914730f6eca 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -13280,5 +13280,53 @@
-   "38785e57e9d383b9": "Добавить проект и перенести",
-   "47d674b1232b75b5": "{count, plural, =1 {Выполнен поиск пул-реквестов} few {Поиск пул-реквестов выполнен {count} раза} other {Поиск пул-реквестов выполнен {count} раз}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "на компьютере, который открыл эту страницу"]
++      "c": [
++        " ",
++        "на компьютере, который открыл эту страницу"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· этот доступ получит любой, кто это запустит"]
++      "c": [
++        " ",
++        "· этот доступ получит любой, кто это запустит"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Подтверждайте только тот вход, который вы только что начали.",
+@@ -13280,5 +13286,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Была попытка поиска пул-реквестов} other {Попыток поиска пул-реквестов: {count}}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Поиск пул-реквестов} completed {Выполнен поиск пул-реквестов} failed {Не удалось выполнить поиск пул-реквестов} declined {Поиск пул-реквестов отклонён} stopped {Поиск пул-реквестов остановлен} other {Поиск пул-реквестов}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Поиск пул-реквестов} completed {Выполнен поиск пул-реквестов} failed {Не удалось выполнить поиск пул-реквестов} declined {Поиск пул-реквестов отклонён} stopped {Поиск пул-реквестов остановлен} other {Поиск пул-реквестов}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Поиск пул-реквестов} completed {Выполнен поиск пул-реквестов} failed {Не удалось выполнить поиск пул-реквестов} declined {Поиск пул-реквестов отклонён} stopped {Поиск пул-реквестов остановлен} other {Поиск пул-реквестов}}",
+   "0ab16faca23d31b4": "Прикрепить к чату",
+-  "5fa1bf9356566f49": "Откройте чат, из которого сделан этот снимок экрана или запись, и повторите попытку."
++  "5fa1bf9356566f49": "Откройте чат, из которого сделан этот снимок экрана или запись, и повторите попытку.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -1960,15 +2176,39 @@ index 6fa52726e794341163f5c9d3b888254cdad3c8db..646f03d6faee7695b55d6da0aaa4da36
 +  "117072c3108e16ff": "Новая папка"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 30188db275d31efba9f068f4e82e5e43797a499b..08cde51c375a7cb87ee113be9a60d8292a0755bb 100644
+index 9f98e3c7f98af44a563db758234036c440ecbfd0..b6aac064946058977faf19a954ae0da2c090aef4 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -13288,5 +13288,53 @@
-   "38785e57e9d383b9": "Lägg till projekt och flytta",
-   "47d674b1232b75b5": "{count, plural, =1 {Sökte efter pull requests} other {Sökte efter pull requests {count} gånger}}",
+@@ -3240,7 +3240,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "på datorn som öppnade den här sidan"]
++      "c": [
++        " ",
++        "på datorn som öppnade den här sidan"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3252,7 +3255,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· den som kör den får den här åtkomsten"]
++      "c": [
++        " ",
++        "· den som kör den får den här åtkomsten"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
+@@ -13288,5 +13294,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+   "0ab16faca23d31b4": "Bifoga i chatten",
+-  "5fa1bf9356566f49": "Öppna chatten som den här skärmbilden eller inspelningen kommer från och försök igen."
++  "5fa1bf9356566f49": "Öppna chatten som den här skärmbilden eller inspelningen kommer från och försök igen.",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -2019,15 +2259,39 @@ index 30188db275d31efba9f068f4e82e5e43797a499b..08cde51c375a7cb87ee113be9a60d829
 +  "117072c3108e16ff": "Ny mapp"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 6d32d401f10ccf291635385c22800003c2f62d0e..1965260c8c2fb133cf7285bdf5f1f3edbbf683d8 100644
+index 140967e3f6ac0baf5c226bb0334bb888e2ad2777..4a2792d25984be3a06200b39406a55f4a398aea2 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -13295,5 +13295,53 @@
-   "38785e57e9d383b9": "添加项目并移动",
-   "47d674b1232b75b5": "{count, plural, =1 {已搜索 PR} other {已搜索 PR {count} 次}}",
+@@ -3244,7 +3244,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "位于打开此页面的计算机上"]
++      "c": [
++        " ",
++        "位于打开此页面的计算机上"
++      ]
+     }
+   ],
+   "b2d53b4d1d48fbef": [
+@@ -3256,7 +3259,10 @@
+     {
+       "t": "span",
+       "i": 2,
+-      "c": [" ", "· 运行它的任何人都会获得此访问权限"]
++      "c": [
++        " ",
++        "· 运行它的任何人都会获得此访问权限"
++      ]
+     }
+   ],
+   "c54cc9c75db9dc58": "请只批准你刚刚发起的登录。",
+@@ -13295,5 +13301,53 @@
    "bd9130b2a7ca2500": "{count, plural, =1 {已尝试搜索 PR} other {已尝试搜索 PR {count} 次}}",
--  "f0dd2a6ab5be5bf0": "{status, select, inProgress {正在搜索 PR} completed {已搜索 PR} failed {搜索 PR 失败} declined {已拒绝搜索 PR} stopped {已停止搜索 PR} other {正在搜索 PR}}"
-+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {正在搜索 PR} completed {已搜索 PR} failed {搜索 PR 失败} declined {已拒绝搜索 PR} stopped {已停止搜索 PR} other {正在搜索 PR}}",
+   "f0dd2a6ab5be5bf0": "{status, select, inProgress {正在搜索 PR} completed {已搜索 PR} failed {搜索 PR 失败} declined {已拒绝搜索 PR} stopped {已停止搜索 PR} other {正在搜索 PR}}",
+   "0ab16faca23d31b4": "附加到聊天",
+-  "5fa1bf9356566f49": "请打开此捕获所属的聊天，然后重试。"
++  "5fa1bf9356566f49": "请打开此捕获所属的聊天，然后重试。",
 +  "d83e2ecc6c831f72": "Could not create file. Try again.",
 +  "cd6cdd50959aed9c": [
 +    "Enter a path relative to ",
@@ -2459,16 +2723,16 @@ index 86a5408e7a5a7f68e751f241d78e9ec64cfb3d86..002dc34892d2ad44fda52b330698d4f4
    // Stopping a server signals its processes, as closing a terminal does.
    [WS_METHODS.previewStopLocalServer]: AuthTerminalOperateScope,
 diff --git a/packages/contracts/src/project.ts b/packages/contracts/src/project.ts
-index 57b1e36a9b8910029facc9c65841520d48b56d9a..b70813c7528ffdc81e6c72cb173b368b6a30f611 100644
+index b677e7e3b2c3793d6aa5b9e9030a5665b7a4eb7b..dea8ec4563ef3b87d2e322f46012b889963e1567 100644
 --- a/packages/contracts/src/project.ts
 +++ b/packages/contracts/src/project.ts
-@@ -565,6 +565,58 @@ export const ProjectWriteFileResult = Schema.Struct({
+@@ -564,6 +564,58 @@ export const ProjectWriteFileResult = Schema.Struct({
  });
  export type ProjectWriteFileResult = typeof ProjectWriteFileResult.Type;
  
 +export const ProjectCreateFileInput = Schema.Struct({
 +  cwd: TrimmedNonEmptyString,
-+  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
++  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
 +});
 +export type ProjectCreateFileInput = typeof ProjectCreateFileInput.Type;
 +
@@ -2522,7 +2786,7 @@ index 57b1e36a9b8910029facc9c65841520d48b56d9a..b70813c7528ffdc81e6c72cb173b368b
    projectId: ProjectId,
  });
 diff --git a/packages/contracts/src/rpc.ts b/packages/contracts/src/rpc.ts
-index b4672c01d8a62b928bedb187471bec0257f62090..81c8b84262a632c18ee88c4de522f416b9a8b074 100644
+index 4ae51aa9994c4845fd41bc4b38c8357cbac32537..644703a770bb9ed38a2cdd61b6a30ca9a0e47529 100644
 --- a/packages/contracts/src/rpc.ts
 +++ b/packages/contracts/src/rpc.ts
 @@ -324,6 +324,12 @@ import {
@@ -2579,7 +2843,7 @@ index b4672c01d8a62b928bedb187471bec0257f62090..81c8b84262a632c18ee88c4de522f416
  const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
    payload: ProjectMutation,
    success: Project,
-@@ -2752,6 +2785,10 @@ export const WsRpcGroup = RpcGroup.make(
+@@ -2754,6 +2787,10 @@ export const WsRpcGroup = RpcGroup.make(
    WsProjectsCreateNewRpc,
    WsProjectsCreateFromThreadRpc,
    WsProjectsWriteFileRpc,

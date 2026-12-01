@@ -743,6 +743,27 @@ index 6ae74b3b51ef951d4fbe13ececc4de899a8309a0..d290437adaeb6861250b76eeab3c97e4
    <path d="M270 204Q320 179 370 204M358 190L370 204L351 209" stroke="#ECEDFF" stroke-width="2.2" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
    <text x="320" y="367" fill="#D0CFE6" font-family="Helvetica" font-size="12" font-weight="400" text-anchor="middle">Once copied, open it from Applications.</text>
  </svg>
+diff --git a/apps/desktop/resources/installer.nsh b/apps/desktop/resources/installer.nsh
+index 5cd65ec710ad5bd8937f2202d3d53336cfbcd569..39083e66b7f7efb79eb0ca8bdf51f195aca91089 100644
+--- a/apps/desktop/resources/installer.nsh
++++ b/apps/desktop/resources/installer.nsh
+@@ -16,7 +16,7 @@
+   Push $1
+   ${If} $IsPowerShellAvailable == 0
+     System::Call 'kernel32::SetEnvironmentVariable(t "T3CODE_INSTALL_DIR", t "$INSTDIR")'
+-    nsExec::ExecToStack /TIMEOUT=${POWERSHELL_TIMEOUT_MS} `"$PowerShellPath" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and [IO.Path]::GetDirectoryName($$_.ExecutablePath) -eq $$env:T3CODE_INSTALL_DIR } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($$_.ExecutablePath) } | Where-Object { $$_ -in 'T3 Code (Alpha)', 'T3 Code (Beta)', 'T3 Code (Nightly)' } | Select-Object -First 1 | ForEach-Object { [Console]::Write($$_) }"`
++    nsExec::ExecToStack /TIMEOUT=${POWERSHELL_TIMEOUT_MS} `"$PowerShellPath" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and [IO.Path]::GetDirectoryName($$_.ExecutablePath) -eq $$env:T3CODE_INSTALL_DIR } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($$_.ExecutablePath) } | Where-Object { $$_ -in 'T3 Code (Alpha)', 'T3 Code (Beta)', 'T3 Code (Nightly)', 'G Code (Beta)' } | Select-Object -First 1 | ForEach-Object { [Console]::Write($$_) }"`
+     Pop $0
+     Pop $1
+     System::Call 'kernel32::SetEnvironmentVariable(t "T3CODE_INSTALL_DIR", p 0)'
+@@ -24,6 +24,7 @@
+       ${If} $1 == "T3 Code (Alpha)"
+       ${OrIf} $1 == "T3 Code (Beta)"
+       ${OrIf} $1 == "T3 Code (Nightly)"
++      ${OrIf} $1 == "G Code (Beta)"
+         ${T3StrRep} $appRunningMessage $appRunningMessage "${PRODUCT_NAME}" $1
+         ${T3StrRep} $appClosingMessage $appClosingMessage "${PRODUCT_NAME}" $1
+         ${T3StrRep} $appCannotBeClosedMessage $appCannotBeClosedMessage "${PRODUCT_NAME}" $1
 diff --git a/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml b/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml
 index 0ae54a9849fcb6f99350d59fc590d075f92288a6..3ce7bb3a2f598f096751f8055440e2d5b6dccd09 100644
 --- a/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml
@@ -792,7 +813,7 @@ index 0ae54a9849fcb6f99350d59fc590d075f92288a6..3ce7bb3a2f598f096751f8055440e2d5
 +  <url type="vcs-browser">https://github.com/gerardbalaoro/t3code</url>
  </component>
 diff --git a/apps/desktop/scripts/electron-launcher.mjs b/apps/desktop/scripts/electron-launcher.mjs
-index e433dc498cada575c4d7947d42c9543d7d586227..b44ff22fae21ae908af9e982febdea908b61bb46 100644
+index e433dc498cada575c4d7947d42c9543d7d586227..17f2b9c273c3210a43e2ef77de3b25b483a4508e 100644
 --- a/apps/desktop/scripts/electron-launcher.mjs
 +++ b/apps/desktop/scripts/electron-launcher.mjs
 @@ -13,7 +13,7 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
@@ -800,7 +821,7 @@ index e433dc498cada575c4d7947d42c9543d7d586227..b44ff22fae21ae908af9e982febdea90
    .toLowerCase()
    .replaceAll(/[^a-z0-9]+/g, "");
 -const APP_DISPLAY_NAME = isDevelopment ? "T3 Code (Dev)" : "T3 Code (Beta)";
-+const APP_DISPLAY_NAME = isDevelopment ? "G Code (Dev)" : "G Code (Beta)";
++const APP_DISPLAY_NAME = isDevelopment ? "G Code (Dev)" : "G Code";
  const APP_BUNDLE_ID = isDevelopment
    ? `com.t3tools.t3code.dev.${devBundleIdSuffix || "local"}`
    : "com.t3tools.t3code";
@@ -829,23 +850,35 @@ index e5d95fbaee295f7597cc3947a73feee65dc564df..58dde9f8c8e5e8bf0eb0a73ca88da0fc
      ),
    );
 diff --git a/apps/desktop/src/app/DesktopAppIdentity.test.ts b/apps/desktop/src/app/DesktopAppIdentity.test.ts
-index 74d134c0b1001988c168f07fb729bdc16b03c09a..f9a678e0e499de8f48e07cf8b4d122d4efcb2592 100644
+index 74d134c0b1001988c168f07fb729bdc16b03c09a..cd62bf2ec6242bf0a889c9be3bb971fdbfd41f55 100644
 --- a/apps/desktop/src/app/DesktopAppIdentity.test.ts
 +++ b/apps/desktop/src/app/DesktopAppIdentity.test.ts
-@@ -200,9 +200,9 @@ describe("DesktopAppIdentity", () => {
+@@ -177,7 +177,7 @@ describe("DesktopAppIdentity", () => {
+   );
+ 
+   it.effect.each([
+-    { stage: "Beta", environment: {} },
++    { stage: "Latest", environment: {} },
+     {
+       stage: "Nightly",
+       environment: { appVersion: "0.0.43-nightly.20260929.2428" },
+@@ -200,9 +200,12 @@ describe("DesktopAppIdentity", () => {
  
          const runtimeName = calls.setName[0];
          assert.isDefined(runtimeName);
 -        assert.equal(runtimeName, `T3 Code ${stage}`);
-+        assert.equal(runtimeName, `G Code ${stage}`);
++        assert.equal(runtimeName, stage === "Latest" ? "G Code" : `G Code ${stage}`);
          assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
 -        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Code (${stage})`);
-+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `G Code (${stage})`);
++        assert.equal(
++          calls.setAboutPanelOptions[0]?.applicationName,
++          stage === "Latest" ? "G Code" : `G Code (${stage})`,
++        );
        }),
        { calls, environment },
      );
 diff --git a/apps/desktop/src/app/DesktopAppIdentity.ts b/apps/desktop/src/app/DesktopAppIdentity.ts
-index 5fd6983c666822ed5effd50ab8c9e75a3bfde165..01e6cfd61d229ad6502a00ecc9bc3d9439cd042c 100644
+index 5fd6983c666822ed5effd50ab8c9e75a3bfde165..b2b0bd3aa9e7e10c2fe40860a28487f76fbbe497 100644
 --- a/apps/desktop/src/app/DesktopAppIdentity.ts
 +++ b/apps/desktop/src/app/DesktopAppIdentity.ts
 @@ -1,3 +1,4 @@
@@ -864,10 +897,15 @@ index 5fd6983c666822ed5effd50ab8c9e75a3bfde165..01e6cfd61d229ad6502a00ecc9bc3d94
  import * as DesktopAssets from "./DesktopAssets.ts";
  import * as DesktopEnvironment from "./DesktopEnvironment.ts";
  import * as DesktopUserData from "./DesktopUserData.ts";
-@@ -95,10 +98,14 @@ export const make = Effect.gen(function* () {
-     yield* electronApp.setName(
-       `${environment.branding.baseName} ${environment.branding.stageLabel}`,
-     );
+@@ -92,13 +95,16 @@ export const make = Effect.gen(function* () {
+   const configure = Effect.gen(function* () {
+     const commitHash = yield* resolveAboutCommitHash;
+     // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile in preview sessions.
+-    yield* electronApp.setName(
+-      `${environment.branding.baseName} ${environment.branding.stageLabel}`,
+-    );
++    const { baseName, stageLabel } = environment.branding;
++    yield* electronApp.setName(stageLabel === "Latest" ? baseName : `${baseName} ${stageLabel}`);
 +    const revision = Option.getOrElse(commitHash, () => "unknown");
 +    const upstream = T3_CODE_UPSTREAM_TAG
 +      ? m(msg("Based on T3 Code {version}"), { version: T3_CODE_UPSTREAM_TAG })
@@ -1480,7 +1518,7 @@ index 3c571bcf02b1f6fa550e23bbe143344bb7b09ea9..450d142ecdebb40863c494c3985f001e
  const trimNonEmpty = (value: string | undefined): string | null => {
    const trimmed = value?.trim();
 diff --git a/apps/desktop/src/app/DesktopEnvironment.ts b/apps/desktop/src/app/DesktopEnvironment.ts
-index d012b5afe6f345f95bcd352f007e30dd00cf76d7..7b5177d30cb37cd68ee1e6e1b693dc353efef7e4 100644
+index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e05d7d549c 100644
 --- a/apps/desktop/src/app/DesktopEnvironment.ts
 +++ b/apps/desktop/src/app/DesktopEnvironment.ts
 @@ -86,7 +86,7 @@ export class DesktopEnvironment extends Context.Service<
@@ -1492,6 +1530,24 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..7b5177d30cb37cd68ee1e6e1b693dc35
  
  function resolveDesktopAppStageLabel(input: {
    readonly isDevelopment: boolean;
+@@ -96,7 +96,7 @@ function resolveDesktopAppStageLabel(input: {
+     return "Dev";
+   }
+ 
+-  return isNightlyDesktopVersion(input.appVersion) ? "Nightly" : "Beta";
++  return isNightlyDesktopVersion(input.appVersion) ? "Nightly" : "Latest";
+ }
+ 
+ export function resolveDesktopAppBranding(input: {
+@@ -107,7 +107,7 @@ export function resolveDesktopAppBranding(input: {
+   return {
+     baseName: APP_BASE_NAME,
+     stageLabel,
+-    displayName: `${APP_BASE_NAME} (${stageLabel})`,
++    displayName: stageLabel === "Latest" ? APP_BASE_NAME : `${APP_BASE_NAME} (${stageLabel})`,
+   };
+ }
+ 
 @@ -230,7 +230,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
      branding,
      displayName,
@@ -1502,7 +1558,7 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..7b5177d30cb37cd68ee1e6e1b693dc35
      linuxDesktopEntryName: resolveLinuxDesktopEntryName(isDevelopment),
      linuxApplicationsDir,
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-index 45887a928abb7f89b3c8f3c1425f814845658b27..b541d6137ef0ee5b36b922c30f0c931f1d5010c3 100644
+index 45887a928abb7f89b3c8f3c1425f814845658b27..c46b4430f5f535567854e43c731a49bbb504fce3 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 @@ -169,7 +169,7 @@ describe("DesktopPreReadyPlatform", () => {
@@ -1510,7 +1566,7 @@ index 45887a928abb7f89b3c8f3c1425f814845658b27..b541d6137ef0ee5b36b922c30f0c931f
          assert.equal(identity.desktopName, "com.t3tools.T3Code.desktop");
          assert.include(identity.desktopEntry ?? "", "Exec=/Applications/current.AppImage %U");
 -        assert.include(identity.desktopEntry ?? "", "Name=T3 Code (Beta)");
-+        assert.include(identity.desktopEntry ?? "", "Name=G Code (Beta)");
++        assert.include(identity.desktopEntry ?? "", "Name=G Code\n");
          assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
          assert.include(
            identity.desktopEntry ?? "",
@@ -2194,76 +2250,65 @@ zI`f4_k;%DZdVr5dBiQs}Zg1B9&{(e4aBQ;0ZK&nBJi_A7{nJMvc$SYB0Go^Q=MJ>8
 R3KyEOb9>abrf~4ge*itj_<#Ta
 
 diff --git a/apps/mobile/assets/android-icon-mark.png b/apps/mobile/assets/android-icon-mark.png
-index 3300f22fd5a68e6f158bbdc980800bfac9ed3b04..fba7e52a89d3725ec98db204b5ffb8321041f859 100644
+index 52271dc97c6c8998ecc58bd5057f2f58c8750ca1..1237a5a52102a99b1a849341f60f9876670a6aae 100644
 GIT binary patch
-literal 1339
-zcmeAS@N?(olHy`uVBq!ia0y~yVB7%09Be?56MhC-K#DEN+ueoXKL{?^yL>VO1Iq_b
-z7srr_Id5+)oG2P7;(GD-iuWHCK61DTA98ULP;q9Pz*yzv&~#kEz?VT|#mlPt^0lG|
-z3wOUd12k-yg8zAM<qnj}9RHY=w(tGDgLkX;Ui-DNn&tY(r0)z2KjfL%940j|PEbi;
-zP~ntd@T3d(ZW(`r@Siy|^LM*{n0|jZdx0*~G11!CY}<EojB`%6a?syJAg^z~%lu$f
-z-{XoIGu!W4zdNyf>$UZFm3QzlHh;D`cjowA<##8h&lEJ6*UK%~pu)(k;CX<-L&$((
-z5(^KVxOuzT546_Kn<>BB{mhy6nU%Y%S!~Q1n<uZ?Ixp>6=J&qG7ILgT+C_>?^o>kt
-zs=1W=ox$SZ@5dJN%KCRG=L2Kdm_s7`OHtarw*wfd!!%FByk%U^kTp*>^@qV$6OfRn
-LtDnm{r-UW|aiadn
+literal 1461
+zcmeAS@N?(olHy`uVBq!ia0y~yVB7%09Be?56MhC-K#H@#BeIx*K~EWk87r3BmoYG~
+zrhB?LhE&XXd;M&uXrM^zMZN>`S+2ZcdA_Kln0*oFjJRZmCPtay8{%)S|GpB<?Z>oR
+zuja~OW}s;!8WhN<J-d3QrrcDzrt+OR<Ay_L_DIgMvHL!oA;R&%D-H<<r$Iml9{6|W
+zOuBgPhl8hCUvS>YmuGJH?{$D7!jne$r55Atnb(a!KW6&=b>()Z9WC6fZ{EfnejJ?7
+zTENK^=6--dXb_O^bQ1K_pIsKdzg;><HG$!~$cE?{Gt13y07FKIX_~M>gA!BOmZ|mz
+z4Pqd=fpLq#hQ(`Hcowua$mRmo>$1Gb&}L-LP)u--=9F;YX0*Nq)EUKb<6;;S+Xbfs
+zecOa+uJyoN);I6Z{MmEh@2-Pk{pbIxF@)_1Ja7W&oWYRnAZ|!Xi#v11J$&=QYJKq$
+gT~q))FZb@ay|2NnFWo$uqM)$wboFyt=akR{0Et^u>Hq)$
 
-literal 3666
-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
+literal 3011
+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
+R3KyEOb9>abrf~4ge*itj_<#Ta
 
 diff --git a/apps/mobile/assets/android-notification-icon.png b/apps/mobile/assets/android-notification-icon.png
 index 74de6633cbb5658242251a3f92d203e3f3b91a9c..046141148cfa8f6bc2b6767e510954b889011579 100644
@@ -35325,10 +35370,10 @@ index 1daea99e4c15801cfee881b493fe70773e77c282..fce17c4dc636ee9f48f0d45bfb063cd6
    }
    if (props.icon === "computer") {
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index d6d90cbd697e91c70fa0791b86eab6c01c3212e6..a66cbd8361665314bb72426f5722cebc6b7edcdc 100644
+index ac43fd73b77005d5072c6ce05f973cc856a0a65e..9ed11267adbb9d038477e0b12ee2283540318c4b 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -3395,6 +3395,7 @@
+@@ -3396,6 +3396,7 @@
    "dbee351bab2cd123": "Wird heruntergeladen…",
    "bd6818c7f005654c": "Update bereit",
    "ca48915197db99c8": "Wird neu gestartet…",
@@ -35337,10 +35382,10 @@ index d6d90cbd697e91c70fa0791b86eab6c01c3212e6..a66cbd8361665314bb72426f5722cebc
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Cache für {environment} leeren?",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 2eaaae2d9b637e8479ab76df759153cb73f15922..be7d466cd1fa060c647695c30aa963c1eeddb4c1 100644
+index 1b1ff483f4e20086935e7d5d755a17c836c79011..5620023ef201e26980ed027157fcdc6445ee48ad 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -3397,6 +3397,7 @@
+@@ -3398,6 +3398,7 @@
    "dbee351bab2cd123": "Downloading…",
    "bd6818c7f005654c": "Update ready",
    "ca48915197db99c8": "Restarting…",
@@ -35349,10 +35394,10 @@ index 2eaaae2d9b637e8479ab76df759153cb73f15922..be7d466cd1fa060c647695c30aa963c1
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Clear cache for {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index d909784f3d32a579cda737f25c457b4c55bae3a2..b5241f3228980c996471b65a99f6e3ce78e53e77 100644
+index 145e4f030c34a47254de2ea753d4f95ed92b3d24..3723bb6ad8cf8e9e959a7d926422f76712484b03 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -3390,6 +3390,7 @@
+@@ -3391,6 +3391,7 @@
    "dbee351bab2cd123": "Descargando…",
    "bd6818c7f005654c": "Actualización lista",
    "ca48915197db99c8": "Reiniciando…",
@@ -35361,10 +35406,10 @@ index d909784f3d32a579cda737f25c457b4c55bae3a2..b5241f3228980c996471b65a99f6e3ce
    "18040c4f55f3b533": "Versión",
    "5d9e3e1823c5639d": "¿Borrar la caché de {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index 0bdbbc4d531b94e23172c2be8c2ed9ecc558b679..de762855b873fb2fe3c0ddcfce27af0545912573 100644
+index a427999f9d3994eb0a3945ad271a490358989aed..e69126fbe12c7b17518c5d547f3aff9a9dd80266 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -3390,6 +3390,7 @@
+@@ -3391,6 +3391,7 @@
    "dbee351bab2cd123": "Téléchargement…",
    "bd6818c7f005654c": "Mise à jour prête",
    "ca48915197db99c8": "Redémarrage…",
@@ -35373,10 +35418,10 @@ index 0bdbbc4d531b94e23172c2be8c2ed9ecc558b679..de762855b873fb2fe3c0ddcfce27af05
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Vider le cache de {environment} ?",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index f62dd5068cc2bddc40af095c016dbc66dbe9092f..e613259d5a511af7acff605bc4d025751a869f9f 100644
+index d4d03f4b3a5cb251817ecba530cf85e1c4db6db2..53abf6510984ca15295a4dc10f7adf3bf84bb609 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -3386,6 +3386,7 @@
+@@ -3387,6 +3387,7 @@
    "dbee351bab2cd123": "ダウンロードしています…",
    "bd6818c7f005654c": "更新の準備ができました",
    "ca48915197db99c8": "再起動しています…",
@@ -35385,10 +35430,10 @@ index f62dd5068cc2bddc40af095c016dbc66dbe9092f..e613259d5a511af7acff605bc4d02575
    "18040c4f55f3b533": "バージョン",
    "5d9e3e1823c5639d": "{environment} のキャッシュを消去しますか？",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index 3916cb1bd4806223516d2681f96b819aac6b5fec..0427a18ba25c8dc01db8c229d982694317ed14ef 100644
+index 1ce195cef4ea0d032589c13b8813359bdbd9de40..80f6f7fa5a670d32fd909119c526e334de11d401 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -3390,6 +3390,7 @@
+@@ -3391,6 +3391,7 @@
    "dbee351bab2cd123": "다운로드하는 중…",
    "bd6818c7f005654c": "업데이트 준비됨",
    "ca48915197db99c8": "다시 시작하는 중…",
@@ -35397,10 +35442,10 @@ index 3916cb1bd4806223516d2681f96b819aac6b5fec..0427a18ba25c8dc01db8c229d9826943
    "18040c4f55f3b533": "버전",
    "5d9e3e1823c5639d": "{environment}의 캐시를 지울까요?",
 diff --git a/apps/mobile/src/i18n/translations/pl.json b/apps/mobile/src/i18n/translations/pl.json
-index c8f8eebee0fd8b919568bf94b56b4a2279642848..b0b3a73e77edbfbbb3cacdd300e10787fb63248c 100644
+index 0738c3827d8e2511bbfff03f54264aab06dbfaea..04411d91f81ed6c5838719338a9ec20b66700089 100644
 --- a/apps/mobile/src/i18n/translations/pl.json
 +++ b/apps/mobile/src/i18n/translations/pl.json
-@@ -5870,5 +5870,6 @@
+@@ -5881,5 +5881,6 @@
    "f8cfb0a4af931a49": "Ulubione",
    "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
    "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
@@ -35409,10 +35454,10 @@ index c8f8eebee0fd8b919568bf94b56b4a2279642848..b0b3a73e77edbfbbb3cacdd300e10787
 +  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
  }
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index fc60111580d9b78b8740acb3b83d592108a91b1b..237cda7e1712f9b4c83c732ca4091c5c4b30f2ee 100644
+index 5fa46d4a98fec30d5565923b73d12a3368dfbe67..c181b1b6eeb021e2c69c82777e2495869f1f0c2b 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -3390,6 +3390,7 @@
+@@ -3391,6 +3391,7 @@
    "dbee351bab2cd123": "Baixando…",
    "bd6818c7f005654c": "Atualização pronta",
    "ca48915197db99c8": "Reiniciando…",
@@ -35421,10 +35466,10 @@ index fc60111580d9b78b8740acb3b83d592108a91b1b..237cda7e1712f9b4c83c732ca4091c5c
    "18040c4f55f3b533": "Versão",
    "5d9e3e1823c5639d": "Limpar o cache de {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index 34e060f15de75355b59fe33e18c40fef2af4536c..28595dde993e1d2f23d8ae29b8e3d7ed96e82ef6 100644
+index bd359d49e9c85236e444cac7441272c7c731411b..96324451e6a0380fd59e75e4c7302378c4a04e26 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -3444,6 +3444,7 @@
+@@ -3397,6 +3397,7 @@
    "dbee351bab2cd123": "Загрузка…",
    "bd6818c7f005654c": "Обновление готово",
    "ca48915197db99c8": "Перезапуск…",
@@ -35433,10 +35478,10 @@ index 34e060f15de75355b59fe33e18c40fef2af4536c..28595dde993e1d2f23d8ae29b8e3d7ed
    "18040c4f55f3b533": "Версия",
    "5d9e3e1823c5639d": "Очистить кеш для {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index a209c726144d203ba0ca09341e67235875828b21..e8be217ccf74713f15523c1f1ffb1f704e861c76 100644
+index ba2a0a542d11557fb3c9af84f730f79bb8438b7b..1e5a24b15ae948922f4bacc28d181ec859a2ba78 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -3396,6 +3396,7 @@
+@@ -3397,6 +3397,7 @@
    "dbee351bab2cd123": "Laddar ned…",
    "bd6818c7f005654c": "Uppdatering klar",
    "ca48915197db99c8": "Startar om…",
@@ -35445,10 +35490,10 @@ index a209c726144d203ba0ca09341e67235875828b21..e8be217ccf74713f15523c1f1ffb1f70
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Rensa cache för {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index cfc41fa7996d9577a49606c5005928d4bd520605..bb8851cb54d177fe28d98a46afbadbdba6275f4e 100644
+index 99cf7f71137ee2ce3d9da4f52203820ea7a9b865..4ec7b3d3f389afca0ac2602b0405ca98a5a94803 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -3391,6 +3391,7 @@
+@@ -3392,6 +3392,7 @@
    "dbee351bab2cd123": "正在下载…",
    "bd6818c7f005654c": "更新已就绪",
    "ca48915197db99c8": "正在重启…",
@@ -35483,7 +35528,7 @@ index 8dff1156da63d07ac6e42238cbbc41729b4885d6..89dc13f9df9ea516420c3289f3bded22
        <Image assetName="T3Mark" modifiers={[resizable()]} />
      </HStack>
 diff --git a/apps/server/package.json b/apps/server/package.json
-index 98f67bc3ba7b575a36058dc205ff9aaa7adb367d..c9bd7491658db9d2eab5ec36dc4234470a1d5776 100644
+index 6f0d85c9128e762c9129b1940a807189b7627dc6..19ac04233804cfbf9c2360eb11dac443c054b880 100644
 --- a/apps/server/package.json
 +++ b/apps/server/package.json
 @@ -8,7 +8,7 @@
@@ -35609,10 +35654,10 @@ index e4182945215c31b7e1190af00d36d235431d34d0..fb83e8517dbad70d7502dcf137fc0580
    Command.withHandler(runAppCommand),
  );
 diff --git a/apps/server/src/cli/install.test.ts b/apps/server/src/cli/install.test.ts
-index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728af40e0c53 100644
+index 9ff0d7af373e959e81681f1d80946fedeb61ddd9..1e872dc15e56a1dceaa39d658ce68bdde0a72acc 100644
 --- a/apps/server/src/cli/install.test.ts
 +++ b/apps/server/src/cli/install.test.ts
-@@ -19,11 +19,11 @@ const setup = Effect.gen(function* () {
+@@ -27,11 +27,11 @@ const setup = Effect.gen(function* () {
    const fs = yield* FileSystem.FileSystem;
    const path = yield* Path.Path;
    const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-install-" });
@@ -35627,7 +35672,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
    yield* fs.makeDirectory(path.join(npmPackage, "bin"), { recursive: true });
    yield* fs.writeFileString(
      path.join(npmPackage, "package.json"),
-@@ -44,7 +44,7 @@ const setup = Effect.gen(function* () {
+@@ -52,7 +52,7 @@ const setup = Effect.gen(function* () {
          ...env,
        }),
      );
@@ -35636,7 +35681,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
  });
  
  it.layer(NodeServices.layer)("t3 install", (it) => {
-@@ -54,7 +54,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -62,7 +62,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        const path = yield* Path.Path;
        const { root, runtimeDir, executable, link, provide } = yield* setup;
  
@@ -35645,7 +35690,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        yield* fs.makeDirectory(path.dirname(link), { recursive: true });
        yield* fs.symlink(older, link);
        const installed = yield* provide(installCli());
-@@ -66,21 +66,21 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -74,21 +74,21 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        const alias = path.join(root, "alias");
        yield* fs.symlink(path.join(root, ".t3"), alias);
        yield* fs.remove(link);
@@ -35670,7 +35715,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
          assert.isUndefined(result.pathCommand);
        };
        assertShadowed(yield* provide(installCli(), { PATH: `${otherBin}:${binDir}` }));
-@@ -100,30 +100,30 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -108,30 +108,30 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
          assert.isUndefined(installedOnPath.shadowedBy);
        }
        yield* fs.remove(alias);
@@ -35708,7 +35753,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        yield* provide(installCli());
        assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
  
-@@ -147,18 +147,18 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -155,18 +155,18 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        assert.equal(yield* fs.readFileString(link), "#!/bin/sh\necho raced\n");
        yield* fs.remove(link);
  
@@ -35732,7 +35777,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        yield* fs.writeFileString(shim, wrapper);
        yield* windows(installCli()).pipe(Effect.flip);
        assert.equal(yield* fs.readFileString(shim), wrapper);
-@@ -171,7 +171,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -179,7 +179,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        yield* fs.remove(shim);
        yield* fs.writeFileString(
          shim,
@@ -35741,7 +35786,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        );
        const windowsInstalled = yield* windows(installCli());
        assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
-@@ -181,7 +181,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -189,7 +189,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
          installCli().pipe(
            Effect.provideService(
              HostProcess.ExecutablePath,
@@ -35750,7 +35795,34 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
            ),
          ),
        ).pipe(Effect.flip);
-@@ -232,18 +232,18 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -197,7 +197,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+     }),
+   );
+ 
+-  it.effect("prints a shell-ready launcher command when another t3 runs first", () =>
++  it.effect("prints a shell-ready launcher command when another gcode runs first", () =>
+     Effect.gen(function* () {
+       const fs = yield* FileSystem.FileSystem;
+       const path = yield* Path.Path;
+@@ -205,7 +205,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+       const otherBin = path.join(root, "other-bin");
+       const newBin = path.join(root, "new bin");
+       yield* fs.makeDirectory(otherBin);
+-      yield* fs.writeFileString(path.join(otherBin, "t3"), "", { mode: 0o755 });
++      yield* fs.writeFileString(path.join(otherBin, "gcode"), "", { mode: 0o755 });
+       const output: Array<string> = [];
+       yield* provide(Command.runWith(installCommand, { version: VERSION })([]), {
+         PATH: `${otherBin}:${newBin}`,
+@@ -218,7 +218,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+           },
+         }),
+       );
+-      assert.include(output.join("\n"), `so run '${path.join(newBin, "t3")}' to use this one.`);
++      assert.include(output.join("\n"), `so run '${path.join(newBin, "gcode")}' to use this one.`);
+     }),
+   );
+ 
+@@ -265,18 +265,18 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        yield* offer(false, { args: ["status", "--json=true"] });
        const globalBin = path.join(root, "global-bin");
        yield* fs.makeDirectory(globalBin);
@@ -35773,7 +35845,7 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        assert.isFalse(yield* offer(undefined, { env: { PATH: dirBin } }));
        assert.equal(asked, 1);
        assert.isFalse(yield* offer(undefined, { env: { PATH: nonExecBin } }));
-@@ -255,8 +255,8 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
+@@ -288,8 +288,8 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
        const pnpmBin = path.join(root, ".cache/pnpm/dlx/abc/node_modules/.bin");
        for (const bin of [npxBin, pnpmBin]) {
          yield* fs.makeDirectory(bin, { recursive: true });
@@ -35785,10 +35857,10 @@ index 2578d58a042c1b8058b7c3f20139d347872bf5fa..61bbf09c60427ea31f3d601fb6fc728a
        yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "t3\n");
        assert.isFalse(yield* offer(undefined, { env: { PATH: `${npxBin}:${pnpmBin}` } }));
 diff --git a/apps/server/src/cli/install.ts b/apps/server/src/cli/install.ts
-index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e746ed8f1d 100644
+index da0827ed59d008657cc9de8f750c74c27b8bf15d..7e0f04f4c4650d1cf0c682ee13904af1bf2123de 100644
 --- a/apps/server/src/cli/install.ts
 +++ b/apps/server/src/cli/install.ts
-@@ -30,20 +30,20 @@ export class CliInstallError extends Schema.TaggedError<CliInstallError>()("CliI
+@@ -35,20 +35,20 @@ export class CliInstallError extends Schema.TaggedError<CliInstallError>()("CliI
    }
  }
  
@@ -35812,7 +35884,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
  export const installCli = Effect.fn("cli.install.install")(function* () {
    const fs = yield* FileSystem.FileSystem;
    const path = yield* Path.Path;
-@@ -54,24 +54,24 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -59,24 +59,24 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
    const windows = platform === "win32";
    if (Option.isNone(runtime)) {
      const script = windows
@@ -35842,7 +35914,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
    const link = path.join(binDir, name);
    const failed = (reason: string) => (cause: unknown) => new CliInstallError({ reason, cause });
  
-@@ -108,7 +108,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -113,7 +113,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
      )
    ) {
      return yield* new CliInstallError({
@@ -35851,7 +35923,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
      });
    }
  
-@@ -149,7 +149,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -154,7 +154,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
    const rawPath = environment.PATH ?? environment.Path ?? "";
    const entries = rawPath === "" ? [] : rawPath.split(windows ? ";" : ":");
    let cwd = yield* Effect.catchDefect(HostProcess.WorkingDirectory, () => Effect.undefined);
@@ -35860,7 +35932,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
    // .bin) are not installs.
    const firstOther = Effect.gen(function* () {
      for (const entry of entries) {
-@@ -157,7 +157,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -162,7 +162,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
        if ((windows || absolute) && same(entry)) return null;
        const dir = absolute ? entry : windows || !cwd ? undefined : path.resolve(cwd, entry);
        if (dir === undefined || detectCliRunner(`${dir}/`) !== null) continue;
@@ -35869,7 +35941,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
          const candidate = path.join(dir, name);
          if (!(yield* resolveCommandPath(candidate, { env: environment }))) continue;
          if (windows) return candidate;
-@@ -169,7 +169,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -174,7 +174,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
      }
      return undefined;
    });
@@ -35878,16 +35950,20 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
    const found = yield* firstOther;
    return {
      link,
-@@ -199,30 +199,30 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
+@@ -204,34 +204,34 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
  const reportInstalled = Effect.fn("cli.install.report")(function* (
    installed: Effect.Success<ReturnType<typeof installCli>>,
  ) {
 -  yield* Console.log(`Installed t3 ${packageJson.version} at ${installed.link}.`);
 +  yield* Console.log(`Installed gcode ${packageJson.version} at ${installed.link}.`);
    if (installed.shadowedBy !== undefined) {
+     const platform = yield* HostProcess.Platform;
+     // Command Prompt and PowerShell share no quoted form, so Windows keeps the bare path.
+     const launcher =
+       platform === "win32" ? installed.link : hostShellWord(platform, installed.link);
      return yield* Console.log(
--      `Another t3 at ${installed.shadowedBy} runs first, so run ${installed.link} to use this one.`,
-+      `Another gcode at ${installed.shadowedBy} runs first, so run ${installed.link} to use this one.`,
+-      `Another t3 at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
++      `Another gcode at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
      );
    }
 -  if (installed.onPath) return yield* Console.log("Run `t3` to get started.");
@@ -35916,7 +35992,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
    Command.withHandler(() => installCli().pipe(Effect.flatMap(reportInstalled))),
  );
  
-@@ -268,7 +268,7 @@ export const isForegroundPs = (output: string) => {
+@@ -277,7 +277,7 @@ export const isForegroundPs = (output: string) => {
  };
  
  /**
@@ -35925,7 +36001,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
   * the terminal's foreground process group may prompt. Unknown counts as background.
   */
  export const inTerminalForeground = Effect.gen(function* () {
-@@ -295,7 +295,7 @@ export const inTerminalForeground = Effect.gen(function* () {
+@@ -304,7 +304,7 @@ export const inTerminalForeground = Effect.gen(function* () {
  });
  
  /**
@@ -35934,7 +36010,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
   * command. Yes is the default. No, no answer, or a failed install is saved in the T3 home until
   * the next minor release. Returns false when the user quits the prompt, so the command does not run.
   */
-@@ -323,16 +323,16 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
+@@ -332,16 +332,16 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
    if (Option.isNone(runtime)) return true;
    const { runtimeDir } = runtime.value;
  
@@ -35954,7 +36030,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
      ...(environment.PATH ?? environment.Path ?? "")
        .split(windows ? ";" : ":")
        .filter(
-@@ -355,7 +355,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
+@@ -364,7 +364,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
    const answer = yield* input.confirm.pipe(Effect.timeoutOption(PROMPT_TIMEOUT));
    if (Option.isNone(answer)) {
      yield* saveDecline;
@@ -35963,7 +36039,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
      return true;
    }
    if (answer.value === undefined) return false;
-@@ -367,7 +367,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
+@@ -376,7 +376,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
    yield* installCli().pipe(
      Effect.flatMap(reportInstalled),
      Effect.catch((error) =>
@@ -35972,7 +36048,7 @@ index abd32cf0d844db2a10e69d07351c146ec1f2fac8..3a034fb4842bf6033268dead92e282e7
      ),
    );
    yield* Console.log("");
-@@ -376,7 +376,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
+@@ -385,7 +385,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
  
  export const confirmCliInstall = Prompt.run(
    Prompt.Confirm({
@@ -37138,7 +37214,7 @@ index a56e478c7f45c5878fe65042fe175bb9f6e40f9a..5f1f45d49df9aeb438a0820bcc3158f8
      runCloudCommand(
        flags,
 diff --git a/apps/server/src/cli/update.test.ts b/apps/server/src/cli/update.test.ts
-index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c40078a03 100644
+index dbe471d077a3bded9125266f3bb0b0b43a5868be..ece96cc1b98407ee2f8ef01af515e68aea640366 100644
 --- a/apps/server/src/cli/update.test.ts
 +++ b/apps/server/src/cli/update.test.ts
 @@ -58,7 +58,7 @@ it.effect("authenticates each release page until the requested channel is found"
@@ -37411,9 +37487,9 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
 -        `Background service still running the version before ${version}. Run \`t3 service restart\` when you are ready to switch it to ${version}.`,
 +        `Background service still running the version before ${version}. Run \`gcode service restart\` when you are ready to switch it to ${version}.`,
        );
-     }).pipe(
-       Effect.provideService(HostProcess.Platform, "linux"),
-@@ -707,7 +713,7 @@ it.layer(NodeServices.layer)("t3 update with a background service", (it) => {
+       // The home holds a space, so the printed command is quoted to paste into a shell.
+       assert.include(output, `  Run '${runtime.entryPath}'`);
+@@ -709,7 +715,7 @@ it.layer(NodeServices.layer)("t3 update with a background service", (it) => {
    );
  });
  
@@ -37422,7 +37498,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
    it.effect("says the service's home could not be determined, not that it serves another", () =>
      Effect.gen(function* () {
        yield* withoutTerminals;
-@@ -719,7 +725,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
+@@ -721,7 +727,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
        yield* fs.makeDirectory(runtime.versionDir, { recursive: true });
        yield* fs.writeFileString(runtime.entryPath, "");
        yield* fs.writeFileString(runtime.sentinelPath, `${targetVersion}\n`);
@@ -37431,7 +37507,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
        // A unit that names no home T3 Code can read, such as a quoted Environment= line.
        const service = Layer.mock(BootService.BootService, {
          status: Effect.succeed<BootService.BootServiceStatus>({
-@@ -785,7 +791,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
+@@ -787,7 +793,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
    );
  });
  
@@ -37440,7 +37516,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
    const preflightOutput = (stdout: string, code = 0) => ({
      stdout,
      stderr: code === 0 ? "" : "Unknown command: __service-preflight",
-@@ -796,7 +802,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
+@@ -798,7 +804,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
      stdoutInvalidUtf8: false,
      stderrInvalidUtf8: false,
    });
@@ -37449,7 +37525,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
  
    it.effect.each([
      {
-@@ -823,7 +829,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
+@@ -825,7 +831,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
        launcherProtocol: 3,
        preflight: preflightOutput("", 1),
        failure:
@@ -37458,7 +37534,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
      },
      {
        // Newer builds keep accepting the current launcher protocol, which may drop 3.
-@@ -854,8 +860,8 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
+@@ -856,8 +862,8 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
            supported: true,
            installed: false,
            current: false,
@@ -37469,7 +37545,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
          }),
        });
        const preflightArgs: Array<ReadonlyArray<string>> = [];
-@@ -867,7 +873,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
+@@ -869,7 +875,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
            }
            // A target's --version always answers, whatever its database support.
            return input.args?.includes("--version") === true
@@ -37478,7 +37554,7 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
              : unrelatedLsof.run(input);
          },
        });
-@@ -961,7 +967,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
+@@ -963,7 +969,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
  
        assert.equal(
          error.message,
@@ -37488,10 +37564,10 @@ index d771df78c5953b4b469bd5c702892c4049983593..8c9fd24f3ebef995c3b7e78da301645c
      }).pipe(
        Effect.provideService(HostProcess.Platform, "linux"),
 diff --git a/apps/server/src/cli/update.ts b/apps/server/src/cli/update.ts
-index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512dcd89e1b 100644
+index 5e4f26d4197cfd3183b0f8f3cab2340ba13c3c66..19c4d83edb2354911e6db55c96aa8f480067660c 100644
 --- a/apps/server/src/cli/update.ts
 +++ b/apps/server/src/cli/update.ts
-@@ -96,7 +96,7 @@ const buildAuthenticatedUpdateCommand = (input: {
+@@ -97,7 +97,7 @@ const buildAuthenticatedUpdateCommand = (input: {
    readonly allowDowngrade?: boolean;
    readonly assumeYes?: boolean;
  }): string => {
@@ -37500,7 +37576,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
    if (input.requestedVersion !== undefined) {
      parts.push(input.requestedVersion);
    } else if (input.channel !== undefined) {
-@@ -135,20 +135,21 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
+@@ -136,20 +136,21 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
          if (githubToken !== undefined && (status === 401 || status === 403)) {
            return new CliUpdateError({
              reason:
@@ -37526,7 +37602,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
        ),
      );
      const version = newestCliReleaseVersion(releases, channel, {
-@@ -163,7 +164,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
+@@ -164,7 +165,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
        reason:
          githubToken === undefined
            ? `No published preview release was found. If it's behind auth, run \`${command}\`.`
@@ -37535,7 +37611,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      });
    }
    return yield* new CliUpdateError({ reason: `No published ${channel} release was found.` });
-@@ -211,7 +212,7 @@ export const resolveMirrorVersion = Effect.fn("cli.update.resolve_mirror")(funct
+@@ -212,7 +213,7 @@ export const resolveMirrorVersion = Effect.fn("cli.update.resolve_mirror")(funct
  });
  
  /**
@@ -37544,7 +37620,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
   * plain copy of the executable, or a launcher for some other install, is left alone. It is
   * recorded before it moves, so prune never meets a repointed launcher it does not know about.
   */
-@@ -229,7 +230,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
+@@ -230,7 +231,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
    const remember = (launcher: string) =>
      recordPinnedRuntimeLauncher({ baseDir: input.baseDir, launcher }).pipe(
        Effect.mapError(
@@ -37553,7 +37629,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
        ),
      );
  
-@@ -244,7 +245,8 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
+@@ -245,7 +246,8 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
        .writeFileString(shimPath, `@echo off\r\n"${input.targetEntryPath}" %*`)
        .pipe(
          Effect.mapError(
@@ -37563,7 +37639,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
          ),
        );
      return Option.some(shimPath);
-@@ -260,7 +262,10 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
+@@ -261,7 +263,10 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
    }).pipe(
      Effect.mapError(
        (cause) =>
@@ -37575,7 +37651,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      ),
    );
    return Option.some(launcher);
-@@ -280,7 +285,7 @@ export const findWindowsShim = Effect.fn("cli.update.find_windows_shim")(functio
+@@ -281,7 +286,7 @@ export const findWindowsShim = Effect.fn("cli.update.find_windows_shim")(functio
    ]
      .filter((entry) => entry.trim().length > 0)
      .map((directory) => ({
@@ -37584,7 +37660,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
        parseTarget: windowsShimTarget,
      }));
    if (versionsDir !== undefined) {
-@@ -288,7 +293,7 @@ export const findWindowsShim = Effect.fn("cli.update.find_windows_shim")(functio
+@@ -289,7 +294,7 @@ export const findWindowsShim = Effect.fn("cli.update.find_windows_shim")(functio
        .readFileString(path.join(path.dirname(versionsDir), "launchers"))
        .pipe(Effect.orElseSucceed(() => ""));
      for (const shimPath of recorded.split(/\r?\n/)) {
@@ -37593,7 +37669,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
          candidates.push({ shimPath, parseTarget: generatedWindowsShimTarget });
        }
      }
-@@ -311,7 +316,7 @@ const updateFlags = {
+@@ -312,7 +317,7 @@ const updateFlags = {
    ...projectLocationFlags,
    channel: Flag.Literals("channel", CLI_RELEASE_CHANNELS).pipe(
      Flag.withDescription(
@@ -37602,7 +37678,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      ),
      Flag.optional,
    ),
-@@ -346,7 +351,7 @@ export const updateCommand = Command.make("update", {
+@@ -347,7 +352,7 @@ export const updateCommand = Command.make("update", {
    version: versionArgument,
  }).pipe(
    Command.withDescription(
@@ -37611,7 +37687,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
    ),
    Command.withHandler((flags) =>
      Effect.gen(function* () {
-@@ -396,7 +401,7 @@ const belongsToBootService = Effect.fn("cli.update.belongs_to_boot_service")(fun
+@@ -397,7 +402,7 @@ const belongsToBootService = Effect.fn("cli.update.belongs_to_boot_service")(fun
    const runner = yield* ProcessRunner.ProcessRunner;
    if (platform === "linux") {
      const cgroup = yield* fs.readFileString(`/proc/${pid}/cgroup`).pipe(Effect.option);
@@ -37620,7 +37696,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
    }
    if (platform === "darwin") {
      const parent = yield* runner
-@@ -453,7 +458,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -454,7 +459,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
    }
    if (input.requestedVersion !== undefined && !isExactServiceVersion(input.requestedVersion)) {
      return yield* new CliUpdateError({
@@ -37629,7 +37705,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      });
    }
    const retryCommand = buildAuthenticatedUpdateCommand({
-@@ -477,10 +482,10 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -478,10 +483,10 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
    if (targetChannel === "preview" && currentChannel !== "preview") {
      yield* Console.log(
        [
@@ -37642,7 +37718,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
        ].join("\n"),
      );
      if (!(process.stdin.isTTY && process.stdout.isTTY)) {
-@@ -521,14 +526,14 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -522,14 +527,14 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
    if (executableCurrent && serviceCurrent) {
      yield* Console.log(
        serviceVersion !== undefined
@@ -37660,7 +37736,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      });
    }
  
-@@ -545,8 +550,8 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -546,8 +551,8 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
        : executableCurrent
          ? `Updating the background service ${serviceVersion ?? "(unknown version)"} -> ${targetVersion} (${targetChannel}).`
          : alreadyOnDisk
@@ -37671,7 +37747,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
      executableCurrent
        ? ""
        : `${currentVersion} → ${targetVersion}${targetChannel === "stable" ? "" : ` (${targetChannel})`}`,
-@@ -567,7 +572,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -568,7 +573,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
        ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed(false) }));
      } else {
        yield* Console.log(
@@ -37680,7 +37756,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
        );
      }
    }
-@@ -607,7 +612,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -608,7 +613,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
                  ? error
                  : new PinnedRuntimePreflightBlockedError({
                      version: targetVersion,
@@ -37689,7 +37765,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
                    }),
              ),
          }),
-@@ -629,7 +634,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -630,7 +635,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
          Effect.fail(
            new CliUpdateError({
              reason:
@@ -37698,7 +37774,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
              cause: error,
            }),
          ),
-@@ -638,20 +643,20 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -639,20 +644,20 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
        if (mirror !== undefined) {
          return Effect.fail(
            new CliUpdateError({
@@ -37722,7 +37798,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
          }),
        );
      }),
-@@ -687,7 +692,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -688,7 +693,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
        Effect.mapError(
          (error) =>
            new CliUpdateError({
@@ -37731,7 +37807,7 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
            }),
        ),
      );
-@@ -706,9 +711,9 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+@@ -707,9 +712,9 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
      });
    }
  
@@ -37741,9 +37817,9 @@ index d04a7065e5b8996c2d32f3b2e123635366203b5c..2cb5be34b95cc123d7cf401bc33ad512
 -    yield* Console.log("  Run t3 to get started.\n");
 +    yield* Console.log("  Run gcode to get started.\n");
    } else {
-     yield* Console.log(`  Run ${runtime.entryPath}\n`);
-   }
-@@ -729,7 +734,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
+     // Command Prompt and PowerShell share no quoted form, so Windows keeps the bare path.
+     const entry =
+@@ -733,7 +738,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
            ? `the version before ${serviceVersion}`
            : serviceVersion;
      yield* Console.log(
@@ -74030,7 +74106,7 @@ index b269d82ac9352604611e15231da1e38c476dc136..eb65ea5464135594648862caa4951d2d
        (!item.windowsOnly || isWindowsPlatform(platform)),
    );
 diff --git a/apps/web/src/components/sidebar/SidebarChrome.tsx b/apps/web/src/components/sidebar/SidebarChrome.tsx
-index 76ff74960080d45fe4ce39e3bc0585d61daabf23..c4902282b13ec7ef3ab13f0c0b5edd2658ebc6b8 100644
+index 2e97135230e3f156efe3c72092d52c14da05cf8f..2121525305a73d24db0e8cb641aa010c77524aa2 100644
 --- a/apps/web/src/components/sidebar/SidebarChrome.tsx
 +++ b/apps/web/src/components/sidebar/SidebarChrome.tsx
 @@ -15,7 +15,7 @@ import {
@@ -74087,10 +74163,10 @@ index 987c4c09a91156d50d6cf1396f20cfc88adf4ad3..02bfdd6f33ccb71d20961a1386033b4a
            <span className="text-lg font-medium tracking-tight">Code</span>
          </span>
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 35e82b2ca2975c4bed93b86d8b4a2d815cd2a571..5bf7ae406dbda920f62b689e54f40f3a60905dab 100644
+index 015fd93cec5f7fc3521613909311531edb657f85..ba22a2c40da5a2545304f35ec07f9ea8abcc564a 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -13329,5 +13329,10 @@
+@@ -13335,5 +13335,10 @@
    "a85651f4c6c5e449": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
    "052cfecdebf6081d": "Neuer Ordner",
    "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
@@ -74103,10 +74179,10 @@ index 35e82b2ca2975c4bed93b86d8b4a2d815cd2a571..5bf7ae406dbda920f62b689e54f40f3a
 +  "25654c1fb38a3107": "Basiert auf T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 8fbcee4016d0dd9d6253d3bf4f99010a4d37da22..93d0e1cc21c150906dad463cb6b9aa4afb9c8ce7 100644
+index 5ef24782a3ee3269e9f4b253d8f92c6b979dd6bc..7850a6dfc73ae78317e065a57712dd180c4d5719 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -13337,5 +13337,10 @@
+@@ -13343,5 +13343,10 @@
    "a85651f4c6c5e449": "Could not create folder. Try again.",
    "052cfecdebf6081d": "New folder",
    "5b3b63d0c9d04238": "Folder creation is unavailable on this connection.",
@@ -74119,10 +74195,10 @@ index 8fbcee4016d0dd9d6253d3bf4f99010a4d37da22..93d0e1cc21c150906dad463cb6b9aa4a
 +  "25654c1fb38a3107": "Based on T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 0f31cda65abbd002c0a18b545eb09fcea42ea561..383c25a85104fd2223cdcaad932c3ce1df17f977 100644
+index a5b61d472bbdcbb82ac0b3be0e1cfdb46c8d7276..dd6fcedc8c4b01648d87cc66f16bbd9b91308a77 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -13324,5 +13324,10 @@
+@@ -13330,5 +13330,10 @@
    "a85651f4c6c5e449": "No se pudo crear la carpeta. Inténtalo de nuevo.",
    "052cfecdebf6081d": "Nueva carpeta",
    "5b3b63d0c9d04238": "Esta conexión no permite crear carpetas.",
@@ -74135,10 +74211,10 @@ index 0f31cda65abbd002c0a18b545eb09fcea42ea561..383c25a85104fd2223cdcaad932c3ce1
 +  "25654c1fb38a3107": "Basado en T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 6878ce6db428e5df107c3556ef9e66573c95819c..8ab3cd641ccde7578cb25a9103ededa5a2682920 100644
+index d9f96a041bfd372126637f35a4dfe1c75f50a4ca..3b387e2b534792938463b533c221420c5c402889 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -13329,5 +13329,10 @@
+@@ -13335,5 +13335,10 @@
    "a85651f4c6c5e449": "Impossible de créer le dossier. Réessayez.",
    "052cfecdebf6081d": "Nouveau dossier",
    "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
@@ -74151,10 +74227,10 @@ index 6878ce6db428e5df107c3556ef9e66573c95819c..8ab3cd641ccde7578cb25a9103ededa5
 +  "25654c1fb38a3107": "Basé sur T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 1b39c300e98edb18b8c4c9a634be79c3e1f65492..6d6cded22262afbfae724ae442edc8522c01d787 100644
+index 877788132bc504d5be911b5a976b6a44a5812549..0a72343fe710dc4229e32542d3217e434b9832fa 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -13265,5 +13265,10 @@
+@@ -13271,5 +13271,10 @@
    "a85651f4c6c5e449": "フォルダーを作成できませんでした。もう一度お試しください。",
    "052cfecdebf6081d": "新しいフォルダー",
    "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
@@ -74167,10 +74243,10 @@ index 1b39c300e98edb18b8c4c9a634be79c3e1f65492..6d6cded22262afbfae724ae442edc852
 +  "25654c1fb38a3107": "T3 Code {version} をベースにしています"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index e118803123a3913697c89e7206978779f35c3495..f24f953eb260d1985707be575895bca0d3e0e184 100644
+index 6c83e0c4931008573c588a10e9a7a779d2978a4f..54f4f3012e17e621bf6affd1ef5ba8151b16786d 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -13262,5 +13262,10 @@
+@@ -13268,5 +13268,10 @@
    "a85651f4c6c5e449": "폴더를 만들 수 없습니다. 다시 시도하세요.",
    "052cfecdebf6081d": "새 폴더",
    "5b3b63d0c9d04238": "이 연결에서는 폴더를 만들 수 없습니다.",
@@ -74183,10 +74259,10 @@ index e118803123a3913697c89e7206978779f35c3495..f24f953eb260d1985707be575895bca0
 +  "25654c1fb38a3107": "T3 Code {version} 기반"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index f899931f3e155c4409ccdae07cc2c88257b655d6..ab95284dd80aa4983c131ab88ed85fd6d366126c 100644
+index a6add75b7c1ef91351fad989c206a1e7a91f3b4c..707425396c918acd5670ed2a38920238f0ac879e 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -13337,5 +13337,10 @@
+@@ -13343,5 +13343,10 @@
    "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
    "052cfecdebf6081d": "Nowy folder",
    "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
@@ -74199,10 +74275,10 @@ index f899931f3e155c4409ccdae07cc2c88257b655d6..ab95284dd80aa4983c131ab88ed85fd6
 +  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 4134d9c08e0e7e1f73c91d08b69b6986dedc9454..25b05bba27e8cb2782978ac582f4c4e41bb38036 100644
+index 4b058a160abb94097778bd7de63adce287476d83..c2e293ddf4f3b52b0e0aece9405e23445f788f86 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -13329,5 +13329,10 @@
+@@ -13335,5 +13335,10 @@
    "a85651f4c6c5e449": "Não foi possível criar a pasta. Tente novamente.",
    "052cfecdebf6081d": "Nova pasta",
    "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
@@ -74215,10 +74291,10 @@ index 4134d9c08e0e7e1f73c91d08b69b6986dedc9454..25b05bba27e8cb2782978ac582f4c4e4
 +  "25654c1fb38a3107": "Baseado no T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 646f03d6faee7695b55d6da0aaa4da360fca6216..c33383d478e7fdda673560c45a7f24d28f0f80d2 100644
+index d7e33832ce42ed0a271d5d72eafcc914730f6eca..7d896eb4369eeaec21380676335ccd9d12bb8273 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -13328,5 +13328,10 @@
+@@ -13334,5 +13334,10 @@
    "a85651f4c6c5e449": "Не удалось создать папку. Попробуйте ещё раз.",
    "052cfecdebf6081d": "Новая папка",
    "5b3b63d0c9d04238": "Это подключение не позволяет создавать папки.",
@@ -74231,10 +74307,10 @@ index 646f03d6faee7695b55d6da0aaa4da360fca6216..c33383d478e7fdda673560c45a7f24d2
 +  "25654c1fb38a3107": "На основе T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 08cde51c375a7cb87ee113be9a60d8292a0755bb..d49d27ebc0a6674a1e75704818b0808560a73ad1 100644
+index b6aac064946058977faf19a954ae0da2c090aef4..747484f311605da2a413138ec7dbd1eeadc66162 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -13336,5 +13336,10 @@
+@@ -13342,5 +13342,10 @@
    "a85651f4c6c5e449": "Det gick inte att skapa mappen. Försök igen.",
    "052cfecdebf6081d": "Ny mapp",
    "5b3b63d0c9d04238": "Det går inte att skapa mappar via den här anslutningen.",
@@ -74247,10 +74323,10 @@ index 08cde51c375a7cb87ee113be9a60d8292a0755bb..d49d27ebc0a6674a1e75704818b08085
 +  "25654c1fb38a3107": "Baserad på T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 1965260c8c2fb133cf7285bdf5f1f3edbbf683d8..0b4dc69db427efeb4c1a23560f1d5a7c23372282 100644
+index 4a2792d25984be3a06200b39406a55f4a398aea2..9cf02e029d7b19d4f657726be87a7ece2d71dd03 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -13343,5 +13343,10 @@
+@@ -13349,5 +13349,10 @@
    "a85651f4c6c5e449": "无法创建文件夹。请重试。",
    "052cfecdebf6081d": "新建文件夹",
    "5b3b63d0c9d04238": "此连接不支持创建文件夹。",
@@ -74297,7 +74373,7 @@ index 690e7962101960cc573342a478715a82ebabe511..027d3854bc1d9ff888aedec0d8cf8996
        // Override .env URLs with empty values in single-origin dev so clients use window.location.origin.
        "import.meta.env.VITE_HTTP_URL": JSON.stringify(configuredHttpUrl ?? ""),
 diff --git a/assets/README.md b/assets/README.md
-index f03136d3231bc78fb7fc99aca937dadce71a0ba1..ee00dbc14b6501623ab0009433cb1bd2d7d87b7c 100644
+index c54e03d24192b80d625430271c8e77e76ab5cf4d..c4c6cf6fd07421b7905745037f8fc4eb9185a2b4 100644
 --- a/assets/README.md
 +++ b/assets/README.md
 @@ -6,7 +6,7 @@ The three Icon Composer projects are the source of truth for full application ic
@@ -543050,7 +543126,7 @@ z7_~icVs&_sk;8%c`T0lQ_O`bjsYX+tFRktW2Xi6`NbVTyFaQ7m07*qoM6N<$g1DLE
 A(f|Me
 
 diff --git a/packages/contracts/src/ipc.ts b/packages/contracts/src/ipc.ts
-index 7e977a268ed26821d3fd528d19d2204a9ac2c2d2..47495606658569aa271c0e3f814a033f3c66a8ad 100644
+index fb51f18b524671690e331816e77b01ac94b25d25..862aa8bda4282e2e90e3db8e755b4231827aa455 100644
 --- a/packages/contracts/src/ipc.ts
 +++ b/packages/contracts/src/ipc.ts
 @@ -91,7 +91,7 @@ export type DesktopUpdateStatus =
@@ -543058,11 +543134,11 @@ index 7e977a268ed26821d3fd528d19d2204a9ac2c2d2..47495606658569aa271c0e3f814a033f
  export type DesktopTheme = "light" | "dark" | "system";
  export type DesktopUpdateChannel = "latest" | "nightly";
 -export type DesktopAppStageLabel = "Alpha" | "Beta" | "Dev" | "Nightly";
-+export type DesktopAppStageLabel = "Alpha" | "Beta" | "Dev" | "Nightly" | "Gerard";
++export type DesktopAppStageLabel = "Alpha" | "Beta" | "Latest" | "Dev" | "Nightly" | "Gerard";
  
  export const DesktopUpdateStatusSchema = Schema.Literals([
    "disabled",
-@@ -106,7 +106,13 @@ export const DesktopUpdateStatusSchema = Schema.Literals([
+@@ -106,7 +106,14 @@ export const DesktopUpdateStatusSchema = Schema.Literals([
  export const DesktopRuntimeArchSchema = Schema.Literals(["arm64", "x64", "other"]);
  export const DesktopThemeSchema = Schema.Literals(["light", "dark", "system"]);
  export const DesktopUpdateChannelSchema = Schema.Literals(["latest", "nightly"]);
@@ -543070,6 +543146,7 @@ index 7e977a268ed26821d3fd528d19d2204a9ac2c2d2..47495606658569aa271c0e3f814a033f
 +export const DesktopAppStageLabelSchema = Schema.Literals([
 +  "Alpha",
 +  "Beta",
++  "Latest",
 +  "Dev",
 +  "Nightly",
 +  "Gerard",
@@ -543078,7 +543155,7 @@ index 7e977a268ed26821d3fd528d19d2204a9ac2c2d2..47495606658569aa271c0e3f814a033f
  export interface DesktopAppBranding {
    baseName: string;
 diff --git a/packages/shared/package.json b/packages/shared/package.json
-index 709f5b5666f67d13e484aeeb58e424ecc7c94a73..1b0d7a01d7ac1985f21ec966590a438109c33959 100644
+index e8018c54adef59a4ddaf72465247f667b7079aa4..8f3b4edb9da25bf8549e6b11a82fb866cf855e80 100644
 --- a/packages/shared/package.json
 +++ b/packages/shared/package.json
 @@ -3,6 +3,10 @@
@@ -543578,10 +543655,18 @@ index d55d8799f6c95a615324b914646b27d78ee755c3..6970614125719f3edafe6e0aed493c2c
    // The unsuffixed executable is valid only for the host platform and architecture.
    const hostPlatform = yield* HostProcess.Platform;
 diff --git a/scripts/build-desktop-artifact.test.ts b/scripts/build-desktop-artifact.test.ts
-index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83d34e0c1f 100644
+index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..70a8added8154dd403456b9f2e7ee9d0104dab99 100644
 --- a/scripts/build-desktop-artifact.test.ts
 +++ b/scripts/build-desktop-artifact.test.ts
-@@ -93,7 +93,7 @@ const makeLinuxCliArchiveFixture = Effect.fn("test.makeLinuxCliArchiveFixture")(
+@@ -44,6 +44,7 @@ import {
+   resolveMacPasskeySigningConfiguration,
+   resolveMergedStageDependencies,
+   resolveBuildOptions,
++  resolveDesktopProductName,
+   stageWslRuntimeArchive,
+   ancestorNodeModulesPaths,
+   copyDirectoryPreservingSymlinks,
+@@ -93,7 +94,7 @@ const makeLinuxCliArchiveFixture = Effect.fn("test.makeLinuxCliArchiveFixture")(
    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
    const contentRoot = path.join(input.root, "content");
    const members = [
@@ -543590,7 +543675,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      `${input.stem}/client/index.html`,
      `${input.stem}/node_modules/node-pty/package.json`,
      `${input.stem}/node_modules/node-pty/build/Release/pty.node`,
-@@ -186,7 +186,7 @@ const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(fu
+@@ -186,7 +187,7 @@ const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(fu
          ? yield* makeLinuxCliArchiveFixture({
              root: path.join(tempDir, "wsl-runtime"),
              stem: "apps",
@@ -543599,7 +543684,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
              extraMembers: ["apps/server/dist/bin.mjs", "node_modules/node-pty/package.json"],
            })
          : yield* makeLinuxCliArchiveFixture({
-@@ -599,7 +599,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -599,7 +600,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
          undefined,
        );
  
@@ -543612,7 +543697,19 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      }),
    );
  
-@@ -1626,7 +1630,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -631,6 +636,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+     }),
+   );
+ 
++  it("uses G Code as the stable desktop product name", () => {
++    assert.equal(resolveDesktopProductName("0.2.11"), "G Code");
++    assert.equal(resolveDesktopProductName("0.2.12-nightly.20261201.5530"), "G Code (Nightly)");
++  });
++
+   it.effect("names updatable AppImages without a version and apart per channel", () =>
+     Effect.gen(function* () {
+       const appImageName = (version: string) =>
+@@ -1626,7 +1636,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
      });
  
      assert.deepStrictEqual(configuration, {
@@ -543621,7 +543718,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
        teamId: "ABC1234567",
        rpDomains: ["example.clerk.accounts.dev"],
        provisioningProfilePath: "/tmp/t3code.provisionprofile",
-@@ -1649,7 +1653,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1649,7 +1659,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
        "clerk.example.com",
        "example.clerk.accounts.dev",
      ]);
@@ -543630,7 +543727,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      assert.include(entitlements, "<string>webcredentials:clerk.example.com</string>");
      assert.include(entitlements, "<string>webcredentials:example.clerk.accounts.dev</string>");
      assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");
-@@ -1664,7 +1668,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1664,7 +1674,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
    });
  
    it("grants in-app browser passkey entitlements only when the provisioning profile does", () => {
@@ -543639,7 +543736,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      const profile = (entitlements: string, outside = "") =>
        `0\x82\x1f\x9a\x06\t*\x86H<?xml version="1.0"?><plist version="1.0"><dict>${outside}<key>Entitlements</key><dict>${entitlements}</dict></dict></plist>\x00\x01`;
      const teamWildcardGroups = `<key>keychain-access-groups</key>
-@@ -1706,7 +1710,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1706,7 +1716,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
          configuration,
        ),
        {
@@ -543648,7 +543745,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
          browserPasskeys: true,
        },
      );
-@@ -1722,7 +1726,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1722,7 +1732,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
      );
      assert.match(
        entitlements,
@@ -543657,7 +543754,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      );
      assert.match(
        entitlements,
-@@ -1836,8 +1840,10 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1836,8 +1846,10 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
  
    it("parses Windows bsdtar member listings with CRLF line endings", () => {
      assert.deepStrictEqual(
@@ -543670,7 +543767,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
      );
    });
  
-@@ -1849,7 +1855,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+@@ -1849,7 +1861,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
          const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-wsl-runtime-stage-" });
          const sourceArchivePath = yield* makeLinuxCliArchiveFixture({
            root,
@@ -543680,7 +543777,7 @@ index d9a8ab2ac95eb5597f4f6aa60ed216f2a9d87f0b..b7dbcd08156b44e12adcc8490278ea83
          const stageAppDir = path.join(root, "app");
          const archivePath = path.join(stageAppDir, WSL_RUNTIME_ARCHIVE_EXTRA_RESOURCE.from);
 diff --git a/scripts/build-desktop-artifact.ts b/scripts/build-desktop-artifact.ts
-index 860be1f5c646b315a0af73ad2e259b59bd835716..73511e9f226a5966ca288e7153377e9adbccff82 100644
+index 860be1f5c646b315a0af73ad2e259b59bd835716..6b971178db140d9aaffa14cdd015a81282aba4f3 100644
 --- a/scripts/build-desktop-artifact.ts
 +++ b/scripts/build-desktop-artifact.ts
 @@ -63,7 +63,7 @@ import { Command, Flag } from "effect/cli";
@@ -543699,7 +543796,7 @@ index 860be1f5c646b315a0af73ad2e259b59bd835716..73511e9f226a5966ca288e7153377e9a
 -  return resolveDesktopUpdateChannel(version) === "nightly"
 -    ? "T3 Code (Nightly)"
 -    : (desktopPackageJson.productName ?? "T3 Code");
-+  return resolveDesktopUpdateChannel(version) === "nightly" ? "G Code (Nightly)" : "G Code (Beta)";
++  return resolveDesktopUpdateChannel(version) === "nightly" ? "G Code (Nightly)" : "G Code";
  }
  
  export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -544339,7 +544436,7 @@ index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08f
    }
  }
 diff --git a/scripts/install.sh b/scripts/install.sh
-index 4f30deda6858c48ce9a372f8bc6f24d9eb6a9e9d..abdb03e6f909d559ce0937635d7e8dcbb3691c7f 100755
+index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..0f7ae6cba5fea142931e626cbab3504355704e2b 100755
 --- a/scripts/install.sh
 +++ b/scripts/install.sh
 @@ -1,23 +1,23 @@
@@ -544592,7 +544689,7 @@ index 4f30deda6858c48ce9a372f8bc6f24d9eb6a9e9d..abdb03e6f909d559ce0937635d7e8dcb
    path_line="export PATH=\"\$PATH:${path_prefix}${path_rest}\""
    shell_name="${SHELL:-}"
    case "${shell_name##*/}" in
-@@ -381,20 +381,20 @@ if [ -n "$path_rest" ]; then
+@@ -381,21 +381,21 @@ if [ -n "$path_rest" ]; then
        [ -z "$config_dir" ] || path_command="mkdir -p ${fish_dir} && printf '\\n%s\\n' 'fish_add_path --append --path ${path_prefix}${path_rest}' >> ${fish_dir}/config.fish" ;;
    esac
  fi
@@ -544601,13 +544698,15 @@ index 4f30deda6858c48ce9a372f8bc6f24d9eb6a9e9d..abdb03e6f909d559ce0937635d7e8dcb
 -first_t3="$(command -v t3 2>/dev/null | tr -s / || true)"
 -case "$first_t3" in "" | "${bin_dir}/t3") first_t3= ;; esac
 -if [ -n "$first_t3" ]; then
--  printf '  Another t3 at %s runs first, so run %s%s/t3%s to use this one.\n\n' "$first_t3" "$bold" "$bin_dir" "$reset"
+-  shown="$(printf '%sx' "${bin_dir}/t3" | sed "s/'/'\\\\''/g")"
+-  printf "  Another t3 at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_t3" "$bold" "${shown%x}" "$reset"
 +# A gcode earlier on PATH runs instead; the PATH command adds this folder last.
 +# A PATH entry with a trailing slash gives `dir//gcode`.
 +first_gcode="$(command -v gcode 2>/dev/null | tr -s / || true)"
 +case "$first_gcode" in "" | "${bin_dir}/gcode") first_gcode= ;; esac
 +if [ -n "$first_gcode" ]; then
-+  printf '  Another gcode at %s runs first, so run %s%s/gcode%s to use this one.\n\n' "$first_gcode" "$bold" "$bin_dir" "$reset"
++  shown="$(printf '%sx' "${bin_dir}/gcode" | sed "s/'/'\\\\''/g")"
++  printf "  Another gcode at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_gcode" "$bold" "${shown%x}" "$reset"
  else
    case ":${PATH}:" in
 -    *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %st3%s to use T3 Code here, or %st3 up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;
@@ -544623,7 +544722,7 @@ index 4f30deda6858c48ce9a372f8bc6f24d9eb6a9e9d..abdb03e6f909d559ce0937635d7e8dcb
        ;;
    esac
 diff --git a/scripts/install.test.ts b/scripts/install.test.ts
-index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414caf19abf 100644
+index 4b9a6db0129ab5574319111de9312f910fe64616..cf02d6943b3da7a896301d141fcd417e4cc473c8 100644
 --- a/scripts/install.test.ts
 +++ b/scripts/install.test.ts
 @@ -8,7 +8,7 @@ import * as NodeOS from "node:os";
@@ -544877,7 +544976,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        const overDesktop = await installOver({
          script: "install.sh",
          home: `${home}//`,
-@@ -328,7 +371,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3
+@@ -328,20 +371,20 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3
        });
        expect(overDesktop.code, overDesktop.output).toBe(0);
        expect(await NodeFSP.readFile(link, "utf8")).toBe(
@@ -544886,7 +544985,31 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        );
      } finally {
        await NodeFSP.rm(root, { recursive: true, force: true });
-@@ -337,41 +380,41 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3
+     }
+   });
+ 
+-  it("prints a shell-ready launcher command when another t3 runs first", async () => {
++  it("prints a shell-ready launcher command when another gcode runs first", async () => {
+     const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-shadow-"));
+     try {
+       const otherBin = NodePath.join(root, "old-bin");
+       const binDir = NodePath.join(root, "new bin");
+       await NodeFSP.mkdir(otherBin, { recursive: true });
+-      await NodeFSP.writeFile(NodePath.join(otherBin, "t3"), "#!/bin/sh\n", { mode: 0o755 });
++      await NodeFSP.writeFile(NodePath.join(otherBin, "gcode"), "#!/bin/sh\n", { mode: 0o755 });
+       const shadowed = await installOver({
+         script: "install.sh",
+         home: NodePath.join(root, "home"),
+@@ -349,7 +392,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3
+         env: { HOME: root, PATH: `${otherBin}:${binDir}:/usr/bin:/bin` },
+       });
+       expect(shadowed.code, shadowed.output).toBe(0);
+-      expect(shadowed.output).toContain(`so run '${binDir}/t3' to use this one.`);
++      expect(shadowed.output).toContain(`so run '${binDir}/gcode' to use this one.`);
+     } finally {
+       await NodeFSP.rm(root, { recursive: true, force: true });
+     }
+@@ -357,41 +400,41 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3
  });
  
  describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3 command", () => {
@@ -544935,7 +545058,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        );
  
        const again = await installOver({ script: "install.ps1", home, binDir });
-@@ -380,7 +423,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
+@@ -400,7 +443,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
        // Another t3 first on PATH still runs, so the installer names this one in full.
        const otherBin = NodePath.join(root, "other");
        await NodeFSP.mkdir(otherBin);
@@ -544944,7 +545067,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        // Windows spells it Path; a second PATH key would be ambiguous.
        const pathKey =
          Object.keys(process.env).find((key) => key.toUpperCase() === "PATH") ?? "PATH";
-@@ -392,7 +435,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
+@@ -412,7 +455,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
        });
        expect(shadowed.code, shadowed.output).toBe(0);
        expect(shadowed.output).toContain(
@@ -544953,7 +545076,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        );
  
        // Its own folder on PATH with a trailing separator is already on PATH.
-@@ -403,7 +446,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
+@@ -423,7 +466,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
          env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
        });
        expect(slashed.code, slashed.output).toBe(0);
@@ -544962,7 +545085,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
        // The same when the install folder itself is given with a trailing separator.
        const bothSlashed = await installOver({
          script: "install.ps1",
-@@ -412,7 +455,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
+@@ -432,7 +475,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
          env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
        });
        expect(bothSlashed.code, bothSlashed.output).toBe(0);
@@ -544971,7 +545094,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
      } finally {
        await NodeFSP.rm(root, { recursive: true, force: true });
      }
-@@ -436,7 +479,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
+@@ -456,7 +499,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
          const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-checksum-"));
          const home = NodePath.join(root, homeName);
          const version = "1.2.3";
@@ -544980,7 +545103,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
          const archiveName = `${stem}.tar.gz`;
          const server = NodeHttp.createServer();
          try {
-@@ -468,8 +511,8 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
+@@ -488,8 +531,8 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
            }
            await NodeFSP.mkdir(NodePath.join(root, stem));
            await NodeFSP.writeFile(
@@ -544991,7 +545114,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
              { mode: 0o755 },
            );
            const archivePath = NodePath.join(root, archiveName);
-@@ -510,21 +553,21 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
+@@ -530,21 +573,21 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
                child.on("close", (code) => resolve({ code, output }));
              },
            );
@@ -545017,7 +545140,7 @@ index f123a9cc0433426e50838c0b5cf9d325e0778c9d..7b3c07a84a355465c129a9b365f33414
              expect(await NodeFSP.readdir(versions)).toEqual([]);
            }
          } finally {
-@@ -542,18 +585,22 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("concurrent ins
+@@ -562,18 +605,22 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("concurrent ins
    it("publishes one runtime without nesting the other install's staging directory", async () => {
      const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-concurrent-"));
      const version = "1.2.3";
@@ -545092,10 +545215,10 @@ index 6950e5a3532af6de8e2819b510eb27c5d5088a38..f795192ed03f9c58b08166efd5731526
      {
        stdio: ipc ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
 diff --git a/scripts/release-smoke.ts b/scripts/release-smoke.ts
-index d87b9196223e55b4967ec7ad305dda8d349c0a75..2e1cd49f0947d1941efa29f618ea85c43d1a2412 100644
+index 7a4d545c5d45d15d797d422e18ceb3364e1a27f3..557a1b5f2743fd7166d6c3b94f223f7438cc4c24 100644
 --- a/scripts/release-smoke.ts
 +++ b/scripts/release-smoke.ts
-@@ -292,7 +292,7 @@ try {
+@@ -291,7 +291,7 @@ try {
    );
    assertContains(
      nightlyReleaseMetadata,

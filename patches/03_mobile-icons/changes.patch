@@ -262,10 +262,10 @@ index cecb7fa84a44688ed817d1b3679d257baa9d19bd..f8e44cf572bea05a25ffb994b0aa8b9c
      if (!icon) return null;
      if (icon.kind === "favicon") return icon.uri;
 diff --git a/apps/server/package.json b/apps/server/package.json
-index 9d205a2d81bfaa091b315528ac90a843b86ccf7d..98f67bc3ba7b575a36058dc205ff9aaa7adb367d 100644
+index 767e62f12fcfd60856bf8dee412683872896fad9..6f0d85c9128e762c9129b1940a807189b7627dc6 100644
 --- a/apps/server/package.json
 +++ b/apps/server/package.json
-@@ -71,6 +71,8 @@
+@@ -69,6 +69,8 @@
      "node-pty": "^1.2.0-beta.15",
      "playwright-core": "1.64.1",
      "proper-lockfile": "4.1.2",
@@ -275,7 +275,7 @@ index 9d205a2d81bfaa091b315528ac90a843b86ccf7d..98f67bc3ba7b575a36058dc205ff9aaa
      "stream-chain": "^4.2.5",
      "stream-json": "3.7.0",
 diff --git a/apps/server/src/assets/AssetAccess.test.ts b/apps/server/src/assets/AssetAccess.test.ts
-index 10a41a84e7a9df9bf7ebcbee53e68a3154cbdbb6..2672908ed38ce650304fbe6654971a9457c097ff 100644
+index 4670214d770349568b133b1c028e6f451bde7916..20f2a7959e4b7a21b87dad9da2fbc2b3afac2fd9 100644
 --- a/apps/server/src/assets/AssetAccess.test.ts
 +++ b/apps/server/src/assets/AssetAccess.test.ts
 @@ -7,6 +7,7 @@ import {
@@ -286,7 +286,7 @@ index 10a41a84e7a9df9bf7ebcbee53e68a3154cbdbb6..2672908ed38ce650304fbe6654971a94
    SOURCE_CONTROL_MEDIA_ASSET,
    ThreadId,
    TurnItemId,
-@@ -1861,6 +1862,30 @@ describe("AssetAccess", () => {
+@@ -1888,6 +1889,30 @@ describe("AssetAccess", () => {
        ).toEqual({ kind: "file", path: attachmentPath });
      }).pipe(Effect.provide(layerTest)),
    );
@@ -318,7 +318,7 @@ index 10a41a84e7a9df9bf7ebcbee53e68a3154cbdbb6..2672908ed38ce650304fbe6654971a94
      Effect.gen(function* () {
        const fileSystem = yield* FileSystem.FileSystem;
 diff --git a/apps/server/src/assets/AssetAccess.ts b/apps/server/src/assets/AssetAccess.ts
-index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1f4dfe8bb 100644
+index 64aed315e2ef22d2c1a7a34bd9545e2471a30526..5bd4b455acc74817f29bd6d7de50b14383c82e84 100644
 --- a/apps/server/src/assets/AssetAccess.ts
 +++ b/apps/server/src/assets/AssetAccess.ts
 @@ -18,6 +18,7 @@ import {
@@ -329,7 +329,7 @@ index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1
  } from "@t3tools/contracts";
  import {
    hostPreviewMimeTypeFromExtension,
-@@ -179,6 +180,13 @@ const AssetClaimsSchema = Schema.Union([
+@@ -180,6 +181,13 @@ const AssetClaimsSchema = Schema.Union([
      filePath: Schema.String,
      expiresAt: Schema.Number,
    }),
@@ -343,7 +343,7 @@ index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1
    Schema.Struct({
      version: Schema.Literal(1),
      kind: Schema.Literal("native-app-icon"),
-@@ -284,6 +292,19 @@ const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(functio
+@@ -285,6 +293,19 @@ const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(functio
      : { mimeType: image.mimeType, bytes: Buffer.from(image.data, "base64") };
  });
  
@@ -363,7 +363,7 @@ index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1
  // Browsers cannot draw .icns; serve its embedded PNG.
  const projectFaviconAsset = Effect.fn("AssetAccess.projectFaviconAsset")(function* (
    filePath: string,
-@@ -788,6 +809,28 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
+@@ -789,6 +810,28 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
        fileName = input.resource.fileName ?? path.basename(attachmentPath);
        break;
      }
@@ -392,7 +392,7 @@ index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1
      case "project-favicon": {
        const workspaceRoot = yield* workspacePaths.normalizeWorkspaceRoot(input.resource.cwd).pipe(
          Effect.mapError(
-@@ -962,7 +1005,11 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
+@@ -972,7 +1015,11 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
      }
    }
  
@@ -405,7 +405,7 @@ index 8410edb489558d7ebcdda1ef5162178441102485..e66ec4d8e084750b1bab341c282bebf1
      const issuedAt = yield* Clock.currentTimeMillis;
      expiresAt =
        (Math.floor(issuedAt / PROJECT_FAVICON_TOKEN_BUCKET_MS) + 2) *
-@@ -1100,6 +1147,17 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (
+@@ -1110,6 +1157,17 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (
      return file ? ({ kind: "file", path: background.path, file } satisfies ResolvedAsset) : null;
    }
  
@@ -475,10 +475,10 @@ index 0000000000000000000000000000000000000000..bfcd37bda9a206213b449fc057e13f81
 +    : null;
 +}
 diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
-index d3be7b82a92811d5cea43efaaa2686b6a7b817c4..9ec1e907bd51337a5c053dad7ed6262549305ccd 100644
+index db1813c3969d4e1e1fb63986fffc6fdad4fac046..2d9a089eee01a3c4324f8f95b8431d077d83371e 100644
 --- a/apps/server/src/ws.ts
 +++ b/apps/server/src/ws.ts
-@@ -3395,6 +3395,7 @@ export const layerWsRpc = (
+@@ -3436,6 +3436,7 @@ export const layerWsRpc = (
              if (
                input.resource._tag === "attachment" ||
                input.resource._tag === "native-app-icon" ||
@@ -751,10 +751,10 @@ index 761cdb8114d9c26003f2f53d1f4dd46f4311d1c0..85158753f7e99db7d9944067df4a1249
      app: NativeAppIconReference,
    }),
 diff --git a/packages/contracts/src/project.ts b/packages/contracts/src/project.ts
-index b70813c7528ffdc81e6c72cb173b368b6a30f611..d4e815819efc93c9c9eea66701f0a654135e4d1c 100644
+index dea8ec4563ef3b87d2e322f46012b889963e1567..9e4588777825bd031e66984fc74141214f559ee3 100644
 --- a/packages/contracts/src/project.ts
 +++ b/packages/contracts/src/project.ts
-@@ -108,11 +108,13 @@ export const ProjectMonogramText = TrimmedNonEmptyString.check(
+@@ -107,11 +107,13 @@ export const ProjectMonogramText = TrimmedNonEmptyString.check(
    Schema.isPattern(/^[\p{L}\p{N}][\p{L}\p{N}\p{M}\u200c\u200d]*$/u),
  );
  
@@ -770,10 +770,10 @@ index b70813c7528ffdc81e6c72cb173b368b6a30f611..d4e815819efc93c9c9eea66701f0a654
    kind: Schema.Literal("emoji"),
    emoji: ProjectEmoji,
 diff --git a/packages/shared/package.json b/packages/shared/package.json
-index deb103a53eef736771a93f5a1e89d71532d67b25..709f5b5666f67d13e484aeeb58e424ecc7c94a73 100644
+index 4df64da75835a9d58df30af118baf927504712f2..e8018c54adef59a4ddaf72465247f667b7079aa4 100644
 --- a/packages/shared/package.json
 +++ b/packages/shared/package.json
-@@ -695,6 +695,10 @@
+@@ -699,6 +699,10 @@
        "types": "./src/threadFindBlockTags.ts",
        "import": "./src/threadFindBlockTags.ts"
      },
@@ -784,7 +784,7 @@ index deb103a53eef736771a93f5a1e89d71532d67b25..709f5b5666f67d13e484aeeb58e424ec
      "./assistantInsights": {
        "types": "./src/assistantInsights.ts",
        "import": "./src/assistantInsights.ts"
-@@ -713,6 +717,7 @@
+@@ -717,6 +721,7 @@
      "get-east-asian-width": "^1.6.0",
      "gt-i18n": "1.0.40",
      "hast-util-sanitize": "^5.0.2",
@@ -847,7 +847,7 @@ index 6da9c77b782c5ccb98a54464053f0baaed82cc8b..2f8fcf5b5651d42f1f965b08bfa9eb8a
  }
  
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 47114e45a42f378d036f729f244ed2715931b8c2..56b1f509ad7229b9c38c275ba0d4c2bf33cfec78 100644
+index 0f1a736f3cb3a65a347a766b96384131fd1cb167..cf445c77ccc7429c37d7a5fbedd8170cbb1162e3 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -243,6 +243,9 @@ catalogs:
@@ -860,7 +860,7 @@ index 47114e45a42f378d036f729f244ed2715931b8c2..56b1f509ad7229b9c38c275ba0d4c2bf
      mdast-util-directive:
        specifier: 3.1.0
        version: 3.1.0
-@@ -1009,6 +1012,12 @@ importers:
+@@ -1006,6 +1009,12 @@ importers:
        proper-lockfile:
          specifier: 4.1.2
          version: 4.1.2
@@ -873,7 +873,7 @@ index 47114e45a42f378d036f729f244ed2715931b8c2..56b1f509ad7229b9c38c275ba0d4c2bf
        saxes:
          specifier: 6.0.0
          version: 6.0.0
-@@ -1287,7 +1296,7 @@ importers:
+@@ -1284,7 +1293,7 @@ importers:
          specifier: ^0.18.2
          version: 0.18.10
        lucide-react:
@@ -882,7 +882,7 @@ index 47114e45a42f378d036f729f244ed2715931b8c2..56b1f509ad7229b9c38c275ba0d4c2bf
          version: 0.564.0(react@19.3.0)
        parse5:
          specifier: 8.0.1
-@@ -2231,6 +2240,9 @@ importers:
+@@ -2188,6 +2197,9 @@ importers:
        hast-util-sanitize:
          specifier: ^5.0.2
          version: 5.0.2
