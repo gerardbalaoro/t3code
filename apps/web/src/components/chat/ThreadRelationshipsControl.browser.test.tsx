@@ -214,7 +214,7 @@ it.each([
   }
 });
 
-it("opens an idle child beside the thread, and in its place with the modifier", async () => {
+it("opens an idle child in the side panel, and in the main strip with the modifier", async () => {
   setup();
   const projection = makeThreadProjectionFixture();
   const childId = ThreadId.make("omitted-child");
@@ -266,12 +266,14 @@ it("opens an idle child beside the thread, and in its place with the modifier", 
     surfaces: [{ kind: "thread", threadId: childId }],
   });
   expect(screen.router?.state.location.pathname).toBe("/");
-  // Idle children can be omitted from the shell; the route loads the child's own detail.
+  // The modifier moves the same tab to the main strip instead of leaving the thread.
   await child.click({ modifiers: [isMacPlatform(navigator.platform) ? "Meta" : "Control"] });
-  await vi.waitFor(() =>
-    expect(screen.router?.state.location.pathname).toBe("/local/omitted-child"),
-  );
-  expect(panel().surfaces).toHaveLength(1);
+  expect(panel()).toMatchObject({
+    mainSurfaceIds: ["thread:omitted-child"],
+    mainActiveSurfaceId: "thread:omitted-child",
+    surfaces: [{ kind: "thread", threadId: childId }],
+  });
+  expect(screen.router?.state.location.pathname).toBe("/");
 });
 
 it("keeps focus on the list when Show more pages reveal the last rows", async () => {

@@ -358,6 +358,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     targetId: "appearance",
   },
   {
+    id: "gcode-tab-open-target",
+    title: msg("Open new tabs in"),
+    to: "/settings/appearance",
+    searchTerms: [msg("browser terminal diff main view side panel")],
+  },
+  {
     // Prefixed because the slider control already owns the `appearance-contrast` id.
     id: "setting-appearance-contrast",
     title: msg("Contrast"),

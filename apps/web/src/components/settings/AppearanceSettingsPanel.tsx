@@ -347,6 +347,46 @@ export function AppearanceSettingsPanel() {
         <ThreadDetailsItemsRow />
         <SidebarRowLayoutRow />
         <SettingsRow
+          {...searchableSetting("gcode-tab-open-target")}
+          description={gt("Choose where new Browser, Terminal, and Diff tabs open by default.")}
+          resetAction={
+            settings["gcode.tabOpenTarget"] !== DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"] ? (
+              <SettingResetButton
+                ariaLabel={gt("Reset where new tabs open")}
+                onClick={() =>
+                  updateSettings({
+                    "gcode.tabOpenTarget": DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"],
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings["gcode.tabOpenTarget"]}
+              onValueChange={(value) => {
+                if (value === "panel" || value === "main") {
+                  updateSettings({ "gcode.tabOpenTarget": value });
+                }
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-auto min-w-0"
+                aria-label={gt("Open new tabs in")}
+              >
+                <SelectValue>
+                  {settings["gcode.tabOpenTarget"] === "main" ? gt("Main view") : gt("Side panel")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem value="main">{gt("Main view")}</SelectItem>
+                <SelectItem value="panel">{gt("Side panel")}</SelectItem>
+              </SelectPopup>
+            </Select>
+          }
+        />
+        <SettingsRow
           {...searchableSetting("effort-display")}
           description={gt(
             "Show reasoning effort in the composer as its name, such as High, or as bars.",
