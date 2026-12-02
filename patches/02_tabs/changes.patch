@@ -1,3 +1,15 @@
+diff --git a/apps/desktop/src/settings/DesktopClientSettings.test.ts b/apps/desktop/src/settings/DesktopClientSettings.test.ts
+index 536eee9cfadd9db3225e7e994188f344bfb950ff..b2bce769da36b54e73c1344d06ae07a8a0797c5f 100644
+--- a/apps/desktop/src/settings/DesktopClientSettings.test.ts
++++ b/apps/desktop/src/settings/DesktopClientSettings.test.ts
+@@ -27,6 +27,7 @@ const clientSettings: ClientSettings = {
+   browserDefaultAppearance: "dark",
+   browserRecordingFrameRate: 60,
+   browserLinkTarget: "app",
++  "gcode.tabOpenTarget": "main",
+   sideThreadOpenTarget: "main",
+   browserAutoShowFloatingPreview: false,
+   browserProfiles: [{ id: "work", name: "Work", kind: "persistent" }],
 diff --git a/apps/web/src/appearanceFonts.ts b/apps/web/src/appearanceFonts.ts
 index 50a664fea336e2844bbda8ca9b2330edd9c0ce75..842e7f9ca2a6ea261c4a40e1780762c4150a8ecb 100644
 --- a/apps/web/src/appearanceFonts.ts
@@ -126,7 +138,7 @@ index 6587eb3eddf0d2db541d74acb0037f044a4419cc..9ac505143578ae9d8b10c8aa821e845c
    if (view.kind !== "panel-tab") return false;
    const surface = view.surface;
 diff --git a/apps/web/src/components/ChatView.browser.test.tsx b/apps/web/src/components/ChatView.browser.test.tsx
-index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee63562ec4fb6a 100644
+index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..1f4601f4f030eb96c0f2117e1d04355733c9f643 100644
 --- a/apps/web/src/components/ChatView.browser.test.tsx
 +++ b/apps/web/src/components/ChatView.browser.test.tsx
 @@ -1,3 +1,4 @@
@@ -134,7 +146,15 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
  import { createMemoryHistory } from "@tanstack/react-router";
  import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
  import {
-@@ -37,7 +38,12 @@ import stylesheet from "~/index.css?inline";
+@@ -30,6 +31,7 @@ import { AppRoot } from "~/AppRoot";
+ // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
+ // takes 6-11s; importing it here keeps that out of the test's timeout.
+ import "~/components/ChatView";
++import { readBrowserClientSettings } from "~/clientPersistenceStorage";
+ import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+ import { selectThreadDiffPanelSelection, useDiffPanelStore } from "~/diffPanelStore";
+ import { __setClientSettingsForTests } from "~/hooks/useSettings";
+@@ -37,7 +39,12 @@ import stylesheet from "~/index.css?inline";
  import { environmentContextRecord } from "~/lib/composerContextRecords";
  import { startWorkspaceFocus } from "~/lib/workspaceFocus";
  import { usePromptStashStore } from "~/promptStashStore";
@@ -148,7 +168,7 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
  import { getRouter } from "~/router";
  import { appAtomRegistry } from "~/rpc/atomRegistry";
  import { environmentThreadDetails } from "~/state/threads";
-@@ -48,6 +54,8 @@ import {
+@@ -48,6 +55,8 @@ import {
    answerRpc,
    assistantItem,
    dispatchedCommands,
@@ -157,7 +177,7 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
    emitThreadEvent,
    hasPendingAssetUrl,
    installFakeEnvironment,
-@@ -962,14 +970,188 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
+@@ -962,14 +971,231 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
      router: false,
    });
    const composer = page.getByTestId("composer-editor");
@@ -177,12 +197,55 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
 +    .toBeVisible();
 +});
 +
++it("persists the default tab placement from Appearance", async () => {
++  const style = document.createElement("style");
++  style.textContent = stylesheet;
++  document.head.append(style);
++  using _style = { [Symbol.dispose]: () => style.remove() };
++  await page.viewport(1440, 900);
++  const thread = threadWithHistory("thread-tab-preference", 1);
++  using _environment = installFakeEnvironment([thread]);
++  __setClientSettingsForTests({
++    ...DEFAULT_CLIENT_SETTINGS,
++    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
++  });
++  const router = getRouter(
++    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
++  );
++  await router.load();
++  await using _app = await render(<AppRoot router={router} />, { router: false });
++
++  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
++  await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
++  await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
++  await act(() => router.navigate({ to: "/settings/appearance", hash: "gcode-tab-open-target" }));
++  const settings = page.getByRole("dialog", { name: "Settings" });
++  const select = settings.getByRole("combobox", { name: "Open new tabs in" });
++  await expect.element(select).toHaveTextContent("Side panel");
++  for (const [label, value] of [
++    ["Main view", "main"],
++    ["Side panel", "panel"],
++  ] as const) {
++    select.element().scrollIntoView({ block: "center" });
++    await userEvent.click(select);
++    await userEvent.click(page.getByRole("option", { name: label }));
++    await expect.element(select).toHaveTextContent(label);
++    await vi.waitFor(() =>
++      expect(readBrowserClientSettings()?.["gcode.tabOpenTarget"]).toBe(value),
++    );
++    expect(readBrowserClientSettings()?.sideThreadOpenTarget).toBe(
++      DEFAULT_CLIENT_SETTINGS.sideThreadOpenTarget,
++    );
++  }
++});
++
 +it("keeps the chat, lower pane and sidebar visible together", async () => {
 +  await page.viewport(1440, 900);
 +  const thread = threadWithHistory("thread-split-panes", 1);
 +  using _environment = installFakeEnvironment([thread]);
 +  __setClientSettingsForTests({
 +    ...DEFAULT_CLIENT_SETTINGS,
++    "gcode.tabOpenTarget": "main",
 +    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
 +  });
 +  const router = getRouter(
@@ -352,7 +415,7 @@ index 63ac2673c366fd1fcad0b96a3b33ddc101ca86af..7d255f260aabd8d6718e0ff6c6ee6356
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index d449211eb96d1770ac10ec9e547089e2359c4c50..6ea42fbb231eb259c0098f125c7a67f27bffc46a 100644
+index d449211eb96d1770ac10ec9e547089e2359c4c50..25db092d1500bba41970331b392b6de45a4e9695 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -795,7 +858,7 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..6ea42fbb231eb259c0098f125c7a67f2
 +  const sidebarTerminalActions = {
 +    onSplitTerminal: () => splitPanelTerminalStable(),
 +    onSplitTerminalVertical: () => splitPanelTerminalVerticalStable(),
-+    onNewTerminal: () => addTerminalSurfaceStable(),
++    onNewTerminal: () => addTerminalSurfaceStable("sidebar"),
 +    onActiveTerminalChange: (id: string) => activatePanelTerminalStable(id),
 +  };
 +
@@ -3062,7 +3125,7 @@ index d3b0ccff512b077524dc8e4718f3d9262c204df9..ac7e3194fefa18e99c2839bc38916367
    "rightPanel.close",
    "rightPanel.toggleMaximized",
 diff --git a/apps/web/src/components/chat/useChatTerminalActions.ts b/apps/web/src/components/chat/useChatTerminalActions.ts
-index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3bc324946e 100644
+index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..f322976da58fd2143c236d648696b0a0dc2cdb5c 100644
 --- a/apps/web/src/components/chat/useChatTerminalActions.ts
 +++ b/apps/web/src/components/chat/useChatTerminalActions.ts
 @@ -1,3 +1,8 @@
@@ -3122,19 +3185,21 @@ index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3b
      const targetTerminalId = launched.terminalId;
      focusTerminal(activeThreadRef, targetTerminalId);
      const openResult = await launched.result;
-@@ -337,26 +355,31 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
+@@ -337,26 +355,32 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
      );
    };
    const runShellCommandStable = useStableCallback(runShellCommand);
 -  const addTerminalSurface = () => {
-+  const addTerminalSurface = (placement: SurfacePlacement = "sidebar") => {
++  const addTerminalSurface = (placement?: SurfacePlacement) => {
      if (!activeThreadRef) return;
      const launched = terminalActions.launchTerminal({
-       place: (terminalId) =>
+-      place: (terminalId) =>
 -        useRightPanelStore.getState().openTerminal(activeThreadRef, terminalId),
-+        withSurfacePlacement(placement, () =>
-+          useRightPanelStore.getState().openTerminal(activeThreadRef, terminalId),
-+        ),
++      place: (terminalId) => {
++        const open = () => useRightPanelStore.getState().openTerminal(activeThreadRef, terminalId);
++        if (placement === undefined) open();
++        else withSurfacePlacement(placement, open);
++      },
      });
      if (!launched) return;
      focusTerminal(activeThreadRef, launched.terminalId);
@@ -3160,7 +3225,7 @@ index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3b
      const launched = terminalActions.launchTerminal({
        place: (terminalId) =>
          useRightPanelStore
-@@ -368,29 +391,28 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
+@@ -368,29 +392,28 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
      void launched.result;
    };
    const splitPanelTerminalStable = useStableCallback(splitPanelTerminal);
@@ -3198,7 +3263,7 @@ index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3b
    };
    const closePanelTerminalStable = useStableCallback(closePanelTerminal);
    const requestCloseTerminal = (terminalId: string) => {
-@@ -413,9 +435,24 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
+@@ -413,9 +436,24 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
      });
    };
    const requestClosePanelTerminalStable = useStableCallback(requestClosePanelTerminal);
@@ -3224,7 +3289,7 @@ index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3b
    // A focused right-panel terminal takes the split/new/close chords; otherwise they act on the drawer.
    const shortcuts = {
      "terminal.toggle": () => {
-@@ -429,36 +466,45 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
+@@ -429,36 +467,45 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
      },
      "terminal.previous": ({ terminalFocusOwner }) => {
        if (!activeThreadRef || !terminalFocusOwner) return false;
@@ -3281,7 +3346,7 @@ index 3c83fd02bfd818bd5bb97ed6cdfae70b1d3c7495..49117283f7b4617d085701115feb6b3b
      },
    } satisfies ChatShortcutCommands;
 diff --git a/apps/web/src/components/chat/useRightPanelActions.ts b/apps/web/src/components/chat/useRightPanelActions.ts
-index 95c38dc3cb8a0ad96f2fd53d7d79723369e0bd4f..479c88def76c4e487540f1f6d8be5f8921edb5b7 100644
+index 95c38dc3cb8a0ad96f2fd53d7d79723369e0bd4f..f60c8b66e05add3b8989b02420643bd4b838e3d8 100644
 --- a/apps/web/src/components/chat/useRightPanelActions.ts
 +++ b/apps/web/src/components/chat/useRightPanelActions.ts
 @@ -22,6 +22,10 @@ import { type ThreadPanelPresentation } from "../../rightPanelLayout";
@@ -3303,13 +3368,13 @@ index 95c38dc3cb8a0ad96f2fd53d7d79723369e0bd4f..479c88def76c4e487540f1f6d8be5f89
 +  const createBrowserSurface = (
 +    profileId?: string,
 +    duplicateFrom?: PreviewSessionSnapshot,
-+    placement: SurfacePlacement = "sidebar",
++    placement?: SurfacePlacement,
 +  ) => {
      if (!activeThreadRef || !canOperatePreview) return;
      void addBrowserSurface({
        threadRef: activeThreadRef,
        openPreview,
-+      placement,
++      ...(placement === undefined ? {} : { placement }),
        ...(profileId === undefined ? {} : { profileId }),
        ...(duplicateFrom === undefined ? {} : { duplicateFrom }),
      }).then((result) => {
@@ -3965,16 +4030,18 @@ index 728b10119c992ac40c98866187d6520dfd3dc7fc..0a6f45eb91ac5eaf841ee9e626aa8b66
                  className="absolute inset-0 h-full w-full"
                />
 diff --git a/apps/web/src/components/preview/addBrowserSurface.ts b/apps/web/src/components/preview/addBrowserSurface.ts
-index 45f6b2cec0fdc58484e44693844a2f1bf93cfda8..5d92ba83ea8dccaa4f3a96d4187684b794ebc3a7 100644
+index 45f6b2cec0fdc58484e44693844a2f1bf93cfda8..c08a31b76cf553d2d489a02f3408cf5f9072a7b4 100644
 --- a/apps/web/src/components/preview/addBrowserSurface.ts
 +++ b/apps/web/src/components/preview/addBrowserSurface.ts
-@@ -5,7 +5,13 @@ import {
+@@ -5,7 +5,15 @@ import {
  import type { PreviewSessionSnapshot, ScopedThreadRef } from "@t3tools/contracts";
  
  import type { BrowserSettingsReadError, OpenPreviewMutation } from "~/browser/openFileInPreview";
 -import { selectThreadRightPanelState, useRightPanelStore } from "~/rightPanelStore";
 +import {
++  rightPanelHostRef,
 +  selectThreadRightPanelState,
++  surfacePlacementOf,
 +  surfacesInPlacement,
 +  useRightPanelStore,
 +  withSurfacePlacement,
@@ -3983,32 +4050,61 @@ index 45f6b2cec0fdc58484e44693844a2f1bf93cfda8..5d92ba83ea8dccaa4f3a96d4187684b7
  
  import { openPreviewSession } from "./openPreviewSession";
  
-@@ -14,6 +20,7 @@ export async function addBrowserSurface<E>(input: {
+@@ -14,11 +22,13 @@ export async function addBrowserSurface<E>(input: {
    readonly openPreview: OpenPreviewMutation<E>;
    readonly profileId?: string | undefined;
    readonly duplicateFrom?: PreviewSessionSnapshot;
 +  readonly placement?: SurfacePlacement;
  }): Promise<AtomCommandResult<void, E | BrowserSettingsReadError>> {
    const source = input.duplicateFrom;
++  const threadRef = rightPanelHostRef(input.threadRef);
    const result = await openPreviewSession({
-@@ -32,10 +39,15 @@ export async function addBrowserSurface<E>(input: {
+     openPreview: input.openPreview,
+-    threadRef: input.threadRef,
++    threadRef,
+     ...(input.profileId === undefined ? {} : { profileId: input.profileId }),
+     ...(source === undefined
+       ? {}
+@@ -32,18 +42,33 @@ export async function addBrowserSurface<E>(input: {
          }),
    });
    return mapAtomCommandResult(result, (snapshot) => {
 -    useRightPanelStore.getState().openBrowser(input.threadRef, snapshot.tabId);
-+    withSurfacePlacement(input.placement ?? "sidebar", () =>
-+      useRightPanelStore.getState().openBrowser(input.threadRef, snapshot.tabId),
-+    );
-     if (source) {
-       const panels = useRightPanelStore.getState();
+-    if (source) {
+-      const panels = useRightPanelStore.getState();
 -      const { surfaces } = selectThreadRightPanelState(panels.byThreadKey, input.threadRef);
-+      const surfaces = surfacesInPlacement(
-+        selectThreadRightPanelState(panels.byThreadKey, input.threadRef),
-+        input.placement ?? "sidebar",
-+      );
-       const sourceIndex = surfaces.findIndex(
+-      const sourceIndex = surfaces.findIndex(
++    const panels = useRightPanelStore.getState();
++    const thread = selectThreadRightPanelState(panels.byThreadKey, threadRef);
++    const sourceTab =
++      source &&
++      thread.surfaces.find(
          (surface) => surface.kind === "preview" && surface.resourceId === source.tabId,
        );
++    const placement =
++      input.placement ?? (sourceTab ? surfacePlacementOf(thread, sourceTab.id) : undefined);
++    const open = () => panels.openBrowser(threadRef, snapshot.tabId);
++    if (placement === undefined) open();
++    else withSurfacePlacement(placement, open);
++    if (sourceTab) {
++      const current = selectThreadRightPanelState(
++        useRightPanelStore.getState().byThreadKey,
++        threadRef,
++      );
++      const surfaces = surfacesInPlacement(
++        current,
++        surfacePlacementOf(current, `browser:${snapshot.tabId}`),
++      );
++      const sourceIndex = surfaces.findIndex((surface) => surface.id === sourceTab.id);
+       const duplicate = surfaces.find(
+         (surface) => surface.kind === "preview" && surface.resourceId === snapshot.tabId,
+       );
+       if (sourceIndex >= 0 && duplicate) {
+-        panels.moveSurface(input.threadRef, duplicate.id, sourceIndex + 1);
++        panels.moveSurface(threadRef, duplicate.id, sourceIndex + 1);
+       }
+     }
+   });
 diff --git a/apps/web/src/components/preview/closePreviewSession.ts b/apps/web/src/components/preview/closePreviewSession.ts
 index b7c8e3f77a1d9fd2011d49be11509a3c11231a90..b10e7f4dea8f477537374cf4a6ab6efb4cb6a377 100644
 --- a/apps/web/src/components/preview/closePreviewSession.ts
@@ -4038,18 +4134,47 @@ index b7c8e3f77a1d9fd2011d49be11509a3c11231a90..b10e7f4dea8f477537374cf4a6ab6efb
    }
    return result;
 diff --git a/apps/web/src/components/preview/openPreviewSession.test.ts b/apps/web/src/components/preview/openPreviewSession.test.ts
-index 5498eaa5514f4623f01cd83e12ceeaabd6bd6a4a..cbbb27e4893cda9de2f77eae1dac37e50d2521bb 100644
+index 5498eaa5514f4623f01cd83e12ceeaabd6bd6a4a..cdb6b11a3aa379dd26506b1c577ac32c5ca6bdb1 100644
 --- a/apps/web/src/components/preview/openPreviewSession.test.ts
 +++ b/apps/web/src/components/preview/openPreviewSession.test.ts
-@@ -18,6 +18,7 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
+@@ -18,6 +18,8 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
  import {
    hostRightPanel,
    selectActiveRightPanelSurface,
 +  selectThreadRightPanelState,
++  surfacePlacementOf,
    useRightPanelStore,
  } from "~/rightPanelStore";
  import {
-@@ -241,6 +242,25 @@ describe("openUrlInPreview from a link", () => {
+@@ -200,6 +202,27 @@ describe("openPreviewSession", () => {
+ });
+ 
+ describe("openUrlInPreview from a link", () => {
++  it.each([
++    ["panel", "sidebar"],
++    ["main", "main"],
++  ] as const)(
++    "uses %s for a link opened in the app without a chosen pane",
++    async (target, pane) => {
++      __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, "gcode.tabOpenTarget": target });
++      await openUrlInPreview({
++        openPreview: async () => AsyncResult.success(snapshot),
++        threadRef,
++        url: "https://t3.chat/",
++      });
++      const thread = selectThreadRightPanelState(
++        useRightPanelStore.getState().byThreadKey,
++        threadRef,
++      );
++      expect(thread.surfaces).toHaveLength(1);
++      expect(surfacePlacementOf(thread, `browser:${snapshot.tabId}`)).toBe(pane);
++    },
++  );
++
+   it.each(["link", "file"] as const)(
+     "opens a side chat's %s in the parent's browser panel after the pane unmounts",
+     async (entryPoint) => {
+@@ -241,6 +264,25 @@ describe("openUrlInPreview from a link", () => {
      },
    );
  
@@ -4338,6 +4463,57 @@ index 52054da96931de25bf74f9c2027a4d1076dc8591..bb6f565b4ef4ed42a8d41fb98fdfb73b
                projectId={
                  capabilities !== undefined
                    ? (findProjectForChangeRequest(environmentProjects, line.link)?.id ??
+diff --git a/apps/web/src/components/settings/AppearanceSettingsPanel.tsx b/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
+index 62fa40604d1b7b54ce4f1a293455bef2570e87ee..1855aadd3de33643f8a756e96976edc3bda7be8e 100644
+--- a/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
++++ b/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
+@@ -176,6 +176,46 @@ export function AppearanceSettingsPanel() {
+       </SettingsSection>
+ 
+       <SettingsSection id="appearance-interface" title={gt("Interface")}>
++        <SettingsRow
++          {...searchableSetting("gcode-tab-open-target")}
++          description={gt("Choose where new Browser, Terminal, and Diff tabs open by default.")}
++          resetAction={
++            settings["gcode.tabOpenTarget"] !== DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"] ? (
++              <SettingResetButton
++                ariaLabel={gt("Reset where new tabs open")}
++                onClick={() =>
++                  updateSettings({
++                    "gcode.tabOpenTarget": DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"],
++                  })
++                }
++              />
++            ) : null
++          }
++          control={
++            <Select
++              value={settings["gcode.tabOpenTarget"]}
++              onValueChange={(value) => {
++                if (value === "panel" || value === "main") {
++                  updateSettings({ "gcode.tabOpenTarget": value });
++                }
++              }}
++            >
++              <SelectTrigger
++                size="sm"
++                className="w-auto min-w-0"
++                aria-label={gt("Open new tabs in")}
++              >
++                <SelectValue>
++                  {settings["gcode.tabOpenTarget"] === "main" ? gt("Main view") : gt("Side panel")}
++                </SelectValue>
++              </SelectTrigger>
++              <SelectPopup align="end" alignItemWithTrigger={false}>
++                <SelectItem value="main">{gt("Main view")}</SelectItem>
++                <SelectItem value="panel">{gt("Side panel")}</SelectItem>
++              </SelectPopup>
++            </Select>
++          }
++        />
+         <SettingsRow
+           {...searchableSetting("setting-appearance-contrast")}
+           description={gt("Adjust the contrast of colors and borders across the interface.")}
 diff --git a/apps/web/src/components/settings/KeybindingsSettings.logic.ts b/apps/web/src/components/settings/KeybindingsSettings.logic.ts
 index 066987bf33ebc73baaf6060c064ca3aef81d1827..ccddc16aa17f2014921816e2e7843bbdf4e073a1 100644
 --- a/apps/web/src/components/settings/KeybindingsSettings.logic.ts
@@ -4363,6 +4539,45 @@ index 066987bf33ebc73baaf6060c064ca3aef81d1827..ccddc16aa17f2014921816e2e7843bbd
    if (raw.startsWith("thread.jump.")) {
      return resolve(msg("Thread: Jump: {n}", { n: raw.slice("thread.jump.".length) }));
    }
+diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
+index 4f06a217d346287309189e39154b27b32e969950..246d448a70e983a554b90eb7e8b786a2a3741878 100644
+--- a/apps/web/src/components/settings/SettingsPanels.tsx
++++ b/apps/web/src/components/settings/SettingsPanels.tsx
+@@ -502,6 +502,9 @@ export function useSettingsRestore(onRestored?: () => void) {
+     ...(theme !== "system" ? [gt("Theme")] : []),
+     ...(!followSystem ? [gt("Follow system")] : []),
+     ...(themeHalves !== null ? [gt("Theme mix")] : []),
++    ...(settings["gcode.tabOpenTarget"] !== DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"]
++      ? [gt("Open new tabs in")]
++      : []),
+     ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
+       ? [gt("Contrast")]
+       : []),
+@@ -709,6 +712,7 @@ export function useSettingsRestore(onRestored?: () => void) {
+       return;
+     }
+     updateSettings({
++      "gcode.tabOpenTarget": DEFAULT_UNIFIED_SETTINGS["gcode.tabOpenTarget"],
+       appearanceContrast: DEFAULT_UNIFIED_SETTINGS.appearanceContrast,
+       diffColorScheme: DEFAULT_UNIFIED_SETTINGS.diffColorScheme,
+       chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
+diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
+index b269d82ac9352604611e15231da1e38c476dc136..579a98c846e94571d9133052bf23da128597e599 100644
+--- a/apps/web/src/components/settings/settingsSearch.ts
++++ b/apps/web/src/components/settings/settingsSearch.ts
+@@ -357,6 +357,12 @@ export const SETTINGS_SEARCH_ITEMS = [
+     searchTerms: [msg("appearance colors palette custom import")],
+     targetId: "appearance",
+   },
++  {
++    id: "gcode-tab-open-target",
++    title: msg("Open new tabs in"),
++    to: "/settings/appearance",
++    searchTerms: [msg("browser terminal diff main view side panel")],
++  },
+   {
+     // Prefixed because the slider control already owns the `appearance-contrast` id.
+     id: "setting-appearance-contrast",
 diff --git a/apps/web/src/hooks/useOpenSurfaceInMainView.ts b/apps/web/src/hooks/useOpenSurfaceInMainView.ts
 index 293569b3c4dd138fdfe500db3cacb44ed39adc8b..be020db2d796761881b5f54c499316bc9e2366bf 100644
 --- a/apps/web/src/hooks/useOpenSurfaceInMainView.ts
@@ -5121,10 +5336,21 @@ index 96d263050fa1ab4d6d33d3c22721bc44e58a5ba4..cbc361c9dc7ddd2746d89d645f8a28fa
 +  });
  }
 diff --git a/apps/web/src/rightPanelStore.test.ts b/apps/web/src/rightPanelStore.test.ts
-index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..23b4713e39be382ffd146cdc591106ea17f198d1 100644
+index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..aa0eebaf9a729bb573020a99291df55b6f5077a0 100644
 --- a/apps/web/src/rightPanelStore.test.ts
 +++ b/apps/web/src/rightPanelStore.test.ts
-@@ -14,7 +14,9 @@ import {
+@@ -1,8 +1,9 @@
+ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+-import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts";
++import { DEFAULT_CLIENT_SETTINGS, EnvironmentId, RunId, ThreadId } from "@t3tools/contracts";
+ import { beforeEach, describe, expect, it } from "vite-plus/test";
+ 
+ import { useClosedViewStore } from "./closedViewStore";
++import { __setClientSettingsForTests } from "./hooks/useSettings";
+ import { linkedThreadTitle } from "./linkedThreadSurface";
+ import { reopenClosedView } from "./reopenClosedView";
+ import {
+@@ -14,13 +15,16 @@ import {
    selectActiveRightPanelSurface,
    selectThreadPanelVisibility,
    selectThreadRightPanelState,
@@ -5134,10 +5360,51 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..23b4713e39be382ffd146cdc591106ea
  } from "./rightPanelStore";
  
  const refA = scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-A"));
-@@ -41,6 +43,187 @@ async function reloadRightPanelStore() {
+ const refB = scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-B"));
+ 
+ beforeEach(() => {
++  __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+   useClosedViewStore.setState({ entries: [] });
+   useRightPanelStore.setState({
+     byThreadKey: {},
+@@ -41,6 +45,221 @@ async function reloadRightPanelStore() {
  }
  
  describe("rightPanelStore", () => {
++  it.each([
++    ["panel", "sidebar"],
++    ["main", "main"],
++  ] as const)("uses %s only for newly opened Browser, Terminal, and Diff tabs", (target, pane) => {
++    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, "gcode.tabOpenTarget": target });
++    const store = useRightPanelStore.getState();
++    const current = () =>
++      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA);
++    const ids = (placement: "main" | "sidebar" | "bottom") =>
++      surfacesInPlacement(current(), placement).map(({ id }) => id);
++
++    store.openBrowser(refA, "first");
++    store.openTerminal(refA, "shell");
++    store.open(refA, "diff");
++    expect(ids(pane)).toEqual(["browser:first", "terminal:shell", "diff"]);
++
++    __setClientSettingsForTests({
++      ...DEFAULT_CLIENT_SETTINGS,
++      "gcode.tabOpenTarget": target === "main" ? "panel" : "main",
++    });
++    store.openBrowser(refA, "first");
++    store.openTerminal(refA, "shell");
++    store.open(refA, "diff");
++    expect(ids(pane)).toEqual(["browser:first", "terminal:shell", "diff"]);
++
++    withSurfacePlacement("bottom", () => store.openBrowser(refA, "first"));
++    withSurfacePlacement("sidebar", () => store.openTerminal(refA, "side-shell"));
++    withSurfacePlacement("bottom", () => store.open(refA, "diff"));
++    store.openBrowser(refA, "first");
++    store.open(refA, "diff");
++    expect(ids("bottom")).toEqual(["browser:first", "diff"]);
++    expect(ids("sidebar")).toContain("terminal:side-shell");
++  });
++
 +  it("moves tabs between panes and persists each selection", async () => {
 +    const store = useRightPanelStore.getState();
 +    const current = () =>
@@ -5323,10 +5590,18 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..23b4713e39be382ffd146cdc591106ea
      const store = useRightPanelStore.getState();
      const unhost = hostRightPanel(refB, refA);
 diff --git a/apps/web/src/rightPanelStore.ts b/apps/web/src/rightPanelStore.ts
-index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a13dcc8563 100644
+index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c1182777ec60e0 100644
 --- a/apps/web/src/rightPanelStore.ts
 +++ b/apps/web/src/rightPanelStore.ts
-@@ -130,7 +130,7 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
+@@ -9,6 +9,7 @@ import { create } from "zustand";
+ import { createJSONStorage, persist } from "zustand/middleware";
+ 
+ import { useClosedViewStore } from "./closedViewStore";
++import { getClientSettings } from "./hooks/useSettings";
+ import { m } from "./i18n/messages";
+ import { resolveStorage } from "./lib/storage";
+ import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
+@@ -130,7 +131,7 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
  }
  
  const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
@@ -5335,7 +5610,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
  
  export const PULL_REQUESTS_PANEL_REF = scopeThreadRef(
    EnvironmentId.make("pull-requests-panel"),
-@@ -150,7 +150,13 @@ export const ISSUES_PANEL_REF = scopeThreadRef(
+@@ -150,7 +151,13 @@ export const ISSUES_PANEL_REF = scopeThreadRef(
  const isPullRequestsPanelKey = (threadKey: string) =>
    threadKey.endsWith(":pull-requests-panel") || threadKey.endsWith(":issues-panel");
  
@@ -5349,7 +5624,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
    isOpen: boolean;
    activeSurfaceId: string | null;
    surfaces: RightPanelSurface[];
-@@ -240,6 +246,7 @@ interface RightPanelStoreState {
+@@ -240,6 +247,7 @@ interface RightPanelStoreState {
    activateTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    closeTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    activateSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -5357,7 +5632,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
    /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
    revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
    closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
-@@ -526,15 +533,114 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
+@@ -526,15 +534,119 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
    return panelHosts.get(scopedThreadKey(ref)) ?? ref;
  }
  
@@ -5372,6 +5647,10 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
 +  } finally {
 +    surfacePlacement = previous;
 +  }
++}
++
++function defaultTabPlacement(): SurfacePlacement {
++  return getClientSettings()["gcode.tabOpenTarget"] === "main" ? "main" : "sidebar";
 +}
 +
 +export function surfacesInPlacement(state: ThreadRightPanelState, placement: SurfacePlacement) {
@@ -5465,19 +5744,21 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
    closesView = false,
 +  surfaceId?: string | readonly string[],
++  defaultPlacement: SurfacePlacement = "sidebar",
  ): Partial<RightPanelStoreState> => {
    const host = panelHosts.get(guestKey);
    const threadKey = host === undefined ? guestKey : scopedThreadKey(host);
 -  return userActionOnThread(state, threadKey, updater, closesView);
-+  return userActionOnThread(state, threadKey, updater, closesView, surfaceId);
++  return userActionOnThread(state, threadKey, updater, closesView, surfaceId, defaultPlacement);
  };
  
  const userActionOnThread = (
-@@ -542,20 +648,43 @@ const userActionOnThread = (
+@@ -542,20 +654,50 @@ const userActionOnThread = (
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
    closesView: boolean,
 +  surfaceId?: string | readonly string[],
++  defaultPlacement: SurfacePlacement = "sidebar",
  ): Partial<RightPanelStoreState> => ({
    ...updateThread(state, threadKey, (current) => {
 -    const next = updater(current);
@@ -5494,14 +5775,20 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
 +      const placement =
 +        surfaceId === undefined ? surfacePlacement : surfacePlacementOf(current, surfaceId);
 +      let existingPlacement: SurfacePlacement | undefined;
-+      const next = updatePlacedSurfaces(current, placement ?? "sidebar", (lane) => {
-+        const updated = updater(lane);
-+        // An implicit open selects an existing main tab; only a pane's launcher moves it.
-+        if (placement === undefined && updated.isOpen && updated.activeSurfaceId !== null) {
++      const fallback = placement ?? defaultPlacement;
++      const next = updatePlacedSurfaces(current, fallback, (pane) => {
++        const updated = updater(pane);
++        // A default applies only when the tab is new. An explicit destination can move it.
++        if (
++          placement === undefined &&
++          updated.isOpen &&
++          updated.activeSurfaceId !== null &&
++          current.surfaces.some((surface) => surface.id === updated.activeSurfaceId)
++        ) {
 +          const existing = surfacePlacementOf(current, updated.activeSurfaceId);
-+          if (existing !== "sidebar") existingPlacement = existing;
++          if (existing !== fallback) existingPlacement = existing;
 +        }
-+        return existingPlacement ? lane : updated;
++        return existingPlacement ? pane : updated;
 +      });
 +      return existingPlacement ? updatePlacedSurfaces(current, existingPlacement, updater) : next;
 +    })();
@@ -5523,7 +5810,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
            ...removedDevices.map((surface) => surface.id),
          ]),
        ],
-@@ -584,7 +713,8 @@ const closeAction = (
+@@ -584,7 +726,8 @@ const closeAction = (
    state: RightPanelStoreState,
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
@@ -5533,7 +5820,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
  
  function normalizeRevealLine(line: number | undefined): number | null {
    if (line === undefined || !Number.isFinite(line)) return null;
-@@ -719,27 +849,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
+@@ -719,27 +862,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                  savedActiveSurfaceId.startsWith("side-chat:")
                    ? `thread:${savedActiveSurfaceId.slice("side-chat:".length)}`
                    : savedActiveSurfaceId;
@@ -5618,7 +5905,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
                    ...(typeof validThreadState?.proactiveDiffTurnId === "string"
                      ? { proactiveDiffTurnId: RunId.make(validThreadState.proactiveDiffTurnId) }
                      : {}),
-@@ -818,10 +998,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -818,10 +1011,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                (state.userActionRevisionByThreadKey[threadKey] ?? 0) ===
                  expectedUserActionRevision &&
                activePanel !== "diff" &&
@@ -5636,7 +5923,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
                proactiveDiffTurnId: request.turnId,
              }));
            }
-@@ -832,15 +1017,18 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -832,33 +1030,48 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            }
            // Keep an existing PR tab where the user left it when revisiting a thread.
            if (
@@ -5660,8 +5947,33 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
          });
          return opened;
        },
-@@ -855,10 +1043,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
-           }),
+       open: (ref, kind) =>
+         set((state) =>
+-          userAction(state, scopedThreadKey(ref), (current) => {
+-            if (kind === "preview") {
+-              const existing = current.surfaces.find((surface) => surface.kind === "preview");
+-              return upsertSurface(current, existing ?? browserSurface(null));
+-            }
+-            return upsertSurface(current, singletonSurface(kind));
+-          }),
++          userAction(
++            state,
++            scopedThreadKey(ref),
++            (current) => {
++              if (kind === "preview") {
++                const existing = (
++                  surfacePlacement === undefined
++                    ? state.byThreadKey[scopedThreadKey(rightPanelHostRef(ref))]?.surfaces
++                    : current.surfaces
++                )?.find((surface) => surface.kind === "preview");
++                return upsertSurface(current, existing ?? browserSurface(null));
++              }
++              return upsertSurface(current, singletonSurface(kind));
++            },
++            false,
++            undefined,
++            kind === "diff" || kind === "preview" ? defaultTabPlacement() : "sidebar",
++          ),
          ),
        openDevice: (ref, target, automatic = false) =>
 -        set((state) =>
@@ -5676,7 +5988,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
              if (automatic && current.dismissedDeviceSurfaceIds?.includes(id)) return current;
              const surface: RightPanelSurface = { id, kind: "device", target };
              const existing = current.surfaces.find((entry) => entry.id === id);
-@@ -875,8 +1064,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -875,8 +1088,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                },
                existing ?? surface,
              );
@@ -5694,7 +6006,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
        openThread: (ref, threadId) =>
          set((state) =>
            rightPanelHostRef(ref).threadId === threadId
-@@ -919,20 +1115,26 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -919,30 +1139,43 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          }),
        renameDevice: (ref, surfaceId, title) =>
          set((state) =>
@@ -5735,7 +6047,31 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
          ),
        openBrowser: (ref, tabId) =>
          set((state) =>
-@@ -1045,29 +1247,35 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+-          userAction(state, scopedThreadKey(ref), (current) => {
+-            const surface = browserSurface(tabId);
+-            const withoutPlaceholder = tabId
+-              ? current.surfaces.filter((entry) => entry.id !== "browser:new")
+-              : current.surfaces;
+-            return upsertSurface({ ...current, surfaces: withoutPlaceholder }, surface);
+-          }),
++          userAction(
++            state,
++            scopedThreadKey(ref),
++            (current) => {
++              const surface = browserSurface(tabId);
++              const withoutPlaceholder = tabId
++                ? current.surfaces.filter((entry) => entry.id !== "browser:new")
++                : current.surfaces;
++              return upsertSurface({ ...current, surfaces: withoutPlaceholder }, surface);
++            },
++            false,
++            undefined,
++            defaultTabPlacement(),
++          ),
+         ),
+       openPullRequest: (ref, target) =>
+         set((state) =>
+@@ -1045,29 +1278,35 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        navigateFolder: (ref, surfaceId, relativePath, folderTrail, keepSource = false) =>
          set((state) =>
@@ -5794,7 +6130,20 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
          ),
        openAttachment: (ref, attachment) =>
          set((state) =>
-@@ -1089,144 +1297,210 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1083,150 +1322,221 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+         ),
+       openTerminal: (ref, terminalId) =>
+         set((state) =>
+-          userAction(state, scopedThreadKey(ref), (current) =>
+-            upsertSurface(current, terminalSurface(terminalId)),
++          userAction(
++            state,
++            scopedThreadKey(ref),
++            (current) => upsertSurface(current, terminalSurface(terminalId)),
++            false,
++            undefined,
++            defaultTabPlacement(),
+           ),
          ),
        splitTerminal: (ref, surfaceId, terminalId, direction = "horizontal") =>
          set((state) =>
@@ -6115,7 +6464,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
          ),
        closeAllSurfaces: (ref) =>
          set((state) =>
-@@ -1237,86 +1511,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1237,86 +1547,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        moveSurface: (ref, surfaceId, toIndex) =>
@@ -6272,7 +6621,51 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
            }),
          ),
        show: (ref) =>
-@@ -1436,7 +1716,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1348,19 +1664,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+         ),
+       toggle: (ref, kind) =>
+         set((state) =>
+-          userAction(state, scopedThreadKey(ref), (current) => {
+-            const active = current.surfaces.find(
+-              (surface) => surface.id === current.activeSurfaceId,
+-            );
+-            if (current.isOpen && active?.kind === kind) {
+-              return { ...current, isOpen: false };
+-            }
+-            if (kind === "preview") {
+-              const existing = current.surfaces.find((surface) => surface.kind === "preview");
+-              return upsertSurface(current, existing ?? browserSurface(null));
+-            }
+-            return upsertSurface(current, singletonSurface(kind));
+-          }),
++          userAction(
++            state,
++            scopedThreadKey(ref),
++            (current) => {
++              const active = current.surfaces.find(
++                (surface) => surface.id === current.activeSurfaceId,
++              );
++              if (current.isOpen && active?.kind === kind) {
++                return { ...current, isOpen: false };
++              }
++              if (kind === "preview") {
++                const existing = (
++                  surfacePlacement === undefined
++                    ? state.byThreadKey[scopedThreadKey(rightPanelHostRef(ref))]?.surfaces
++                    : current.surfaces
++                )?.find((surface) => surface.kind === "preview");
++                return upsertSurface(current, existing ?? browserSurface(null));
++              }
++              return upsertSurface(current, singletonSurface(kind));
++            },
++            false,
++            undefined,
++            kind === "diff" || kind === "preview" ? defaultTabPlacement() : "sidebar",
++          ),
+         ),
+       setThreadPanelOpen: (ref, presentation, open) =>
+         set((state) => ({
+@@ -1436,7 +1763,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        }),
@@ -6285,7 +6678,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
        onRehydrateStorage: () => (state) => {
          for (const thread of Object.values(state?.byThreadKey ?? {})) {
            for (const surface of thread.surfaces) {
-@@ -1461,9 +1745,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1461,9 +1792,14 @@ useRightPanelStore.subscribe((next, previous) => {
      const removed = before.surfaces.filter(
        (surface) => !after.surfaces.some((entry) => entry.id === surface.id),
      );
@@ -6302,7 +6695,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
      ];
      for (const surface of closedInOrder.map(withoutReveal)) {
        if (
-@@ -1471,7 +1760,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1471,7 +1807,14 @@ useRightPanelStore.subscribe((next, previous) => {
          (surface.kind === "preview" && surface.resourceId !== null)
        )
          continue;
@@ -6318,7 +6711,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
      }
    }
  });
-@@ -1507,7 +1803,7 @@ export function selectActiveRightPanel(
+@@ -1507,7 +1850,7 @@ export function selectActiveRightPanel(
  ): RightPanelKind | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
    if (!state.isOpen) return null;
@@ -6327,7 +6720,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..e72cbb20572975ed86814ab348cf25a1
  }
  
  export function selectActiveRightPanelSurface(
-@@ -1524,5 +1820,8 @@ export function selectSelectedRightPanelSurface(
+@@ -1524,5 +1867,8 @@ export function selectSelectedRightPanelSurface(
    ref: ScopedThreadRef | null | undefined,
  ): RightPanelSurface | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
@@ -6563,6 +6956,28 @@ index 855afb74013a532ff6f824c7480ae7775ab68c98..0595f91f12f1f28d226b2942ea700d68
    "workspace.focusNext",
    "workspace.focusPrevious",
    "sidebar.toggle",
+diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
+index afeccb00b3da2f1a3ad578a16164eb73191277c9..391543e40698be2a26b484c72d4b3fbecc1cc4db 100644
+--- a/packages/contracts/src/settings.ts
++++ b/packages/contracts/src/settings.ts
+@@ -547,6 +547,9 @@ export const ClientSettingsSchema = Schema.Struct({
+   followUpBehavior: Schema.Literals(["queue", "steer"]).pipe(
+     Schema.withDecodingDefault(Effect.succeed("steer")),
+   ),
++  "gcode.tabOpenTarget": SideThreadOpenTarget.pipe(
++    Schema.withDecodingDefault(Effect.succeed("panel")),
++  ),
+   sideThreadOpenTarget: SideThreadOpenTarget.pipe(
+     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDE_THREAD_OPEN_TARGET)),
+   ),
+@@ -2218,6 +2221,7 @@ export const ClientSettingsPatch = Schema.Struct({
+   composerRichTextEnabled: Schema.optionalKey(Schema.Boolean),
+   sendShortcut: Schema.optionalKey(Schema.Literals(["enter", "mod-enter-multiline", "mod-enter"])),
+   followUpBehavior: Schema.optionalKey(Schema.Literals(["queue", "steer"])),
++  "gcode.tabOpenTarget": Schema.optionalKey(SideThreadOpenTarget),
+   sideThreadOpenTarget: Schema.optionalKey(SideThreadOpenTarget),
+   proactivePanelsEnabled: Schema.optionalKey(Schema.Boolean),
+   showSkillsInSlashMenu: Schema.optionalKey(Schema.Boolean),
 diff --git a/packages/shared/src/keybindings.ts b/packages/shared/src/keybindings.ts
 index 934e58ff8855eca531a4b42451a33dacfd05828e..25d7a596d4f627b8516dcdc9811bd65658b8841c 100644
 --- a/packages/shared/src/keybindings.ts
