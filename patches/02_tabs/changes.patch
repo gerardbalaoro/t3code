@@ -2975,6 +2975,19 @@ index 54548f9cd4826c69440e0acf8661dccda98f6500..1a6c8fbbb1570ff17e27a90869636eb5
        onOpen={onOpen}
      />
    );
+diff --git a/apps/web/src/components/chat/ThreadRelationshipsControl.tsx b/apps/web/src/components/chat/ThreadRelationshipsControl.tsx
+index 56ba8ab6eb5fc557a08fb2baf2c7d1d88b424442..689d03c58be5baad0185512b85ea5a0819330f08 100644
+--- a/apps/web/src/components/chat/ThreadRelationshipsControl.tsx
++++ b/apps/web/src/components/chat/ThreadRelationshipsControl.tsx
+@@ -759,7 +759,7 @@ export function ThreadRelationshipsPanel(props: {
+     });
+   };
+ 
+-  // A subagent or side chat of this thread opens beside it or in its place, as the click asks.
++  // A subagent or side chat of this thread opens in the requested workspace tab strip.
+   const openSideThreadRow = (threadId: ThreadId, intent: SideThreadOpenIntent) => {
+     openSideThread({
+       threadRef: scopeThreadRef(props.environmentId, threadId),
 diff --git a/apps/web/src/components/chat/ThreadSurfaceTabPanel.tsx b/apps/web/src/components/chat/ThreadSurfaceTabPanel.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..148ab050f5c57d19bdaec6f0622fa251027e091e
@@ -3404,6 +3417,19 @@ index 805e6394ddb5a8b727c0b83c832357093e645d72..1b6ef9b0eb0d5bab18bfdfd60088eb93
        pendingRef.current = false;
      });
    };
+diff --git a/apps/web/src/components/chat/useThreadLifecycle.tsx b/apps/web/src/components/chat/useThreadLifecycle.tsx
+index 76a3978628a0c734d38974ab48b99a4187400841..2b30036321a6fc3ac94dfb694eb92bd2418eaefd 100644
+--- a/apps/web/src/components/chat/useThreadLifecycle.tsx
++++ b/apps/web/src/components/chat/useThreadLifecycle.tsx
+@@ -508,7 +508,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
+       toastManager.add({ type: "info", title: m(msg("This thread is no longer available")) });
+       return;
+     }
+-    // A subagent or side chat opens beside this thread or in its place; its own parent, like any
++    // A subagent or side chat opens in this thread's workspace; its own parent, like any
+     // other thread, only in its place.
+     if (
+       (intent !== undefined || sideThreadKindOf(shell) !== null) &&
 diff --git a/apps/web/src/components/chat/useWorktreeSetup.ts b/apps/web/src/components/chat/useWorktreeSetup.ts
 index dcb1c85acd83a700a4d174f4bba155d6a04fb5e8..0530e3c2f28e593946a4b9dc312a7beefbc82497 100644
 --- a/apps/web/src/components/chat/useWorktreeSetup.ts
@@ -4337,6 +4363,48 @@ index 066987bf33ebc73baaf6060c064ca3aef81d1827..ccddc16aa17f2014921816e2e7843bbd
    if (raw.startsWith("thread.jump.")) {
      return resolve(msg("Thread: Jump: {n}", { n: raw.slice("thread.jump.".length) }));
    }
+diff --git a/apps/web/src/hooks/useOpenSurfaceInMainView.ts b/apps/web/src/hooks/useOpenSurfaceInMainView.ts
+index 293569b3c4dd138fdfe500db3cacb44ed39adc8b..be020db2d796761881b5f54c499316bc9e2366bf 100644
+--- a/apps/web/src/hooks/useOpenSurfaceInMainView.ts
++++ b/apps/web/src/hooks/useOpenSurfaceInMainView.ts
+@@ -1,30 +1,23 @@
+-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+ import type { ScopedThreadRef } from "@t3tools/contracts";
+ import { useNavigate } from "@tanstack/react-router";
+ 
+ import { type LinkedThreadSurface, linkedThreadRouteParams } from "../linkedThreadSurface";
+ import { type ThreadSurface, useRightPanelStore } from "../rightPanelStore";
+-import { buildThreadRouteParams } from "../threadRoutes";
+ 
+-/**
+- * Moves a side thread's tab from `panelRef`'s panel to the main screen. The tab closes, without
+- * the cleanup Close does, so the way back does not show the thread beside itself.
+- */
++/** Moves a local side thread to the main tab strip, or opens a linked thread in its route. */
+ export function useOpenSurfaceInMainView(panelRef: ScopedThreadRef | null) {
+   const navigate = useNavigate();
+   return (surface: ThreadSurface | LinkedThreadSurface) => {
+     if (panelRef === null) return;
+-    useRightPanelStore.getState().closeSurface(panelRef, surface.id);
+-    if (surface.kind === "linked-thread") {
+-      void navigate({
+-        to: "/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId",
+-        params: linkedThreadRouteParams(surface),
+-      });
++    const store = useRightPanelStore.getState();
++    if (surface.kind === "thread") {
++      store.moveSurfaceToPane(panelRef, surface.id, "main");
+       return;
+     }
++    store.closeSurface(panelRef, surface.id);
+     void navigate({
+-      to: "/$environmentId/$threadId",
+-      params: buildThreadRouteParams(scopeThreadRef(panelRef.environmentId, surface.threadId)),
++      to: "/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId",
++      params: linkedThreadRouteParams(surface),
+     });
+   };
+ }
 diff --git a/apps/web/src/hooks/useRightPanelSurfaceClose.ts b/apps/web/src/hooks/useRightPanelSurfaceClose.ts
 index c7f0e9afdc6834ee695e5b82ee3bca7ad395ef45..6e244caa1a505b835aa38401cc1e591034fe3de1 100644
 --- a/apps/web/src/hooks/useRightPanelSurfaceClose.ts
@@ -4715,6 +4783,77 @@ index 0ad20eb23eb8a08a810494dc54814f09e9806818..d0d22bdf2f44715ae246acae7d039908
        (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),
      );
      if (!surface) return false;
+diff --git a/apps/web/src/lib/sideChatPane.test.ts b/apps/web/src/lib/sideChatPane.test.ts
+index 211a0cbbdd0ce48fd0cb3e8bc93b14a150a0e8b6..52402ac836080ff2662bf97cb3480bbc315c412a 100644
+--- a/apps/web/src/lib/sideChatPane.test.ts
++++ b/apps/web/src/lib/sideChatPane.test.ts
+@@ -27,7 +27,7 @@ it("routes a side chat to its parent with the side chat tab active", () => {
+   ).toBe(mainRef);
+ });
+ 
+-it("opens a side thread beside the thread the click was in, or in its place", () => {
++it("opens a side thread in the requested workspace tab strip", () => {
+   useRightPanelStore.setState(useRightPanelStore.getInitialState());
+   const navigated: unknown[] = [];
+   const open = (
+@@ -41,13 +41,19 @@ it("opens a side thread beside the thread the click was in, or in its place", ()
+   expect(navigated).toEqual([]);
+ 
+   expect(open({ threadRef: sideChatRef, panelRef: mainRef, intent: "alternate" })).toBe("main");
+-  expect(navigated).toEqual([sideChatRef]);
++  const workspace = () =>
++    selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, mainRef);
++  expect(workspace().mainActiveSurfaceId).toBe("thread:side-chat");
++  expect(workspace().isOpen).toBe(false);
++  expect(open({ threadRef: sideChatRef, panelRef: mainRef, intent: "main" })).toBe("main");
++  expect(surfaces()).toHaveLength(1);
++  expect(navigated).toEqual([]);
+ 
+   // No panel shows a thread beside itself, of another environment, or where there is none.
+   const elsewhere = scopeThreadRef(EnvironmentId.make("environment:other"), sideChatRef.threadId);
+   expect(open({ threadRef: mainRef, panelRef: mainRef, intent: "panel" })).toBe("main");
+   expect(open({ threadRef: elsewhere, panelRef: mainRef, intent: "panel" })).toBe("main");
+   expect(open({ threadRef: sideChatRef, panelRef: null, intent: "panel" })).toBe("main");
+-  expect(navigated).toEqual([sideChatRef, mainRef, elsewhere, sideChatRef]);
++  expect(navigated).toEqual([mainRef, elsewhere, sideChatRef]);
+   expect(surfaces()).toHaveLength(1);
+ });
+diff --git a/apps/web/src/lib/sideChatPane.ts b/apps/web/src/lib/sideChatPane.ts
+index 990f89e815c7e5f234288d0e9323f2b5f74282f7..d8cdd0c13b4bb0f560de9a85167518b254388fe6 100644
+--- a/apps/web/src/lib/sideChatPane.ts
++++ b/apps/web/src/lib/sideChatPane.ts
+@@ -15,7 +15,7 @@ import type { useNavigate } from "@tanstack/react-router";
+ 
+ import { getClientSettings } from "../hooks/useSettings";
+ import { linkedThreadRouteParams } from "../linkedThreadSurface";
+-import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
++import { rightPanelHostRef, useRightPanelStore, withSurfacePlacement } from "../rightPanelStore";
+ 
+ /** Whether an event started in the side chat pane (`data-side-chat-pane`), which the main chat ignores. */
+ export function isInSideChatPane(target: EventTarget | null): boolean {
+@@ -63,8 +63,7 @@ function canOpenThreadInPanel(
+ }
+ 
+ /**
+- * Opens a side chat or subagent where the click asked: as a tab beside `panelRef`, the thread the
+- * click happened in, or on the main screen through `navigate`. Returns where it went.
++ * Opens a side chat or subagent in the requested workspace tab strip when the host can show it.
+  */
+ export function openSideThread(input: {
+   readonly threadRef: ScopedThreadRef;
+@@ -78,8 +77,10 @@ export function openSideThread(input: {
+     intent: input.intent,
+     panelAvailable: canOpenThreadInPanel(threadRef, panelRef),
+   });
+-  if (target === "panel" && panelRef !== null) {
+-    useRightPanelStore.getState().openThread(panelRef, threadRef.threadId);
++  if (canOpenThreadInPanel(threadRef, panelRef)) {
++    withSurfacePlacement(target === "main" ? "main" : "sidebar", () =>
++      useRightPanelStore.getState().openThread(panelRef, threadRef.threadId),
++    );
+   } else {
+     input.navigate(threadRef);
+   }
 diff --git a/apps/web/src/lib/surfaceTabShortcuts.ts b/apps/web/src/lib/surfaceTabShortcuts.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..e32d2f0dd649ba8b57a6f963052fad5af4ab24cb
