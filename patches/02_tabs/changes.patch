@@ -1361,6 +1361,21 @@ index d449211eb96d1770ac10ec9e547089e2359c4c50..6ea42fbb231eb259c0098f125c7a67f2
          </ChatRightPanel>
        ) : null}
  
+diff --git a/apps/web/src/components/DiffPanelShell.tsx b/apps/web/src/components/DiffPanelShell.tsx
+index effdb04b9f06ad1dc1b42af45becab025b4ace72..7012bd663c92ab9c9e7771ede711e6d01aece83e 100644
+--- a/apps/web/src/components/DiffPanelShell.tsx
++++ b/apps/web/src/components/DiffPanelShell.tsx
+@@ -11,7 +11,9 @@ function getDiffPanelHeaderRowClassName(mode: DiffPanelMode) {
+   const shouldUseDragRegion = isElectron && mode !== "sheet" && mode !== "embedded";
+   return cn(
+     "@container/diff-header flex items-center justify-between gap-2",
+-    mode === "embedded" ? "px-2" : "px-4",
++    mode === "embedded"
++      ? "px-2 in-data-[preview-panel-mode=inline]:pr-[calc(var(--workspace-controls-right)+1px)]"
++      : "px-4",
+     shouldUseDragRegion
+       ? "drag-region h-[var(--workspace-topbar-height)] border-b border-border wco:pr-(--workspace-native-controls-inset)"
+       : "flex h-10 min-h-10 shrink-0 items-center border-b border-border/60 bg-background in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent",
 diff --git a/apps/web/src/components/ReopenClosedViewShortcut.browser.test.tsx b/apps/web/src/components/ReopenClosedViewShortcut.browser.test.tsx
 index a7b2d712239dbd93c3134f2989c625d0dddc9ade..b8c7907a578475e389d80e757a3716a5196e2da9 100644
 --- a/apps/web/src/components/ReopenClosedViewShortcut.browser.test.tsx
