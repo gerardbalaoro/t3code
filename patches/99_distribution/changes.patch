@@ -35426,10 +35426,10 @@ index 86b104a45e638d7a203658cda7f3033c6b2e4f54..cccb05556d37761e9db3396f9133345e
              { tag_name: "v1.0.0-preview.20260925.1", draft: true },
              { tag_name: "v1.0.0-preview.20260924.3" },
 diff --git a/apps/mobile/src/features/threads/thread-work-log.tsx b/apps/mobile/src/features/threads/thread-work-log.tsx
-index 1daea99e4c15801cfee881b493fe70773e77c282..fce17c4dc636ee9f48f0d45bfb063cd6420305e9 100644
+index f51356bc85394b216cafbfdc5ac0bf512db984ec..30d91e48284b8b45dbb8b342873ec3b7dae8a9da 100644
 --- a/apps/mobile/src/features/threads/thread-work-log.tsx
 +++ b/apps/mobile/src/features/threads/thread-work-log.tsx
-@@ -69,7 +69,7 @@ import {
+@@ -70,7 +70,7 @@ import {
  } from "@t3tools/client-runtime/work-log/command-label";
  
  import { AppText as Text } from "../../components/ui/AppText";
@@ -35438,7 +35438,7 @@ index 1daea99e4c15801cfee881b493fe70773e77c282..fce17c4dc636ee9f48f0d45bfb063cd6
  import { BrowserAppIcon } from "./BrowserAppIcon";
  import { useAppActive, useReduceMotionEnabled } from "../../lib/appState";
  import { cn } from "../../lib/cn";
-@@ -147,7 +147,7 @@ function WorkLogIcon(props: {
+@@ -148,7 +148,7 @@ function WorkLogIcon(props: {
    const colorClassName = props.highlighted ? "accent-foreground" : props.colorClassName;
    if (props.icon === "t3-code") {
      return (
@@ -35448,10 +35448,10 @@ index 1daea99e4c15801cfee881b493fe70773e77c282..fce17c4dc636ee9f48f0d45bfb063cd6
    }
    if (props.icon === "computer") {
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index ac43fd73b77005d5072c6ce05f973cc856a0a65e..9ed11267adbb9d038477e0b12ee2283540318c4b 100644
+index d85bc42a03e56e3c4e317cea5095c94e201af5c1..23fbebcf30362504f76f566946940af70b41c6b5 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -3396,6 +3396,7 @@
+@@ -3397,6 +3397,7 @@
    "dbee351bab2cd123": "Wird heruntergeladen…",
    "bd6818c7f005654c": "Update bereit",
    "ca48915197db99c8": "Wird neu gestartet…",
@@ -35460,10 +35460,10 @@ index ac43fd73b77005d5072c6ce05f973cc856a0a65e..9ed11267adbb9d038477e0b12ee22835
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Cache für {environment} leeren?",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 1b1ff483f4e20086935e7d5d755a17c836c79011..5620023ef201e26980ed027157fcdc6445ee48ad 100644
+index e4b11f28c68dd4a46153ebc1d868e9128c829c02..e088e11a86e8d469a392ebe6f417a87cd075af4a 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -3398,6 +3398,7 @@
+@@ -3399,6 +3399,7 @@
    "dbee351bab2cd123": "Downloading…",
    "bd6818c7f005654c": "Update ready",
    "ca48915197db99c8": "Restarting…",
@@ -35472,10 +35472,10 @@ index 1b1ff483f4e20086935e7d5d755a17c836c79011..5620023ef201e26980ed027157fcdc64
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Clear cache for {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index 145e4f030c34a47254de2ea753d4f95ed92b3d24..3723bb6ad8cf8e9e959a7d926422f76712484b03 100644
+index 689c1f2d4e91a168aac09e7fdc816edb4a4463f7..2887713629de18b64331b4bd1d0080a0ab91f8b3 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -3391,6 +3391,7 @@
+@@ -3392,6 +3392,7 @@
    "dbee351bab2cd123": "Descargando…",
    "bd6818c7f005654c": "Actualización lista",
    "ca48915197db99c8": "Reiniciando…",
@@ -35484,10 +35484,10 @@ index 145e4f030c34a47254de2ea753d4f95ed92b3d24..3723bb6ad8cf8e9e959a7d926422f767
    "18040c4f55f3b533": "Versión",
    "5d9e3e1823c5639d": "¿Borrar la caché de {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index a427999f9d3994eb0a3945ad271a490358989aed..e69126fbe12c7b17518c5d547f3aff9a9dd80266 100644
+index e762614affb17a5f3ecbeb06b9df70c36c583920..bc41e8057a9ca7758eee617bd1bd30d77f436197 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -3391,6 +3391,7 @@
+@@ -3392,6 +3392,7 @@
    "dbee351bab2cd123": "Téléchargement…",
    "bd6818c7f005654c": "Mise à jour prête",
    "ca48915197db99c8": "Redémarrage…",
@@ -35496,10 +35496,10 @@ index a427999f9d3994eb0a3945ad271a490358989aed..e69126fbe12c7b17518c5d547f3aff9a
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Vider le cache de {environment} ?",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index d4d03f4b3a5cb251817ecba530cf85e1c4db6db2..53abf6510984ca15295a4dc10f7adf3bf84bb609 100644
+index abea901b63054f51c5693bd00f047dbf3063e8e1..921f24f5f720b4aa9f0efee1b3774141c80bc8ff 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -3387,6 +3387,7 @@
+@@ -3388,6 +3388,7 @@
    "dbee351bab2cd123": "ダウンロードしています…",
    "bd6818c7f005654c": "更新の準備ができました",
    "ca48915197db99c8": "再起動しています…",
@@ -35508,10 +35508,10 @@ index d4d03f4b3a5cb251817ecba530cf85e1c4db6db2..53abf6510984ca15295a4dc10f7adf3b
    "18040c4f55f3b533": "バージョン",
    "5d9e3e1823c5639d": "{environment} のキャッシュを消去しますか？",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index 1ce195cef4ea0d032589c13b8813359bdbd9de40..80f6f7fa5a670d32fd909119c526e334de11d401 100644
+index 4743d3f7e58cd8fef1928f0f857c23f24e08d543..750ac78722133f5ad8bc96c0ee69855062e8b7ff 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -3391,6 +3391,7 @@
+@@ -3392,6 +3392,7 @@
    "dbee351bab2cd123": "다운로드하는 중…",
    "bd6818c7f005654c": "업데이트 준비됨",
    "ca48915197db99c8": "다시 시작하는 중…",
@@ -35520,10 +35520,10 @@ index 1ce195cef4ea0d032589c13b8813359bdbd9de40..80f6f7fa5a670d32fd909119c526e334
    "18040c4f55f3b533": "버전",
    "5d9e3e1823c5639d": "{environment}의 캐시를 지울까요?",
 diff --git a/apps/mobile/src/i18n/translations/pl.json b/apps/mobile/src/i18n/translations/pl.json
-index 0738c3827d8e2511bbfff03f54264aab06dbfaea..04411d91f81ed6c5838719338a9ec20b66700089 100644
+index 196224cb499f1077fca8865ec87f16bc54db2cec..b0b8f0ebbafa5277516986bb272481c5771dddbe 100644
 --- a/apps/mobile/src/i18n/translations/pl.json
 +++ b/apps/mobile/src/i18n/translations/pl.json
-@@ -5881,5 +5881,6 @@
+@@ -5885,5 +5885,6 @@
    "f8cfb0a4af931a49": "Ulubione",
    "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
    "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
@@ -35532,10 +35532,10 @@ index 0738c3827d8e2511bbfff03f54264aab06dbfaea..04411d91f81ed6c5838719338a9ec20b
 +  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
  }
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 5fa46d4a98fec30d5565923b73d12a3368dfbe67..c181b1b6eeb021e2c69c82777e2495869f1f0c2b 100644
+index ffff6487a638d7f2add7bd8b2236a59a494638ea..e2d96a22abb8e8088a469d7f585a4ef074ed253a 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -3391,6 +3391,7 @@
+@@ -3392,6 +3392,7 @@
    "dbee351bab2cd123": "Baixando…",
    "bd6818c7f005654c": "Atualização pronta",
    "ca48915197db99c8": "Reiniciando…",
@@ -35544,10 +35544,10 @@ index 5fa46d4a98fec30d5565923b73d12a3368dfbe67..c181b1b6eeb021e2c69c82777e249586
    "18040c4f55f3b533": "Versão",
    "5d9e3e1823c5639d": "Limpar o cache de {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index bd359d49e9c85236e444cac7441272c7c731411b..96324451e6a0380fd59e75e4c7302378c4a04e26 100644
+index 08e2da1889d4d3e39fcf3707ece012b3924ce0b1..91786654b44f92dcad9e9ccf00d3ad8e1445eca8 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -3397,6 +3397,7 @@
+@@ -3398,6 +3398,7 @@
    "dbee351bab2cd123": "Загрузка…",
    "bd6818c7f005654c": "Обновление готово",
    "ca48915197db99c8": "Перезапуск…",
@@ -35556,10 +35556,10 @@ index bd359d49e9c85236e444cac7441272c7c731411b..96324451e6a0380fd59e75e4c7302378
    "18040c4f55f3b533": "Версия",
    "5d9e3e1823c5639d": "Очистить кеш для {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index ba2a0a542d11557fb3c9af84f730f79bb8438b7b..1e5a24b15ae948922f4bacc28d181ec859a2ba78 100644
+index b3399ae22622697fcbfe44a37fe090fcd8c3dc58..8e8245d9b43561b58353a6c610aab9deb0f252d3 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -3397,6 +3397,7 @@
+@@ -3398,6 +3398,7 @@
    "dbee351bab2cd123": "Laddar ned…",
    "bd6818c7f005654c": "Uppdatering klar",
    "ca48915197db99c8": "Startar om…",
@@ -35568,10 +35568,10 @@ index ba2a0a542d11557fb3c9af84f730f79bb8438b7b..1e5a24b15ae948922f4bacc28d181ec8
    "18040c4f55f3b533": "Version",
    "5d9e3e1823c5639d": "Rensa cache för {environment}?",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 99cf7f71137ee2ce3d9da4f52203820ea7a9b865..4ec7b3d3f389afca0ac2602b0405ca98a5a94803 100644
+index 0a79f13279a5e642ceb953a6d009c71712ae6be6..7e2b41bea534c2b6ab4d6b1608f6c8253e680fdf 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -3392,6 +3392,7 @@
+@@ -3393,6 +3393,7 @@
    "dbee351bab2cd123": "正在下载…",
    "bd6818c7f005654c": "更新已就绪",
    "ca48915197db99c8": "正在重启…",
@@ -35606,7 +35606,7 @@ index 8dff1156da63d07ac6e42238cbbc41729b4885d6..89dc13f9df9ea516420c3289f3bded22
        <Image assetName="T3Mark" modifiers={[resizable()]} />
      </HStack>
 diff --git a/apps/server/package.json b/apps/server/package.json
-index 6f0d85c9128e762c9129b1940a807189b7627dc6..19ac04233804cfbf9c2360eb11dac443c054b880 100644
+index 5568db5dc8647d76089aa72b645ab3973aa2f3ff..ab9422258277c9c330861d26a7128e4ae9f52dca 100644
 --- a/apps/server/package.json
 +++ b/apps/server/package.json
 @@ -8,7 +8,7 @@
@@ -74099,7 +74099,7 @@ index 5fcf1c82ba825ed03368c37bf06a338521bf7853..d9236d6808d46b994e1d5485003b7bfb
          }),
        )
 diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
-index 4f06a217d346287309189e39154b27b32e969950..68a4e643c1ead4f854d3078e46b70a30952c4a40 100644
+index fece47ef670ee620f5d82fbb98f695b0669a6fce..81d4f94dcc4c48fe2b3199a39410d182d990aa8c 100644
 --- a/apps/web/src/components/settings/SettingsPanels.tsx
 +++ b/apps/web/src/components/settings/SettingsPanels.tsx
 @@ -36,7 +36,12 @@ import { createModelSelection, pickModelSelection } from "@t3tools/shared/model"
@@ -74135,7 +74135,7 @@ index 4f06a217d346287309189e39154b27b32e969950..68a4e643c1ead4f854d3078e46b70a30
          <SettingsRow
            {...setting("update-track")}
            description={
-@@ -2534,6 +2542,7 @@ export function AboutSettingsPanel() {
+@@ -2541,6 +2549,7 @@ export function AboutSettingsPanel() {
    return (
      <SettingsPageContainer>
        <SettingsSection id="about" title={gt("App")}>
@@ -74143,7 +74143,7 @@ index 4f06a217d346287309189e39154b27b32e969950..68a4e643c1ead4f854d3078e46b70a30
          {primaryPolicy ? (
            <SettingsRow
              title={gt("Organization")}
-@@ -2587,7 +2596,7 @@ export function AboutSettingsPanel() {
+@@ -2594,7 +2603,7 @@ export function AboutSettingsPanel() {
            description={
              telemetryOff === undefined
                ? gt(
@@ -74152,7 +74152,7 @@ index 4f06a217d346287309189e39154b27b32e969950..68a4e643c1ead4f854d3078e46b70a30
                  )
                : gt("How we handle your data. {telemetryOff}", { telemetryOff })
            }
-@@ -2603,7 +2612,7 @@ export function AboutSettingsPanel() {
+@@ -2610,7 +2619,7 @@ export function AboutSettingsPanel() {
          />
          <SettingsRow
            {...setting("open-source-licenses")}
@@ -74162,10 +74162,10 @@ index 4f06a217d346287309189e39154b27b32e969950..68a4e643c1ead4f854d3078e46b70a30
              <Button
                render={<Link to="/settings/open-source-licenses" />}
 diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
-index b269d82ac9352604611e15231da1e38c476dc136..eb65ea5464135594648862caa4951d2d1acc8001 100644
+index d0f69c76e68c1dc3039a0671d9d7a6fcca287a95..c534e73b13d62d53e358b936dcc2bd73c84b3aa1 100644
 --- a/apps/web/src/components/settings/settingsSearch.ts
 +++ b/apps/web/src/components/settings/settingsSearch.ts
-@@ -1002,7 +1002,7 @@ export const SETTINGS_SEARCH_ITEMS = [
+@@ -1009,7 +1009,7 @@ export const SETTINGS_SEARCH_ITEMS = [
    },
    {
      id: "cli-command",
@@ -74174,7 +74174,7 @@ index b269d82ac9352604611e15231da1e38c476dc136..eb65ea5464135594648862caa4951d2d
      to: "/settings/about",
      searchTerms: [msg("cli terminal shell path install command line")],
      desktopOnly: true,
-@@ -1741,7 +1741,7 @@ export function settingsForThisPlatform(
+@@ -1748,7 +1748,7 @@ export function settingsForThisPlatform(
    return items.filter(
      (item) =>
        (isElectron || item.desktopOnly !== true) &&
@@ -74241,15 +74241,15 @@ index 987c4c09a91156d50d6cf1396f20cfc88adf4ad3..02bfdd6f33ccb71d20961a1386033b4a
            <span className="text-lg font-medium tracking-tight">Code</span>
          </span>
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 015fd93cec5f7fc3521613909311531edb657f85..ba22a2c40da5a2545304f35ec07f9ea8abcc564a 100644
+index 198da5fb6aca5dd8931933d0a3ad99a68ac64f22..c4cd0b364b681af1cb7a7489b11489c188a40837 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -13335,5 +13335,10 @@
-   "a85651f4c6c5e449": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
-   "052cfecdebf6081d": "Neuer Ordner",
-   "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
--  "117072c3108e16ff": "Neuer Ordner"
-+  "117072c3108e16ff": "Neuer Ordner",
+@@ -13343,5 +13343,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "gcode-Befehl",
@@ -74257,15 +74257,15 @@ index 015fd93cec5f7fc3521613909311531edb657f85..ba22a2c40da5a2545304f35ec07f9ea8
 +  "25654c1fb38a3107": "Basiert auf T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 5ef24782a3ee3269e9f4b253d8f92c6b979dd6bc..7850a6dfc73ae78317e065a57712dd180c4d5719 100644
+index 705698427ffeb2b630862322fd0b0bb662d72d7f..fb661fc2d1b57f35b06002fe77f8f0c78a2bde36 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -13343,5 +13343,10 @@
-   "a85651f4c6c5e449": "Could not create folder. Try again.",
-   "052cfecdebf6081d": "New folder",
-   "5b3b63d0c9d04238": "Folder creation is unavailable on this connection.",
--  "117072c3108e16ff": "New folder"
-+  "117072c3108e16ff": "New folder",
+@@ -13351,5 +13351,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "gcode command",
@@ -74273,15 +74273,15 @@ index 5ef24782a3ee3269e9f4b253d8f92c6b979dd6bc..7850a6dfc73ae78317e065a57712dd18
 +  "25654c1fb38a3107": "Based on T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index a5b61d472bbdcbb82ac0b3be0e1cfdb46c8d7276..dd6fcedc8c4b01648d87cc66f16bbd9b91308a77 100644
+index 4c404093f5b07c94a3d01586e1bb6303df7626bd..562cb8f8977c801b815914c94cd34686f21c45c9 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -13330,5 +13330,10 @@
-   "a85651f4c6c5e449": "No se pudo crear la carpeta. Inténtalo de nuevo.",
-   "052cfecdebf6081d": "Nueva carpeta",
-   "5b3b63d0c9d04238": "Esta conexión no permite crear carpetas.",
--  "117072c3108e16ff": "Nueva carpeta"
-+  "117072c3108e16ff": "Nueva carpeta",
+@@ -13338,5 +13338,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "Comando gcode",
@@ -74289,15 +74289,15 @@ index a5b61d472bbdcbb82ac0b3be0e1cfdb46c8d7276..dd6fcedc8c4b01648d87cc66f16bbd9b
 +  "25654c1fb38a3107": "Basado en T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index d9f96a041bfd372126637f35a4dfe1c75f50a4ca..3b387e2b534792938463b533c221420c5c402889 100644
+index 09194709e3ee52876e9e5a0a3f2f19081cbb30ad..06e347fec549b03ad7beb3f01cc92556bd4007c8 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -13335,5 +13335,10 @@
-   "a85651f4c6c5e449": "Impossible de créer le dossier. Réessayez.",
-   "052cfecdebf6081d": "Nouveau dossier",
-   "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
--  "117072c3108e16ff": "Nouveau dossier"
-+  "117072c3108e16ff": "Nouveau dossier",
+@@ -13343,5 +13343,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "Commande gcode",
@@ -74305,15 +74305,15 @@ index d9f96a041bfd372126637f35a4dfe1c75f50a4ca..3b387e2b534792938463b533c221420c
 +  "25654c1fb38a3107": "Basé sur T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 877788132bc504d5be911b5a976b6a44a5812549..0a72343fe710dc4229e32542d3217e434b9832fa 100644
+index a62326461e653ea9fe406e20b7673e4a43d8ec1a..6f516715dcf1f5f772fade1844c8242f62d3aa4e 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -13271,5 +13271,10 @@
-   "a85651f4c6c5e449": "フォルダーを作成できませんでした。もう一度お試しください。",
-   "052cfecdebf6081d": "新しいフォルダー",
-   "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
--  "117072c3108e16ff": "新しいフォルダー"
-+  "117072c3108e16ff": "新しいフォルダー",
+@@ -13279,5 +13279,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "gcode コマンド",
@@ -74321,15 +74321,15 @@ index 877788132bc504d5be911b5a976b6a44a5812549..0a72343fe710dc4229e32542d3217e43
 +  "25654c1fb38a3107": "T3 Code {version} をベースにしています"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 6c83e0c4931008573c588a10e9a7a779d2978a4f..54f4f3012e17e621bf6affd1ef5ba8151b16786d 100644
+index 79e336b51d648c949949e1fb5125d5090886ae20..881b25e7d5a632d2c87e16fd6a536c19cf5efcbc 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -13268,5 +13268,10 @@
-   "a85651f4c6c5e449": "폴더를 만들 수 없습니다. 다시 시도하세요.",
-   "052cfecdebf6081d": "새 폴더",
-   "5b3b63d0c9d04238": "이 연결에서는 폴더를 만들 수 없습니다.",
--  "117072c3108e16ff": "새 폴더"
-+  "117072c3108e16ff": "새 폴더",
+@@ -13276,5 +13276,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "gcode 명령",
@@ -74337,15 +74337,15 @@ index 6c83e0c4931008573c588a10e9a7a779d2978a4f..54f4f3012e17e621bf6affd1ef5ba815
 +  "25654c1fb38a3107": "T3 Code {version} 기반"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index a6add75b7c1ef91351fad989c206a1e7a91f3b4c..707425396c918acd5670ed2a38920238f0ac879e 100644
+index 75bb58bed322af94dffa0426f2e0120d053d5412..2bfe7267dd2f1e059393d0910d1befac146ee564 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -13343,5 +13343,10 @@
-   "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
-   "052cfecdebf6081d": "Nowy folder",
-   "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
--  "117072c3108e16ff": "Nowy folder"
-+  "117072c3108e16ff": "Nowy folder",
+@@ -13351,5 +13351,10 @@
+       "v": "v"
+     },
+     "” wraz z całą zawartością? Tej operacji nie można cofnąć."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "W nowym terminalu najpierw uruchamia się polecenie gcode z lokalizacji {path}. Usuń je, aby używać tego polecenia.",
 +  "b809cbe6295abf97": "Nie udało się dodać polecenia gcode do zmiennej PATH",
 +  "8603b14caccb672c": "Polecenie gcode",
@@ -74353,15 +74353,15 @@ index a6add75b7c1ef91351fad989c206a1e7a91f3b4c..707425396c918acd5670ed2a38920238
 +  "25654c1fb38a3107": "Na podstawie T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 4b058a160abb94097778bd7de63adce287476d83..c2e293ddf4f3b52b0e0aece9405e23445f788f86 100644
+index ec251b3f0f05bcfee3f8fd1b65473c3bc425166c..9dda1452e6490f239d6b5a167dc075b7b3a7c20c 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -13335,5 +13335,10 @@
-   "a85651f4c6c5e449": "Não foi possível criar a pasta. Tente novamente.",
-   "052cfecdebf6081d": "Nova pasta",
-   "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
--  "117072c3108e16ff": "Nova pasta"
-+  "117072c3108e16ff": "Nova pasta",
+@@ -13343,5 +13343,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "Comando gcode",
@@ -74369,15 +74369,15 @@ index 4b058a160abb94097778bd7de63adce287476d83..c2e293ddf4f3b52b0e0aece9405e2344
 +  "25654c1fb38a3107": "Baseado no T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index d7e33832ce42ed0a271d5d72eafcc914730f6eca..7d896eb4369eeaec21380676335ccd9d12bb8273 100644
+index 99940e169f7607ae9c3ec4c373f699aa3c399d2c..ab2eb30ab938d3041d2d88509e3568a4372de6bb 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -13334,5 +13334,10 @@
-   "a85651f4c6c5e449": "Не удалось создать папку. Попробуйте ещё раз.",
-   "052cfecdebf6081d": "Новая папка",
-   "5b3b63d0c9d04238": "Это подключение не позволяет создавать папки.",
--  "117072c3108e16ff": "Новая папка"
-+  "117072c3108e16ff": "Новая папка",
+@@ -13342,5 +13342,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "Команда gcode",
@@ -74385,15 +74385,15 @@ index d7e33832ce42ed0a271d5d72eafcc914730f6eca..7d896eb4369eeaec21380676335ccd9d
 +  "25654c1fb38a3107": "На основе T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index b6aac064946058977faf19a954ae0da2c090aef4..747484f311605da2a413138ec7dbd1eeadc66162 100644
+index f32df2819df46aca781e5be5d1b72b0d5de83648..475369ca245d8f79b313fa30f35b7698cb2c48fb 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -13342,5 +13342,10 @@
-   "a85651f4c6c5e449": "Det gick inte att skapa mappen. Försök igen.",
-   "052cfecdebf6081d": "Ny mapp",
-   "5b3b63d0c9d04238": "Det går inte att skapa mappar via den här anslutningen.",
--  "117072c3108e16ff": "Ny mapp"
-+  "117072c3108e16ff": "Ny mapp",
+@@ -13350,5 +13350,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "Kommandot gcode",
@@ -74401,15 +74401,15 @@ index b6aac064946058977faf19a954ae0da2c090aef4..747484f311605da2a413138ec7dbd1ee
 +  "25654c1fb38a3107": "Baserad på T3 Code {version}"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 4a2792d25984be3a06200b39406a55f4a398aea2..9cf02e029d7b19d4f657726be87a7ece2d71dd03 100644
+index 10ccc143db55cd087b97f5421d4c6585bd1fc86a..05bc94b504f815adc4b44fc214f44f7c3f594bc8 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -13349,5 +13349,10 @@
-   "a85651f4c6c5e449": "无法创建文件夹。请重试。",
-   "052cfecdebf6081d": "新建文件夹",
-   "5b3b63d0c9d04238": "此连接不支持创建文件夹。",
--  "117072c3108e16ff": "新建文件夹"
-+  "117072c3108e16ff": "新建文件夹",
+@@ -13357,5 +13357,10 @@
+       "v": "v"
+     },
+     "” and all its contents? This cannot be undone."
+-  ]
++  ],
 +  "90ae7b89b1e90bf1": "Another gcode at {path} runs first in a new terminal. Remove it to use this one.",
 +  "b809cbe6295abf97": "Could not add gcode to PATH",
 +  "8603b14caccb672c": "gcode 命令",
@@ -74430,7 +74430,7 @@ index 87da3dcf88445721a0c2be5887ccd779171c1756..4862ea6eef303a6f33b884c8d07a8c91
  }
  
 diff --git a/apps/web/vite.config.ts b/apps/web/vite.config.ts
-index 690e7962101960cc573342a478715a82ebabe511..027d3854bc1d9ff888aedec0d8cf899613deae6f 100644
+index 1ee6cc645350505abe9210c9a9dde691a9c721e5..fc20f7a10069f37dc7520a85e8d32b4bfc6edd4d 100644
 --- a/apps/web/vite.config.ts
 +++ b/apps/web/vite.config.ts
 @@ -274,7 +274,7 @@ function bootstrapTitlePlugin(): Plugin {
@@ -74442,7 +74442,7 @@ index 690e7962101960cc573342a478715a82ebabe511..027d3854bc1d9ff888aedec0d8cf8996
        return html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
      },
    };
-@@ -342,6 +342,7 @@ export default defineConfig(({ command }) => {
+@@ -342,6 +342,7 @@ export default defineConfig(({ command, mode }) => {
        ],
      },
      define: {
@@ -543204,7 +543204,7 @@ z7_~icVs&_sk;8%c`T0lQ_O`bjsYX+tFRktW2Xi6`NbVTyFaQ7m07*qoM6N<$g1DLE
 A(f|Me
 
 diff --git a/packages/contracts/src/ipc.ts b/packages/contracts/src/ipc.ts
-index fb51f18b524671690e331816e77b01ac94b25d25..862aa8bda4282e2e90e3db8e755b4231827aa455 100644
+index ed91db385fb64256ffe25f67e42f5cfd87c7af40..5fda439ed104f01ffa76311474469fb7eda74271 100644
 --- a/packages/contracts/src/ipc.ts
 +++ b/packages/contracts/src/ipc.ts
 @@ -91,7 +91,7 @@ export type DesktopUpdateStatus =
@@ -543370,7 +543370,7 @@ index b9b7f30d86e50c032317106459fba338003098e3..20c431563d9489d347edf5fcddc62a77
  set -eu
  if [ "$1" = --version ]; then printf 1.2.3; exit; fi
 diff --git a/packages/ssh/src/tunnel.test.ts b/packages/ssh/src/tunnel.test.ts
-index 4c32e1cdf1783b0036c428fb87bbbb77b994caa1..93ff757552c70546631df4cc24f81dcaa3e67147 100644
+index 4e60a7015297fd99918edb02813df66d09e6b515..76c1e1bb771757d436420c93fe2d50bf163497f6 100644
 --- a/packages/ssh/src/tunnel.test.ts
 +++ b/packages/ssh/src/tunnel.test.ts
 @@ -229,7 +229,12 @@ describe("ssh tunnel scripts", () => {
@@ -543506,7 +543506,7 @@ index 4c32e1cdf1783b0036c428fb87bbbb77b994caa1..93ff757552c70546631df4cc24f81dca
    );
  
 diff --git a/packages/ssh/src/tunnel.ts b/packages/ssh/src/tunnel.ts
-index 08769e5e3aa83fbf6a8efce9daaf895352024c43..1a23aca68cd3b36f6ae19542d830444eb198f007 100644
+index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..aa44154e259f2468e7bb437ebe5363be67b31b40 100644
 --- a/packages/ssh/src/tunnel.ts
 +++ b/packages/ssh/src/tunnel.ts
 @@ -489,22 +489,24 @@ if [ -z "$T3_ARCHIVE_VERSION" ]; then
@@ -543658,7 +543658,7 @@ index 08769e5e3aa83fbf6a8efce9daaf895352024c43..1a23aca68cd3b36f6ae19542d830444e
  PID_FILE="$STATE_DIR/pid"
  PORT_FILE="$STATE_DIR/port"
  MANAGED_FILE="$STATE_DIR/managed"
-@@ -1126,7 +1128,7 @@ printf '{"stopped":true}\\n'
+@@ -1127,7 +1129,7 @@ printf '{"stopped":true}\\n'
  `;
  
  const REMOTE_LOG_TAIL_SCRIPT = `set -eu
