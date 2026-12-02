@@ -2,7 +2,7 @@
 
 Keep the root checkout on `main`. Put application checkouts in `.worktrees/` and preserve existing worktree changes.
 
-- Before editing patches, the upstream pin, or release tooling, read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Propose changes on a `dev/<name>` branch targeting `main`.
+- Before editing patches, the upstream pin, or release tooling, read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Target `dev` when a pull request is requested.
 - For scheduled nightly maintenance, compare the latest official T3 Code nightly with [the approved source](release/source.json). Report a newer nightly or any patch conflicts for review.
 
 ## Patch PRs

@@ -1,6 +1,6 @@
 # Contributing to G Code
 
-The `main` branch holds [the upstream source pin](release/source.json), [the patch stack](patches/), and the release tooling. GitHub Actions assembles the application from these inputs and builds it from `dev/main`.
+The `dev` branch holds [the upstream source pin](release/source.json), [the patch stack](patches/), and the release tooling. GitHub Actions assembles the application from these inputs and builds it from `main`.
 
 ## Change a Patch
 
@@ -10,7 +10,7 @@ The `main` branch holds [the upstream source pin](release/source.json), [the pat
 4. Export the diff with `git diff --binary --full-index --no-renames <base> <tip>`. Use the commits immediately before and after the patch so its diff excludes earlier patches. Refresh any later patches affected by the change.
 5. Add a [Changeset](.changeset/) for the `gcode` package. Start each user-facing section with a `####` heading.
 6. Run `npm run readme` to compile the feature section from the patch READMEs.
-7. Open a `dev/<name>` PR to `main` with the patch files, Changeset, and any README update.
+7. Open a PR to `dev` with the patch files, Changeset, and any README update.
 
 ## Update the Upstream Nightly
 
@@ -19,7 +19,7 @@ The `main` branch holds [the upstream source pin](release/source.json), [the pat
 1. Verify the published nightly tag and the commit it points to. Pin both in [release/source.json](release/source.json).
 2. Replay the patch stack on that commit. If assembly reports upstream icon changes, review them, update the distribution patch as needed, and set `iconBase` to the reviewed commit.
 3. Add highlights to `release/upstream/<tag>.md`. For an upstream-only update, add a `patch` Changeset with an empty body.
-4. Open a `dev/<name>` PR to `main` and wait for **Check release inputs**.
+4. Open a PR to `dev` and wait for **Check release inputs**.
 
 ## Validate Locally
 
@@ -40,13 +40,13 @@ Run tests for the affected application code in the assembled checkout.
 
 ## Publish a Release
 
-1. Merge the input PRs you want to ship. [Prepare G Code release](.github/workflows/release-prepare.yml) uses the pending Changesets to generate the version, changelog, and files under `release/versions/`. It opens or updates the release PR from `dev/release`.
-2. Review the release notes, source record, and PR checks. The record pins the upstream commit and the exact `main` commit containing the numbered patches.
-3. Merge the release PR after **Check release inputs** passes. [Assemble G Code release](.github/workflows/release-assemble.yml) replays the record and pushes the assembled app to `dev/main`.
+1. Merge the input PRs you want to ship. [Prepare G Code release](.github/workflows/release-prepare.yml) uses the pending Changesets to generate the version, changelog, and files under `release/versions/`. It opens or updates the release PR from `release`.
+2. Review the release notes, source record, and PR checks. The record pins the upstream commit and the exact `dev` commit containing the numbered patches.
+3. Merge the release PR after **Check release inputs** passes. [Assemble G Code release](.github/workflows/release-assemble.yml) replays the record and pushes the assembled app to `main`.
 4. Follow **Build and publish G Code** through artifact verification and check that the release appears on [GitHub Releases](https://github.com/gerardbalaoro/t3code/releases). Finish publication before advancing to the next release.
 
-If assembly fails, rerun **Assemble G Code release** or dispatch it on `main` for the recorded version. If the build or upload fails, rerun the original `dev/main` build so it uses the same assembled commit.
+If assembly fails, rerun **Assemble G Code release** or dispatch it on `dev` for the recorded version. If the build or upload fails, rerun the original `main` build so it uses the same assembled commit.
 
 ### Publishing Credentials
 
-Release workflows use the GitHub App configured through `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The app needs Contents, Workflows, and Pull Requests write access. It must be able to update `dev/main` and create release tags.
+Release workflows use the GitHub App configured through `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The app needs Contents, Workflows, and Pull Requests write access. It must be able to update `main` and create release tags.

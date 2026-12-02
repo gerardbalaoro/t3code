@@ -204,15 +204,16 @@ index 6672ca5ccea0bb2c4d6b36d955b9ff1015e26aec..466e7a3089363418c7b94fc76c9d1187
        # startup and sidebar changes. Packaging and signing stay release-only.
 diff --git a/.github/workflows/gcode-build.yml b/.github/workflows/gcode-build.yml
 new file mode 100644
-index 0000000000000000000000000000000000000000..12e541525c8a612df871381b863adae6b81df8d0
+index 0000000000000000000000000000000000000000..5b48b94d7223cbe02156d75a4547672bbdd9a666
 --- /dev/null
 +++ b/.github/workflows/gcode-build.yml
-@@ -0,0 +1,401 @@
+@@ -0,0 +1,402 @@
 +name: Build and publish G Code
 +
 +on:
 +  push:
-+    branches: [dev/main]
++    branches: [main]
++    paths: [".gcode-release/release.json"]
 +
 +concurrency:
 +  group: gcode-build-${{ github.sha }}
@@ -40633,7 +40634,7 @@ index edaace970115791bea6b88ed7e55576ff01fe6ff..11c304bfa12c302c07af71dd7d4e46ad
                  cause,
                }),
 diff --git a/apps/server/src/cloud/servicePreflight.test.ts b/apps/server/src/cloud/servicePreflight.test.ts
-index cdd3906195d06d06eea367210daacaa75cd9c46f..8047d9bc6c358a6aa7fe2f956cb053a6c94b95a8 100644
+index cdd3906195d06d06eea367210daacaa75cd9c46f..fe51c10d64f09e964cef0826d5ff1f491b949fca 100644
 --- a/apps/server/src/cloud/servicePreflight.test.ts
 +++ b/apps/server/src/cloud/servicePreflight.test.ts
 @@ -27,10 +27,12 @@ it.each([1])("blocks legacy launcher protocol %i with exact recovery steps", (la
@@ -40645,7 +40646,7 @@ index cdd3906195d06d06eea367210daacaa75cd9c46f..8047d9bc6c358a6aa7fe2f956cb053a6
 -  expect(reason).toContain("t3 --version");
 -  expect(reason).toContain("which -a t3");
 +  expect(reason).toContain(
-+    "curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/dev/main/scripts/install.sh | T3CODE_VERSION=9.8.7 sh",
++    "curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh | T3CODE_VERSION=9.8.7 sh",
 +  );
 +  expect(reason).toContain("~/.local/bin/gcode service install");
 +  expect(reason).toContain("gcode --version");
@@ -40654,7 +40655,7 @@ index cdd3906195d06d06eea367210daacaa75cd9c46f..8047d9bc6c358a6aa7fe2f956cb053a6
  
  // regression: #34502 every installed launcher was protocol 3, so protocol 4 blocked every remote update
 diff --git a/apps/server/src/cloud/servicePreflight.ts b/apps/server/src/cloud/servicePreflight.ts
-index 56b8537538344e86113d38f495875afa6eaaae7e..7e9491e518ee905d16c7d6db552260db69435e8c 100644
+index 56b8537538344e86113d38f495875afa6eaaae7e..c9a444bd7308d96f92f686bdf10b3d8d3f3ff8c6 100644
 --- a/apps/server/src/cloud/servicePreflight.ts
 +++ b/apps/server/src/cloud/servicePreflight.ts
 @@ -47,13 +47,13 @@ export function runServicePreflight(input: {
@@ -40670,7 +40671,7 @@ index 56b8537538344e86113d38f495875afa6eaaae7e..7e9491e518ee905d16c7d6db552260db
 -        `Check that \`t3 --version\` prints ${version} and that \`which -a t3\` lists no older t3 (such as an npm or nvm install) first, then run \`~/.local/bin/t3 service install\` (the installer's default path).`,
 -        "Updating the desktop app does not update this CLI, and `t3 service update` only repairs the service with whichever CLI runs it.",
 +        `The installed service launcher speaks protocol ${launcherProtocol}, but G Code ${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
-+        `On the server machine, install this exact CLI: \`curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/dev/main/scripts/install.sh | T3CODE_VERSION=${version} sh\`.`,
++        `On the server machine, install this exact CLI: \`curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh | T3CODE_VERSION=${version} sh\`.`,
 +        `Check that \`gcode --version\` prints ${version} and that \`which -a gcode\` lists that executable first, then run \`~/.local/bin/gcode service install\` (the installer's default path).`,
 +        "Updating the desktop app does not update this CLI, and `gcode service update` only repairs the service with whichever CLI runs it.",
        ].join(" "),
@@ -41637,33 +41638,8 @@ index 2688b7fcb09152762ae21875fb7989d9eb97b73d..d2414dc1ec292a8f8aeb740901de8d6a
        }
      }
      const logPath = await serviceLogPath(options, serviceUnit);
-diff --git a/apps/server/src/triage/TriageService.test.ts b/apps/server/src/triage/TriageService.test.ts
-index db0bda6a4bd531180bfa598a525260c295cbc941..1d997eb9663063bb3d41fb86fe3bda25016d256f 100644
---- a/apps/server/src/triage/TriageService.test.ts
-+++ b/apps/server/src/triage/TriageService.test.ts
-@@ -16,7 +16,7 @@ import * as VcsProcess from "../vcs/VcsProcess.ts";
- import * as TriageService from "./TriageService.ts";
- import { pickSourceRef } from "./TriageService.ts";
- 
--const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/main";
-+const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/dev/main";
- 
- it("clones the server's release tag, peeling annotated tags to their commit", () => {
-   assert.deepEqual(pickSourceRef(`${MAIN}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
-@@ -29,9 +29,9 @@ it("clones the server's release tag, peeling annotated tags to their commit", ()
-   );
- });
- 
--it("falls back to main when the server's version has no tag", () => {
-+it("falls back to dev/main when the server's version has no tag", () => {
-   assert.deepEqual(pickSourceRef(`${MAIN}\n`, "0.1.2-dev"), {
--    ref: "main",
-+    ref: "dev/main",
-     commit: "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe",
-   });
-   assert.isUndefined(pickSourceRef("", "0.1.1"));
 diff --git a/apps/server/src/triage/TriageService.ts b/apps/server/src/triage/TriageService.ts
-index 14d12c0af9e156279ed00304ab8b96a41024adae..d308a511e8be7bc7a449b05aea1c40b5387ee2f2 100644
+index 14d12c0af9e156279ed00304ab8b96a41024adae..ba1d029094b56e3c68710a6e18326afc9f30a632 100644
 --- a/apps/server/src/triage/TriageService.ts
 +++ b/apps/server/src/triage/TriageService.ts
 @@ -4,6 +4,7 @@ import {
@@ -41683,35 +41659,6 @@ index 14d12c0af9e156279ed00304ab8b96a41024adae..d308a511e8be7bc7a449b05aea1c40b5
  // No tty: a credential prompt would hang until the timeout, so git must fail
  // instead. An empty GIT_ASKPASS also skips core.askPass and SSH_ASKPASS helpers.
  const GIT_ENV = {
-@@ -48,7 +47,7 @@ const describeClient = (client: AuthClientPresentationMetadata) =>
-     .filter((part) => part !== undefined)
-     .join(" ");
- 
--/** Picks the release tag for `version`, or `main` when the build has no tag. */
-+/** Picks the release tag for `version`, or `dev/main` when the build has no tag. */
- export const pickSourceRef = (lsRemoteOutput: string, version: string) => {
-   const commits = new Map(
-     lsRemoteOutput
-@@ -61,8 +60,8 @@ export const pickSourceRef = (lsRemoteOutput: string, version: string) => {
-   // Annotated tags list the tag object first and the commit as `^{}`.
-   const tagCommit = commits.get(`refs/tags/${tag}^{}`) ?? commits.get(`refs/tags/${tag}`);
-   if (tagCommit !== undefined) return { ref: tag, commit: tagCommit };
--  const mainCommit = commits.get("refs/heads/main");
--  return mainCommit === undefined ? undefined : { ref: "main", commit: mainCommit };
-+  const mainCommit = commits.get("refs/heads/dev/main");
-+  return mainCommit === undefined ? undefined : { ref: "dev/main", commit: mainCommit };
- };
- 
- const make = Effect.gen(function* () {
-@@ -87,7 +86,7 @@ const make = Effect.gen(function* () {
-   yield* fs.remove(stagingDir, { recursive: true }).pipe(Effect.ignore);
- 
-   // Fetches the exact commit `ls-remote` resolved, so the folder the session
--  // names is the one that appears even when main moves meanwhile.
-+  // names is the one that appears even when dev/main moves meanwhile.
-   const cloneSource = Effect.fn("TriageService.cloneSource")(function* (commit: string) {
-     yield* fs.makeDirectory(stagingDir, { recursive: true });
-     const staging = yield* fs.makeTempDirectory({ directory: stagingDir, prefix: "clone-" });
 @@ -97,7 +96,7 @@ const make = Effect.gen(function* () {
        yield* runGit(
          "addSourceRemote",
@@ -41731,30 +41678,15 @@ index 14d12c0af9e156279ed00304ab8b96a41024adae..d308a511e8be7bc7a449b05aea1c40b5
    let releaseSource: { readonly ref: string; readonly commit: string } | undefined;
    const resolveSource = Effect.fn("TriageService.resolveSource")(function* () {
      if (releaseSource !== undefined) return releaseSource;
-@@ -130,12 +128,12 @@ const make = Effect.gen(function* () {
+@@ -130,7 +128,7 @@ const make = Effect.gen(function* () {
      const listed = yield* runGit(
        "resolveSourceRef",
        sourceDir,
 -      ["ls-remote", T3CODE_REPOSITORY_URL, tag, `${tag}^{}`, "refs/heads/main"],
-+      ["ls-remote", G_CODE_REPOSITORY, tag, `${tag}^{}`, "refs/heads/dev/main"],
++      ["ls-remote", G_CODE_REPOSITORY, tag, `${tag}^{}`, "refs/heads/main"],
        // Triage still starts without source; a dead network should not stall it.
        5_000,
      );
-     const source = pickSourceRef(listed.stdout, serverVersion);
--    if (source?.ref !== "main") releaseSource = source;
-+    if (source?.ref !== "dev/main") releaseSource = source;
-     return source;
-   });
- 
-@@ -152,7 +150,7 @@ const make = Effect.gen(function* () {
-       return {
-         _tag: "failed",
-         serverVersion,
--        reason: "the repository listed neither the release tag nor main.",
-+        reason: "the repository listed neither the release tag nor dev/main.",
-       } satisfies TriageSourceClone;
-     }
-     const directory = path.join(sourceDir, source.commit);
 diff --git a/apps/server/src/triage/triagePrompt.test.ts b/apps/server/src/triage/triagePrompt.test.ts
 index faa35bb4fd2f9b5fa357299bcc27ab8405e09b10..e3648cd257b468c33fd2b02cb2c5c2872bf6e0b9 100644
 --- a/apps/server/src/triage/triagePrompt.test.ts
@@ -548594,7 +548526,7 @@ index 4e60a7015297fd99918edb02813df66d09e6b515..76c1e1bb771757d436420c93fe2d50bf
    );
  
 diff --git a/packages/ssh/src/tunnel.ts b/packages/ssh/src/tunnel.ts
-index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..aa44154e259f2468e7bb437ebe5363be67b31b40 100644
+index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..12a3a06d659438030d70887835733a2cc4f961b1 100644
 --- a/packages/ssh/src/tunnel.ts
 +++ b/packages/ssh/src/tunnel.ts
 @@ -489,22 +489,24 @@ if [ -z "$T3_ARCHIVE_VERSION" ]; then
@@ -548648,7 +548580,7 @@ index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..aa44154e259f2468e7bb437ebe5363be
      else printf 'Remote host needs curl or wget to download %s.\\n' "$T3_ARCHIVE" >&2; exit 1
      fi || {
 -      printf 'Could not download t3 %s from %s. If this host cannot reach it, install t3 %s on it with https://t3.codes/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
-+      printf 'Could not download gcode %s from %s. If this host cannot reach it, install gcode %s on it with https://raw.githubusercontent.com/gerardbalaoro/t3code/dev/main/scripts/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
++      printf 'Could not download gcode %s from %s. If this host cannot reach it, install gcode %s on it with https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
        exit 1
      }
    }
@@ -549296,7 +549228,7 @@ index 59a808fe3f2441c42e273721579325604b685a6d..435213a60d24aa7dabda28e9fa37ed83
            process.execPath,
 diff --git a/scripts/gcode-publish.sh b/scripts/gcode-publish.sh
 new file mode 100644
-index 0000000000000000000000000000000000000000..86093b1695bb672cb7510e853776a9a8b03333b8
+index 0000000000000000000000000000000000000000..0bc4af4b3cdf1b08144c2f5c05f2f88a9bd80aea
 --- /dev/null
 +++ b/scripts/gcode-publish.sh
 @@ -0,0 +1,54 @@
@@ -549305,9 +549237,9 @@ index 0000000000000000000000000000000000000000..86093b1695bb672cb7510e853776a9a8
 +shopt -s nullglob
 +
 +repo="$GITHUB_REPOSITORY"
-+head="$(git ls-remote --refs origin refs/heads/dev/main | cut -f1)"
++head="$(git ls-remote --refs origin refs/heads/main | cut -f1)"
 +if [[ "$head" != "$REF" ]]; then
-+  echo "dev/main has advanced past this build. Publish from the current build." >&2
++  echo "main has advanced past this build. Publish from the current build." >&2
 +  exit 1
 +fi
 +if [[ -n "$PREVIOUS_TAG" ]]; then
@@ -549602,7 +549534,7 @@ index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08f
    }
  }
 diff --git a/scripts/install.sh b/scripts/install.sh
-index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..0f7ae6cba5fea142931e626cbab3504355704e2b 100755
+index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..1921e4030312d04488e3bd45ab0dfb14fc679c36 100755
 --- a/scripts/install.sh
 +++ b/scripts/install.sh
 @@ -1,23 +1,23 @@
@@ -549675,7 +549607,7 @@ index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..0f7ae6cba5fea142931e626cbab35043
  esac
  if [ "${platform}-${arch}" = darwin-x64 ]; then
 -  fail "there is no t3 CLI for Intel Macs. Install the desktop app from https://t3.codes/download, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
-+  fail "there is no gcode CLI for Intel Macs. Install the desktop app from https://gcode.codes/download, or run a server from source: https://github.com/${repo}/blob/dev/main/docs/user/install.md#intel-macs"
++  fail "there is no gcode CLI for Intel Macs. Install the desktop app from https://gcode.codes/download, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
  fi
  command -v tar >/dev/null 2>&1 || fail "tar is required"
  if command -v sha256sum >/dev/null 2>&1; then

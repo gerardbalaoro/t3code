@@ -3,7 +3,7 @@ set -euo pipefail
 
 gh auth setup-git
 base="$(git rev-parse HEAD)"
-branch=dev/release
+branch=release
 branch_ref="refs/heads/$branch"
 previous="$(git ls-remote --refs origin "$branch_ref" | cut -f1)"
 
@@ -19,8 +19,8 @@ while read -r sha; do
   retain "$sha" inputs
 done < <(jq -r '.patches[]?.commit' release/source.json)
 
-if [[ "$(git ls-remote --refs origin refs/heads/main | cut -f1)" != "$base" ]]; then
-  echo "main advanced during preparation. Rerun Prepare G Code release on main."
+if [[ "$(git ls-remote --refs origin refs/heads/dev | cut -f1)" != "$base" ]]; then
+  echo "dev advanced during preparation. Rerun Prepare G Code release on dev."
   exit 0
 fi
 
@@ -30,7 +30,7 @@ git -c user.name='G Code Release' -c user.email=release@gcode.codes \
 git push "--force-with-lease=$branch_ref:$previous" origin "HEAD:$branch_ref"
 
 title="Release G Code $VERSION"
-number="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --json number --jq '.[0].number // empty')"
+number="$(gh pr list --repo "$GITHUB_REPOSITORY" --base dev --head "$branch" --json number --jq '.[0].number // empty')"
 body="$(mktemp)"
 trap 'rm -f "$body"' EXIT
 {
@@ -39,7 +39,7 @@ trap 'rm -f "$body"' EXIT
   cat "release/versions/$VERSION.md"
 } > "$body"
 if [[ -z "$number" ]]; then
-  gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "$title" --body-file "$body"
+  gh pr create --repo "$GITHUB_REPOSITORY" --base dev --head "$branch" --title "$title" --body-file "$body"
 else
   gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" \
     -f title="$title" -F body=@"$body" --silent

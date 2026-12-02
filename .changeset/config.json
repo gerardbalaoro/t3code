@@ -1,5 +1,5 @@
 {
-  "baseBranch": "main",
+  "baseBranch": "dev",
   "privatePackages": { "version": true, "tag": false },
   "changelog": false,
   "format": false

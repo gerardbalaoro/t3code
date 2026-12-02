@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: dev
           persist-credentials: false
       - name: Compare the approved base with upstream
         run: |
@@ -28,6 +28,6 @@ jobs:
             echo "Approved T3 Code base: $approved"
             echo "Latest T3 Code nightly: $latest"
             if [[ "$latest" != "$approved" ]]; then
-              echo "Open a dev/* PR to review this upstream update."
+              echo "Open a PR targeting dev to review this upstream update."
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"

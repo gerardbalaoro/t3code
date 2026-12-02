@@ -2,7 +2,7 @@ name: Validate G Code release inputs
 
 on:
   pull_request:
-    branches: [main]
+    branches: [dev]
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
             node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .source.upstream.commit "$record")"
           elif [ "$typecheck" = true ] || grep -qE '^(release/source\.json|release/upstream/|\.changeset/.*\.md$)' <<< "$files"; then
             if grep -qE '^(release/source\.json$|patches/|\.changeset/.*\.md$)' <<< "$files" || [ "$(node release/scripts/version.mjs pending)" != 0 ]; then
-              git update-ref refs/heads/main "$BASE"
+              git update-ref refs/heads/dev "$BASE"
               node release/scripts/version.mjs validate
             fi
             candidate="$(mktemp -d "$GITHUB_WORKSPACE/.gcode-assembled.XXXXXX")"
