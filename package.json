@@ -1,6 +1,6 @@
 {
   "name": "gcode",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "private": true,
   "scripts": {
     "test": "node --test release/tests/*.test.mjs",
