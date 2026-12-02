@@ -3038,6 +3038,39 @@ index 54548f9cd4826c69440e0acf8661dccda98f6500..1a6c8fbbb1570ff17e27a90869636eb5
        onOpen={onOpen}
      />
    );
+diff --git a/apps/web/src/components/chat/ThreadRelationshipsControl.browser.test.tsx b/apps/web/src/components/chat/ThreadRelationshipsControl.browser.test.tsx
+index dff4499f6c95b461e41d0d88861cf203a8f5d342..72d709d9eda6439ec2850304c0bfb48ff9b24f55 100644
+--- a/apps/web/src/components/chat/ThreadRelationshipsControl.browser.test.tsx
++++ b/apps/web/src/components/chat/ThreadRelationshipsControl.browser.test.tsx
+@@ -214,7 +214,7 @@ it.each([
+   }
+ });
+ 
+-it("opens an idle child beside the thread, and in its place with the modifier", async () => {
++it("opens an idle child in the side panel, and in the main strip with the modifier", async () => {
+   setup();
+   const projection = makeThreadProjectionFixture();
+   const childId = ThreadId.make("omitted-child");
+@@ -266,12 +266,14 @@ it("opens an idle child beside the thread, and in its place with the modifier",
+     surfaces: [{ kind: "thread", threadId: childId }],
+   });
+   expect(screen.router?.state.location.pathname).toBe("/");
+-  // Idle children can be omitted from the shell; the route loads the child's own detail.
++  // The modifier moves the same tab to the main strip instead of leaving the thread.
+   await child.click({ modifiers: [isMacPlatform(navigator.platform) ? "Meta" : "Control"] });
+-  await vi.waitFor(() =>
+-    expect(screen.router?.state.location.pathname).toBe("/local/omitted-child"),
+-  );
+-  expect(panel().surfaces).toHaveLength(1);
++  expect(panel()).toMatchObject({
++    mainSurfaceIds: ["thread:omitted-child"],
++    mainActiveSurfaceId: "thread:omitted-child",
++    surfaces: [{ kind: "thread", threadId: childId }],
++  });
++  expect(screen.router?.state.location.pathname).toBe("/");
+ });
+ 
+ it("keeps focus on the list when Show more pages reveal the last rows", async () => {
 diff --git a/apps/web/src/components/chat/ThreadRelationshipsControl.tsx b/apps/web/src/components/chat/ThreadRelationshipsControl.tsx
 index 56ba8ab6eb5fc557a08fb2baf2c7d1d88b424442..689d03c58be5baad0185512b85ea5a0819330f08 100644
 --- a/apps/web/src/components/chat/ThreadRelationshipsControl.tsx
@@ -4999,9 +5032,18 @@ index 0ad20eb23eb8a08a810494dc54814f09e9806818..d0d22bdf2f44715ae246acae7d039908
      );
      if (!surface) return false;
 diff --git a/apps/web/src/lib/sideChatPane.test.ts b/apps/web/src/lib/sideChatPane.test.ts
-index 211a0cbbdd0ce48fd0cb3e8bc93b14a150a0e8b6..52402ac836080ff2662bf97cb3480bbc315c412a 100644
+index 211a0cbbdd0ce48fd0cb3e8bc93b14a150a0e8b6..75af52b9d7632016f2ebf6eccdf2fa7764e99f87 100644
 --- a/apps/web/src/lib/sideChatPane.test.ts
 +++ b/apps/web/src/lib/sideChatPane.test.ts
+@@ -3,7 +3,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+ import { expect, it } from "vite-plus/test";
+ 
+ import { selectActiveRightPanelSurface, useRightPanelStore } from "../rightPanelStore";
+-import { selectThreadRightPanelState } from "../rightPanelStore";
++import { selectThreadRightPanelState, surfacePlacementOf } from "../rightPanelStore";
+ import { openSideThread, resolveThreadOpenRoute } from "./sideChatPane";
+ 
+ const environmentId = EnvironmentId.make("environment:test");
 @@ -27,7 +27,7 @@ it("routes a side chat to its parent with the side chat tab active", () => {
    ).toBe(mainRef);
  });
@@ -5011,7 +5053,7 @@ index 211a0cbbdd0ce48fd0cb3e8bc93b14a150a0e8b6..52402ac836080ff2662bf97cb3480bbc
    useRightPanelStore.setState(useRightPanelStore.getInitialState());
    const navigated: unknown[] = [];
    const open = (
-@@ -41,13 +41,19 @@ it("opens a side thread beside the thread the click was in, or in its place", ()
+@@ -41,13 +41,37 @@ it("opens a side thread beside the thread the click was in, or in its place", ()
    expect(navigated).toEqual([]);
  
    expect(open({ threadRef: sideChatRef, panelRef: mainRef, intent: "alternate" })).toBe("main");
@@ -5033,20 +5075,43 @@ index 211a0cbbdd0ce48fd0cb3e8bc93b14a150a0e8b6..52402ac836080ff2662bf97cb3480bbc
 +  expect(navigated).toEqual([mainRef, elsewhere, sideChatRef]);
    expect(surfaces()).toHaveLength(1);
  });
++
++it("selects an existing side thread tab in its pane unless a pane is chosen", () => {
++  useRightPanelStore.setState(useRightPanelStore.getInitialState());
++  const navigate = () => undefined;
++  const store = useRightPanelStore.getState();
++  const workspace = () =>
++    selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, mainRef);
++  store.openThread(mainRef, sideChatRef.threadId);
++  store.moveSurfaceToPane(mainRef, "thread:side-chat", "bottom");
++
++  openSideThread({ threadRef: sideChatRef, panelRef: mainRef, intent: "primary", navigate });
++  expect(surfacePlacementOf(workspace(), "thread:side-chat")).toBe("bottom");
++  expect(workspace().bottomActiveSurfaceId).toBe("thread:side-chat");
++
++  openSideThread({ threadRef: sideChatRef, panelRef: mainRef, intent: "main", navigate });
++  expect(surfacePlacementOf(workspace(), "thread:side-chat")).toBe("main");
++  expect(workspace().mainActiveSurfaceId).toBe("thread:side-chat");
++});
 diff --git a/apps/web/src/lib/sideChatPane.ts b/apps/web/src/lib/sideChatPane.ts
-index 990f89e815c7e5f234288d0e9323f2b5f74282f7..d8cdd0c13b4bb0f560de9a85167518b254388fe6 100644
+index 990f89e815c7e5f234288d0e9323f2b5f74282f7..922e51dd2686c94aa8377f67e8f056b7d921e359 100644
 --- a/apps/web/src/lib/sideChatPane.ts
 +++ b/apps/web/src/lib/sideChatPane.ts
-@@ -15,7 +15,7 @@ import type { useNavigate } from "@tanstack/react-router";
+@@ -15,7 +15,12 @@ import type { useNavigate } from "@tanstack/react-router";
  
  import { getClientSettings } from "../hooks/useSettings";
  import { linkedThreadRouteParams } from "../linkedThreadSurface";
 -import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
-+import { rightPanelHostRef, useRightPanelStore, withSurfacePlacement } from "../rightPanelStore";
++import {
++  rightPanelHostRef,
++  type SurfacePlacement,
++  useRightPanelStore,
++  withSurfacePlacement,
++} from "../rightPanelStore";
  
  /** Whether an event started in the side chat pane (`data-side-chat-pane`), which the main chat ignores. */
  export function isInSideChatPane(target: EventTarget | null): boolean {
-@@ -63,8 +63,7 @@ function canOpenThreadInPanel(
+@@ -63,8 +68,7 @@ function canOpenThreadInPanel(
  }
  
  /**
@@ -5056,16 +5121,19 @@ index 990f89e815c7e5f234288d0e9323f2b5f74282f7..d8cdd0c13b4bb0f560de9a85167518b2
   */
  export function openSideThread(input: {
    readonly threadRef: ScopedThreadRef;
-@@ -78,8 +77,10 @@ export function openSideThread(input: {
+@@ -78,8 +82,13 @@ export function openSideThread(input: {
      intent: input.intent,
      panelAvailable: canOpenThreadInPanel(threadRef, panelRef),
    });
 -  if (target === "panel" && panelRef !== null) {
 -    useRightPanelStore.getState().openThread(panelRef, threadRef.threadId);
 +  if (canOpenThreadInPanel(threadRef, panelRef)) {
-+    withSurfacePlacement(target === "main" ? "main" : "sidebar", () =>
-+      useRightPanelStore.getState().openThread(panelRef, threadRef.threadId),
-+    );
++    const placement = target === "main" ? "main" : "sidebar";
++    const open = (defaultPlacement?: SurfacePlacement) =>
++      useRightPanelStore.getState().openThread(panelRef, threadRef.threadId, defaultPlacement);
++    // A plain click selects an existing tab where it is; a modifier or menu choice moves it.
++    if (input.intent === "primary") open(placement);
++    else withSurfacePlacement(placement, open);
    } else {
      input.navigate(threadRef);
    }
@@ -5590,7 +5658,7 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..aa0eebaf9a729bb573020a99291df55b
      const store = useRightPanelStore.getState();
      const unhost = hostRightPanel(refB, refA);
 diff --git a/apps/web/src/rightPanelStore.ts b/apps/web/src/rightPanelStore.ts
-index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c1182777ec60e0 100644
+index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..795c88071f0fd79d40c44f3773bf6153e945e63f 100644
 --- a/apps/web/src/rightPanelStore.ts
 +++ b/apps/web/src/rightPanelStore.ts
 @@ -9,6 +9,7 @@ import { create } from "zustand";
@@ -5624,7 +5692,21 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
    isOpen: boolean;
    activeSurfaceId: string | null;
    surfaces: RightPanelSurface[];
-@@ -240,6 +247,7 @@ interface RightPanelStoreState {
+@@ -191,7 +198,12 @@ interface RightPanelStoreState {
+     >,
+   ) => void;
+   /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
+-  openThread: (ref: ScopedThreadRef, threadId: ThreadId) => void;
++  /** `defaultPlacement` places a new tab; an existing tab stays in its pane. */
++  openThread: (
++    ref: ScopedThreadRef,
++    threadId: ThreadId,
++    defaultPlacement?: SurfacePlacement,
++  ) => void;
+   openLinkedThread: (ref: ScopedThreadRef, target: LinkedThreadTarget) => void;
+   /** Records the title the linked environment gave, so the tab and a reopened one show it. */
+   setLinkedThreadTitle: (ref: ScopedThreadRef, surfaceId: string, title: string) => void;
+@@ -240,6 +252,7 @@ interface RightPanelStoreState {
    activateTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    closeTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    activateSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -5632,7 +5714,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
    /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
    revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
    closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
-@@ -526,15 +534,119 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
+@@ -526,15 +539,119 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
    return panelHosts.get(scopedThreadKey(ref)) ?? ref;
  }
  
@@ -5753,7 +5835,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
  };
  
  const userActionOnThread = (
-@@ -542,20 +654,50 @@ const userActionOnThread = (
+@@ -542,20 +659,50 @@ const userActionOnThread = (
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
    closesView: boolean,
@@ -5810,7 +5892,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
            ...removedDevices.map((surface) => surface.id),
          ]),
        ],
-@@ -584,7 +726,8 @@ const closeAction = (
+@@ -584,7 +731,8 @@ const closeAction = (
    state: RightPanelStoreState,
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
@@ -5820,7 +5902,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
  
  function normalizeRevealLine(line: number | undefined): number | null {
    if (line === undefined || !Number.isFinite(line)) return null;
-@@ -719,27 +862,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
+@@ -719,27 +867,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                  savedActiveSurfaceId.startsWith("side-chat:")
                    ? `thread:${savedActiveSurfaceId.slice("side-chat:".length)}`
                    : savedActiveSurfaceId;
@@ -5905,7 +5987,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
                    ...(typeof validThreadState?.proactiveDiffTurnId === "string"
                      ? { proactiveDiffTurnId: RunId.make(validThreadState.proactiveDiffTurnId) }
                      : {}),
-@@ -818,10 +1011,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -818,10 +1016,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                (state.userActionRevisionByThreadKey[threadKey] ?? 0) ===
                  expectedUserActionRevision &&
                activePanel !== "diff" &&
@@ -5923,7 +6005,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
                proactiveDiffTurnId: request.turnId,
              }));
            }
-@@ -832,33 +1030,48 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -832,33 +1035,48 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            }
            // Keep an existing PR tab where the user left it when revisiting a thread.
            if (
@@ -5988,12 +6070,13 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
              if (automatic && current.dismissedDeviceSurfaceIds?.includes(id)) return current;
              const surface: RightPanelSurface = { id, kind: "device", target };
              const existing = current.surfaces.find((entry) => entry.id === id);
-@@ -875,8 +1088,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -875,14 +1093,26 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                },
                existing ?? surface,
              );
 -          }),
 -        ),
+-      openThread: (ref, threadId) =>
 +          };
 +          if (!automatic) return userAction(state, key, openDevice);
 +          return automaticUpdate(state, key, (current) =>
@@ -6003,10 +6086,23 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
 +              : updatePlacedSurfaces(current, "sidebar", openDevice),
 +          );
 +        }),
-       openThread: (ref, threadId) =>
++      openThread: (ref, threadId, defaultPlacement = "sidebar") =>
          set((state) =>
            rightPanelHostRef(ref).threadId === threadId
-@@ -919,30 +1139,43 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+             ? state
+-            : userAction(state, scopedThreadKey(ref), (current) =>
+-                upsertSurface(current, threadSurface(threadId)),
++            : userAction(
++                state,
++                scopedThreadKey(ref),
++                (current) => upsertSurface(current, threadSurface(threadId)),
++                false,
++                undefined,
++                defaultPlacement,
+               ),
+         ),
+       openLinkedThread: (ref, target) =>
+@@ -919,30 +1149,43 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          }),
        renameDevice: (ref, surfaceId, title) =>
          set((state) =>
@@ -6071,7 +6167,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
          ),
        openPullRequest: (ref, target) =>
          set((state) =>
-@@ -1045,29 +1278,35 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1045,29 +1288,35 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        navigateFolder: (ref, surfaceId, relativePath, folderTrail, keepSource = false) =>
          set((state) =>
@@ -6130,7 +6226,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
          ),
        openAttachment: (ref, attachment) =>
          set((state) =>
-@@ -1083,150 +1322,221 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1083,150 +1332,221 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        openTerminal: (ref, terminalId) =>
          set((state) =>
@@ -6464,7 +6560,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
          ),
        closeAllSurfaces: (ref) =>
          set((state) =>
-@@ -1237,86 +1547,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1237,86 +1557,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        moveSurface: (ref, surfaceId, toIndex) =>
@@ -6621,7 +6717,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
            }),
          ),
        show: (ref) =>
-@@ -1348,19 +1664,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1348,19 +1674,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        toggle: (ref, kind) =>
          set((state) =>
@@ -6665,7 +6761,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
          ),
        setThreadPanelOpen: (ref, presentation, open) =>
          set((state) => ({
-@@ -1436,7 +1763,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1436,7 +1773,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        }),
@@ -6678,7 +6774,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
        onRehydrateStorage: () => (state) => {
          for (const thread of Object.values(state?.byThreadKey ?? {})) {
            for (const surface of thread.surfaces) {
-@@ -1461,9 +1792,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1461,9 +1802,14 @@ useRightPanelStore.subscribe((next, previous) => {
      const removed = before.surfaces.filter(
        (surface) => !after.surfaces.some((entry) => entry.id === surface.id),
      );
@@ -6695,7 +6791,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
      ];
      for (const surface of closedInOrder.map(withoutReveal)) {
        if (
-@@ -1471,7 +1807,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1471,7 +1817,14 @@ useRightPanelStore.subscribe((next, previous) => {
          (surface.kind === "preview" && surface.resourceId !== null)
        )
          continue;
@@ -6711,7 +6807,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
      }
    }
  });
-@@ -1507,7 +1850,7 @@ export function selectActiveRightPanel(
+@@ -1507,7 +1860,7 @@ export function selectActiveRightPanel(
  ): RightPanelKind | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
    if (!state.isOpen) return null;
@@ -6720,7 +6816,7 @@ index 5dbd235232da43ab3b6fad59555ba5af0cc796ca..0fe925742cd744c17f3613a915c11827
  }
  
  export function selectActiveRightPanelSurface(
-@@ -1524,5 +1867,8 @@ export function selectSelectedRightPanelSurface(
+@@ -1524,5 +1877,8 @@ export function selectSelectedRightPanelSurface(
    ref: ScopedThreadRef | null | undefined,
  ): RightPanelSurface | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
