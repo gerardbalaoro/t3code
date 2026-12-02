@@ -4464,13 +4464,13 @@ index 52054da96931de25bf74f9c2027a4d1076dc8591..bb6f565b4ef4ed42a8d41fb98fdfb73b
                  capabilities !== undefined
                    ? (findProjectForChangeRequest(environmentProjects, line.link)?.id ??
 diff --git a/apps/web/src/components/settings/AppearanceSettingsPanel.tsx b/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
-index 62fa40604d1b7b54ce4f1a293455bef2570e87ee..1855aadd3de33643f8a756e96976edc3bda7be8e 100644
+index 62fa40604d1b7b54ce4f1a293455bef2570e87ee..97014bbeab37d64e36b7e6f23b6825160670f7ea 100644
 --- a/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
 +++ b/apps/web/src/components/settings/AppearanceSettingsPanel.tsx
-@@ -176,6 +176,46 @@ export function AppearanceSettingsPanel() {
-       </SettingsSection>
- 
-       <SettingsSection id="appearance-interface" title={gt("Interface")}>
+@@ -346,6 +346,46 @@ export function AppearanceSettingsPanel() {
+         />
+         <ThreadDetailsItemsRow />
+         <SidebarRowLayoutRow />
 +        <SettingsRow
 +          {...searchableSetting("gcode-tab-open-target")}
 +          description={gt("Choose where new Browser, Terminal, and Diff tabs open by default.")}
@@ -4512,8 +4512,8 @@ index 62fa40604d1b7b54ce4f1a293455bef2570e87ee..1855aadd3de33643f8a756e96976edc3
 +          }
 +        />
          <SettingsRow
-           {...searchableSetting("setting-appearance-contrast")}
-           description={gt("Adjust the contrast of colors and borders across the interface.")}
+           {...searchableSetting("effort-display")}
+           description={gt(
 diff --git a/apps/web/src/components/settings/KeybindingsSettings.logic.ts b/apps/web/src/components/settings/KeybindingsSettings.logic.ts
 index 066987bf33ebc73baaf6060c064ca3aef81d1827..ccddc16aa17f2014921816e2e7843bbdf4e073a1 100644
 --- a/apps/web/src/components/settings/KeybindingsSettings.logic.ts
