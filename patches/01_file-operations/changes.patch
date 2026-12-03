@@ -1429,15 +1429,15 @@ index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index c21b61e9d47963406ec02bb17ded6899d5b363e2..e88bc1dfec6eff99fd5f170563fb64b482c3623b 100644
+index 9c17e6283e59db95f19ec98ef2b83e137de515ae..1e97fc2d7141969a0e5cdee183e76f2440b55e26 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22304,5 +22304,37 @@
-   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
-   "6837963e9a802a65": "Aktueller Ordner",
-   "cf13d3cec58613fb": "Kein Projekt",
--  "dbdefddd97dbdbac": "Thread verschieben"
-+  "dbdefddd97dbdbac": "Thread verschieben",
+@@ -22318,5 +22318,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Neuer Ordner",
@@ -1472,15 +1472,15 @@ index c21b61e9d47963406ec02bb17ded6899d5b363e2..e88bc1dfec6eff99fd5f170563fb64b4
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 31bf3cc7ee38e19fe0bce98a2450227008729cb9..7179b16d7cfcc85834b1429b08ec9675405b5a47 100644
+index be12d13a14cd766f04b9ff887fbc588f75c93c42..addc9951a99181b21b4821a9394bfe46371235e7 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -21946,5 +21946,37 @@
-   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-   "6837963e9a802a65": "Current folder",
-   "cf13d3cec58613fb": "No project",
--  "dbdefddd97dbdbac": "Move thread"
-+  "dbdefddd97dbdbac": "Move thread",
+@@ -21960,5 +21960,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Could not create folder. Try again.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "New folder",
@@ -1515,15 +1515,15 @@ index 31bf3cc7ee38e19fe0bce98a2450227008729cb9..7179b16d7cfcc85834b1429b08ec9675
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 7ba5bd8f6cebf4f2fe6116fced1058c371360984..dd2253e8a4d806d41d7e272698461119c5e5151e 100644
+index 60b896ac20a926daa007f2bf54cec49cfc6e4b7c..035a15a81435e7ab6e25531c5a851cd2750cf466 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22236,5 +22236,37 @@
-   "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
-   "6837963e9a802a65": "Carpeta actual",
-   "cf13d3cec58613fb": "Sin proyecto",
--  "dbdefddd97dbdbac": "Mover hilo"
-+  "dbdefddd97dbdbac": "Mover hilo",
+@@ -22250,5 +22250,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nueva carpeta",
@@ -1558,15 +1558,15 @@ index 7ba5bd8f6cebf4f2fe6116fced1058c371360984..dd2253e8a4d806d41d7e272698461119
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 94ccfe62090aa302edba2e28ac20fa5262230dbd..c6bb1215af6433a3ff66abf3d04dfebe0779eb31 100644
+index 0d7f82a82c2bf787fa2063c8c30537bc6a45ec82..91b8355375a6247a6dc7bb5743210d51e3075456 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22345,5 +22345,37 @@
-   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
-   "6837963e9a802a65": "Dossier actuel",
-   "cf13d3cec58613fb": "Aucun projet",
--  "dbdefddd97dbdbac": "Déplacer le fil"
-+  "dbdefddd97dbdbac": "Déplacer le fil",
+@@ -22359,5 +22359,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nouveau dossier",
@@ -1601,15 +1601,15 @@ index 94ccfe62090aa302edba2e28ac20fa5262230dbd..c6bb1215af6433a3ff66abf3d04dfebe
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 25fedb2bdebf4013cbae0e4d9b5912388cce8d17..1b2b3a28e38f9e4f948497e86484ad309a7cac80 100644
+index f53cd355073271113963de87b1840b8772518613..eff85c2fa86ed0fecf245f61cb1c0317b6085d4e 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21281,5 +21281,37 @@
-   "9ed416604a3e6a5f": "会話履歴はスレッドに残ります。ファイルは現在のフォルダーに残ります。",
-   "6837963e9a802a65": "現在のフォルダー",
-   "cf13d3cec58613fb": "プロジェクトなし",
--  "dbdefddd97dbdbac": "スレッドを移動"
-+  "dbdefddd97dbdbac": "スレッドを移動",
+@@ -21297,5 +21297,37 @@
+     },
+     " ",
+     "に更新"
+-  ]
++  ],
 +  "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新しいフォルダー",
@@ -1644,15 +1644,15 @@ index 25fedb2bdebf4013cbae0e4d9b5912388cce8d17..1b2b3a28e38f9e4f948497e86484ad30
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 2b660c8e83388305647d17af095069c1db0f6597..12fb02a49228ba44ea13cd66919d92c50b1ed43f 100644
+index b02aba87da0aa0a4919384ae2009546eb84170d3..ab1addbd6b439fb5abc824d81149c032e7fd59ea 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21131,5 +21131,37 @@
-   "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
-   "6837963e9a802a65": "현재 폴더",
-   "cf13d3cec58613fb": "프로젝트 없음",
--  "dbdefddd97dbdbac": "스레드 이동"
-+  "dbdefddd97dbdbac": "스레드 이동",
+@@ -21146,5 +21146,37 @@
+       }
+     },
+     "(으)로 업데이트"
+-  ]
++  ],
 +  "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "새 폴더",
@@ -1687,15 +1687,15 @@ index 2b660c8e83388305647d17af095069c1db0f6597..12fb02a49228ba44ea13cd66919d92c5
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index b3510cce06a363ea7938dfa303fb5cc533212af6..80e839f7b3bcae5ab0103e72f2c92e37c46907c3 100644
+index 0b0469b8aef6c2dcadd1bd65e123dc02bf3adf50..04d296249da6aaaf8ca10c09d666de964462f785 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -23844,5 +23844,37 @@
-   "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
-   "6837963e9a802a65": "Bieżący folder",
-   "cf13d3cec58613fb": "Brak projektu",
--  "dbdefddd97dbdbac": "Przenieś wątek"
-+  "dbdefddd97dbdbac": "Przenieś wątek",
+@@ -23858,5 +23858,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
 +  "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "052cfecdebf6081d": "Nowy folder",
@@ -1730,15 +1730,15 @@ index b3510cce06a363ea7938dfa303fb5cc533212af6..80e839f7b3bcae5ab0103e72f2c92e37
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 70e707548505756f6205d4b258d26f3a2884c383..552267f18fa1a9d9d9bcd558a99fdb673177fd66 100644
+index 7366d7b66da69f274d1cb4c9961d59f5b8089566..7da430db6bdcb6509d735209127899c38bdfa530 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22250,5 +22250,37 @@
-   "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
-   "6837963e9a802a65": "Pasta atual",
-   "cf13d3cec58613fb": "Nenhum projeto",
--  "dbdefddd97dbdbac": "Mover thread"
-+  "dbdefddd97dbdbac": "Mover thread",
+@@ -22264,5 +22264,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nova pasta",
@@ -1773,15 +1773,15 @@ index 70e707548505756f6205d4b258d26f3a2884c383..552267f18fa1a9d9d9bcd558a99fdb67
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 3bbed818d4f72ef31da7797717c001cb485ff75e..cb47d272a8bc1eec30d6df65d740198d9d5603e4 100644
+index 26c6a071f18cac19ba76bf1e76ec231155392773..238ce547b2dd037ba91c0cf8a63a02b71a275a21 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23721,5 +23721,37 @@
-   "9ed416604a3e6a5f": "История разговора сохранится в ветке. Файлы останутся в текущей папке.",
-   "6837963e9a802a65": "Текущая папка",
-   "cf13d3cec58613fb": "Без проекта",
--  "dbdefddd97dbdbac": "Перенести тред"
-+  "dbdefddd97dbdbac": "Перенести тред",
+@@ -23735,5 +23735,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Новая папка",
@@ -1816,15 +1816,15 @@ index 3bbed818d4f72ef31da7797717c001cb485ff75e..cb47d272a8bc1eec30d6df65d740198d
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index d06fc9d47146dea476d14056ac27903f0c1a86bd..932e8c472c8fa2400ed8121853d37c8d4d62b0b6 100644
+index 70bf133bcc613fda31cc02ed151b5e5b41fc72f7..94cf42eef5e06148cacf14a5e60c6e0d93e1c0cf 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22100,5 +22100,37 @@
-   "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
-   "6837963e9a802a65": "Nuvarande mapp",
-   "cf13d3cec58613fb": "Inget projekt",
--  "dbdefddd97dbdbac": "Flytta tråd"
-+  "dbdefddd97dbdbac": "Flytta tråd",
+@@ -22114,5 +22114,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Ny mapp",
@@ -1859,15 +1859,15 @@ index d06fc9d47146dea476d14056ac27903f0c1a86bd..932e8c472c8fa2400ed8121853d37c8d
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index a4f207b2621d058f6f2b3f2c877c0c765aeb8315..3cd82679f93d3837f07613369aee9720af3a721f 100644
+index bab45b2e6cae758e2095bb894339e8d512179da3..7c3428c8a7ca2191d5349dd2920019ba4ab732a0 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20753,5 +20753,37 @@
-   "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
-   "6837963e9a802a65": "当前文件夹",
-   "cf13d3cec58613fb": "无项目",
--  "dbdefddd97dbdbac": "移动会话"
-+  "dbdefddd97dbdbac": "移动会话",
+@@ -20767,5 +20767,37 @@
+         "v": "v"
+       }
+     }
+-  ]
++  ],
 +  "f59693ffa2e05532": "无法创建文件夹。请重试。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新建文件夹",
@@ -1992,7 +1992,7 @@ index 12b86b2f8b45974d52167bbfd008b8cde5f068e9..f886f8bf730d1a28ad033f47ae10d98d
      Effect.gen(function* () {
        const registry = yield* setup;
 diff --git a/packages/client-runtime/src/state/fileMetadata.ts b/packages/client-runtime/src/state/fileMetadata.ts
-index 88bc3f6fc0a2dcc066b17b28446363a38aa4cd99..26535e2b2937d91c4e3b3b098b80c709eac10ad6 100644
+index d199aa3d8578710c10a62e4d2ee9c25a1801229b..afb8987135362823f976361dde55df84c8c15df8 100644
 --- a/packages/client-runtime/src/state/fileMetadata.ts
 +++ b/packages/client-runtime/src/state/fileMetadata.ts
 @@ -80,8 +80,14 @@ export function createFileMetadataAtoms<R, E>(
@@ -2000,17 +2000,17 @@ index 88bc3f6fc0a2dcc066b17b28446363a38aa4cd99..26535e2b2937d91c4e3b3b098b80c709
      Atom.make(0).pipe(Atom.withLabel(`file-metadata-revision:${key}`)),
    );
 -  const revision = (environmentId: EnvironmentId, path: string) =>
--    revisions(JSON.stringify([environmentId, normalizeProjectPathForComparison(path)]));
+-    revisions(JSON.stringify([environmentId, normalizeFileMetadataPath(path)]));
 +  const observedPaths = new Map<EnvironmentId, Set<string>>();
 +  const revision = (environmentId: EnvironmentId, path: string) => {
 +    let paths = observedPaths.get(environmentId);
 +    if (!paths) observedPaths.set(environmentId, (paths = new Set()));
 +    paths.add(path);
 +    if (paths.size > METADATA_CACHE_LIMIT) paths.delete(paths.values().next().value!);
-+    return revisions(JSON.stringify([environmentId, normalizeProjectPathForComparison(path)]));
++    return revisions(JSON.stringify([environmentId, normalizeFileMetadataPath(path)]));
 +  };
    const knownEntry = (session: RpcSession, path: string, now: number) => {
-     const key = normalizeProjectPathForComparison(path);
+     const key = normalizeFileMetadataPath(path);
      const cached = cache.get(session)?.get(key);
 @@ -362,6 +368,10 @@ export function createFileMetadataAtoms<R, E>(
      rememberFile,

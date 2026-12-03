@@ -2342,10 +2342,10 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    );
  }
 diff --git a/apps/web/src/components/Sidebar.browser.test.tsx b/apps/web/src/components/Sidebar.browser.test.tsx
-index fd431d0d55baf64ccf3b49c9651c5d3c2f864ad6..9af53083b71ea64f4ae482fbf180213d6653f417 100644
+index bcea0dffeae23236552d8bf658e56ef7af419def..e6b97253ab13fc0a685290ebfb6114b1412a1fea 100644
 --- a/apps/web/src/components/Sidebar.browser.test.tsx
 +++ b/apps/web/src/components/Sidebar.browser.test.tsx
-@@ -236,7 +236,7 @@ describe("sidebar numbered jumps", () => {
+@@ -237,7 +237,7 @@ describe("sidebar numbered jumps", () => {
      stack.defer(() => __setClientSettingsForTests(previousSettings));
      __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
      using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
@@ -2475,7 +2475,7 @@ index b7407b729bc99d43b009a6796f89979b7b98adce..c5a1c875ab4bb6925ce58269d9d9e897
  
  export function resolveThreadLastVisitedAt(
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 84ed094ca3a711bb7bfb0591f7602e4691e0662c..cd3a1f557c1f2b5a19018a479810eb3c2dbe44c4 100644
+index b1f2f14c67ba943a3f0ab534a0b9b8d3f7c3b235..bf961215ef5a6731d7a43b62be23c3d51e2e8247 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
 @@ -1512,10 +1512,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
@@ -2491,7 +2491,7 @@ index 84ed094ca3a711bb7bfb0591f7602e4691e0662c..cd3a1f557c1f2b5a19018a479810eb3c
        if (label) mapping.set(rowKey, label);
      }
      return mapping;
-@@ -3059,7 +3060,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -3076,7 +3077,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
        if (isInsideKeybindingCapture(event.target)) return;
        const command = resolveShortcutCommand(event, keybindings, {
          platform: navigator.platform,
@@ -4837,7 +4837,7 @@ index 21fb2de7263d1399509203c9ae3fd83566445228..12fa346cd0fd8bad0e154a10afc664d1
      return resolve(msg`Thread: Jump: ${{ n: raw.slice("thread.jump.".length) }}`);
    }
 diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
-index 0745c6053ad6008ec05b57828949f14cffaac597..fe7cea81f340f769272680b18d0808d91de8d9a0 100644
+index 0f7c0e05a8871b3775785e70f7ae5bf9b37c0b12..ffeccc43552ed0fa56b8325d054f76fdf61b6619 100644
 --- a/apps/web/src/components/settings/SettingsPanels.tsx
 +++ b/apps/web/src/components/settings/SettingsPanels.tsx
 @@ -510,6 +510,9 @@ export function useSettingsRestore(onRestored?: () => void) {
@@ -5040,28 +5040,21 @@ index c7f0e9afdc6834ee695e5b82ee3bca7ad395ef45..6e244caa1a505b835aa38401cc1e5910
  
    return {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index e88bc1dfec6eff99fd5f170563fb64b482c3623b..af209a7a85fdfd20c89dae208cb1b684405f017e 100644
+index 1e97fc2d7141969a0e5cdee183e76f2440b55e26..ed0034a46d063d07fe8997410939e34bdfba79f2 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22305,6 +22305,12 @@
-   "6837963e9a802a65": "Aktueller Ordner",
-   "cf13d3cec58613fb": "Kein Projekt",
-   "dbdefddd97dbdbac": "Thread verschieben",
+@@ -22350,5 +22350,20 @@
+   "aba29e77e52bca46": "Löschen",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Neuer Ordner",
-@@ -22336,5 +22342,14 @@
-   "aba29e77e52bca46": "Löschen",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5073,28 +5066,21 @@ index e88bc1dfec6eff99fd5f170563fb64b482c3623b..af209a7a85fdfd20c89dae208cb1b684
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 7179b16d7cfcc85834b1429b08ec9675405b5a47..abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136 100644
+index addc9951a99181b21b4821a9394bfe46371235e7..0c881183ce8b3f4a87c2facdc718be0f84575634 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -21947,6 +21947,12 @@
-   "6837963e9a802a65": "Current folder",
-   "cf13d3cec58613fb": "No project",
-   "dbdefddd97dbdbac": "Move thread",
+@@ -21992,5 +21992,20 @@
+   "aba29e77e52bca46": "Delete",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Could not create folder. Try again.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "New folder",
-@@ -21978,5 +21984,14 @@
-   "aba29e77e52bca46": "Delete",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5106,28 +5092,21 @@ index 7179b16d7cfcc85834b1429b08ec9675405b5a47..abb6ae4c6ef2ab8c5a61321e96f39b47
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index dd2253e8a4d806d41d7e272698461119c5e5151e..d792d42ba37df356a66610029425725b9b06961a 100644
+index 035a15a81435e7ab6e25531c5a851cd2750cf466..08af7a8a2fe3d433fe1d9485b680246d85d52387 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22237,6 +22237,12 @@
-   "6837963e9a802a65": "Carpeta actual",
-   "cf13d3cec58613fb": "Sin proyecto",
-   "dbdefddd97dbdbac": "Mover hilo",
+@@ -22282,5 +22282,20 @@
+   "aba29e77e52bca46": "Eliminar",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nueva carpeta",
-@@ -22268,5 +22274,14 @@
-   "aba29e77e52bca46": "Eliminar",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5139,28 +5118,21 @@ index dd2253e8a4d806d41d7e272698461119c5e5151e..d792d42ba37df356a66610029425725b
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index c6bb1215af6433a3ff66abf3d04dfebe0779eb31..152cabbcf70b6532733c697ba922d6ce0f16069b 100644
+index 91b8355375a6247a6dc7bb5743210d51e3075456..001c8cc3aa1af666280fa2c47813aaa5ae923646 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22346,6 +22346,12 @@
-   "6837963e9a802a65": "Dossier actuel",
-   "cf13d3cec58613fb": "Aucun projet",
-   "dbdefddd97dbdbac": "Déplacer le fil",
+@@ -22391,5 +22391,20 @@
+   "aba29e77e52bca46": "Supprimer",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nouveau dossier",
-@@ -22377,5 +22383,14 @@
-   "aba29e77e52bca46": "Supprimer",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5172,28 +5144,21 @@ index c6bb1215af6433a3ff66abf3d04dfebe0779eb31..152cabbcf70b6532733c697ba922d6ce
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 1b2b3a28e38f9e4f948497e86484ad309a7cac80..b7b40870acc5d4bbebcc648cfc77adad20daaed9 100644
+index eff85c2fa86ed0fecf245f61cb1c0317b6085d4e..3ed58bff2be9a8f26a0a4c54dc998b98c493a670 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21282,6 +21282,12 @@
-   "6837963e9a802a65": "現在のフォルダー",
-   "cf13d3cec58613fb": "プロジェクトなし",
-   "dbdefddd97dbdbac": "スレッドを移動",
+@@ -21329,5 +21329,20 @@
+   "aba29e77e52bca46": "削除",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "新しいフォルダー",
-@@ -21313,5 +21319,14 @@
-   "aba29e77e52bca46": "削除",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5205,28 +5170,21 @@ index 1b2b3a28e38f9e4f948497e86484ad309a7cac80..b7b40870acc5d4bbebcc648cfc77adad
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 12fb02a49228ba44ea13cd66919d92c50b1ed43f..4c88c09345ed62016d3eee14e6959dea8f0016eb 100644
+index ab1addbd6b439fb5abc824d81149c032e7fd59ea..273c89aff4d4fed85f43617ab4b2dbb244ef080a 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21132,6 +21132,12 @@
-   "6837963e9a802a65": "현재 폴더",
-   "cf13d3cec58613fb": "프로젝트 없음",
-   "dbdefddd97dbdbac": "스레드 이동",
+@@ -21178,5 +21178,20 @@
+   "aba29e77e52bca46": "삭제",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "새 폴더",
-@@ -21163,5 +21169,14 @@
-   "aba29e77e52bca46": "삭제",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5238,28 +5196,21 @@ index 12fb02a49228ba44ea13cd66919d92c50b1ed43f..4c88c09345ed62016d3eee14e6959dea
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 80e839f7b3bcae5ab0103e72f2c92e37c46907c3..84c3f4b50c56459713e291069e107d6285d40a75 100644
+index 04d296249da6aaaf8ca10c09d666de964462f785..bc3c675b8119c1d061062f398ea3a89550763c83 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -23845,6 +23845,12 @@
-   "6837963e9a802a65": "Bieżący folder",
-   "cf13d3cec58613fb": "Brak projektu",
-   "dbdefddd97dbdbac": "Przenieś wątek",
+@@ -23890,5 +23890,20 @@
+   "aba29e77e52bca46": "Usuń",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
-   "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
-   "052cfecdebf6081d": "Nowy folder",
-@@ -23876,5 +23882,14 @@
-   "aba29e77e52bca46": "Usuń",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5271,28 +5222,21 @@ index 80e839f7b3bcae5ab0103e72f2c92e37c46907c3..84c3f4b50c56459713e291069e107d62
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 552267f18fa1a9d9d9bcd558a99fdb673177fd66..c05837876190f47d86b7fe37811132d0f8358ddb 100644
+index 7da430db6bdcb6509d735209127899c38bdfa530..2de7612f6d20728b31bba4532ff7aef6cc173da2 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22251,6 +22251,12 @@
-   "6837963e9a802a65": "Pasta atual",
-   "cf13d3cec58613fb": "Nenhum projeto",
-   "dbdefddd97dbdbac": "Mover thread",
+@@ -22296,5 +22296,20 @@
+   "aba29e77e52bca46": "Excluir",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nova pasta",
-@@ -22282,5 +22288,14 @@
-   "aba29e77e52bca46": "Excluir",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5304,28 +5248,21 @@ index 552267f18fa1a9d9d9bcd558a99fdb673177fd66..c05837876190f47d86b7fe37811132d0
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index cb47d272a8bc1eec30d6df65d740198d9d5603e4..d14a947cbe207407e696ac7e5c3a322a52d9c69e 100644
+index 238ce547b2dd037ba91c0cf8a63a02b71a275a21..e78ee73581e6087fa9d80070aef849cf28c4dffe 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23722,6 +23722,12 @@
-   "6837963e9a802a65": "Текущая папка",
-   "cf13d3cec58613fb": "Без проекта",
-   "dbdefddd97dbdbac": "Перенести тред",
+@@ -23767,5 +23767,20 @@
+   "aba29e77e52bca46": "Удалить",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Новая папка",
-@@ -23753,5 +23759,14 @@
-   "aba29e77e52bca46": "Удалить",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5337,28 +5274,21 @@ index cb47d272a8bc1eec30d6df65d740198d9d5603e4..d14a947cbe207407e696ac7e5c3a322a
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 932e8c472c8fa2400ed8121853d37c8d4d62b0b6..4c796c43cd60db17daad36b5a21335414037b0df 100644
+index 94cf42eef5e06148cacf14a5e60c6e0d93e1c0cf..0c448550ff794d77e443431dbadc54cab7dad563 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22101,6 +22101,12 @@
-   "6837963e9a802a65": "Nuvarande mapp",
-   "cf13d3cec58613fb": "Inget projekt",
-   "dbdefddd97dbdbac": "Flytta tråd",
+@@ -22146,5 +22146,20 @@
+   "aba29e77e52bca46": "Ta bort",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Ny mapp",
-@@ -22132,5 +22138,14 @@
-   "aba29e77e52bca46": "Ta bort",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5370,28 +5300,21 @@ index 932e8c472c8fa2400ed8121853d37c8d4d62b0b6..4c796c43cd60db17daad36b5a2133541
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 3cd82679f93d3837f07613369aee9720af3a721f..69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e 100644
+index 7c3428c8a7ca2191d5349dd2920019ba4ab732a0..2fbe099e1d75ee249ae35809d81526f5b0b8af2c 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20754,6 +20754,12 @@
-   "6837963e9a802a65": "当前文件夹",
-   "cf13d3cec58613fb": "无项目",
-   "dbdefddd97dbdbac": "移动会话",
+@@ -20799,5 +20799,20 @@
+   "aba29e77e52bca46": "删除",
+   "8e999a3e77c6d9cc": "New file",
+   "b746ff89419e03ef": "New folder",
+-  "dda0b75fc5854fda": "Delete"
++  "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
 +  "5991df0a19c0945b": "Resize lower pane",
 +  "5e78d2422f5979b4": "Lower workspace pane",
 +  "daab2db0dcbe6764": "Close lower pane",
-   "f59693ffa2e05532": "无法创建文件夹。请重试。",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "新建文件夹",
-@@ -20785,5 +20791,14 @@
-   "aba29e77e52bca46": "删除",
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
 +  "ad6011719534a956": "Choose where new workspace tabs open by default.",
 +  "42de373898dc5629": "Reset where new tabs open",
 +  "abe4f61c7a7c3cba": "Open new tabs in",
@@ -5403,7 +5326,7 @@ index 3cd82679f93d3837f07613369aee9720af3a721f..69121ec12c1085d7ce8e8d5fb0966b5d
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/index.css b/apps/web/src/index.css
-index 349ff34dd54c3026c662fa9b9e87a4998ec814b8..eb00f217c58be6c479d0132a6df8f1cd8f55fed2 100644
+index d1387b3daaa9a7744be6304687bdb1f86922c62c..be9e154b79bb0fb171de5c1b9d9f1aa917e5d74b 100644
 --- a/apps/web/src/index.css
 +++ b/apps/web/src/index.css
 @@ -179,7 +179,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
@@ -5415,7 +5338,7 @@ index 349ff34dd54c3026c662fa9b9e87a4998ec814b8..eb00f217c58be6c479d0132a6df8f1cd
    --font-mono:
      ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
  }
-@@ -1502,6 +1502,97 @@ html[data-theme-token-probe] *::after {
+@@ -1506,6 +1506,97 @@ html[data-theme-token-probe] *::after {
    top: calc(100% + 0.35rem);
  }
  
@@ -7569,11 +7492,11 @@ index cd50b48e71c3603eb72453a5505bc308b91cdf34..a9cc1a4f3e700320707097bf58a8c067
          const { activeThread, activeDraftThread } = readThreadContext();
          const environmentId = scratch.scratchEnvironmentId(
 diff --git a/apps/web/test/fakeEnvironment.ts b/apps/web/test/fakeEnvironment.ts
-index a2272c1354beca39ca4cf9d9e68359fb5255213e..1a1f46d716201d6767ee0d163e919457699614b3 100644
+index b0fcca73bbeb1e14c66e93e4240f3e48698ccfe8..12850d6bddf0e56dce40149c70d69ce73ed8bfe0 100644
 --- a/apps/web/test/fakeEnvironment.ts
 +++ b/apps/web/test/fakeEnvironment.ts
-@@ -439,6 +439,19 @@ let pendingAssetUrls: Array<Deferred.Deferred<AssetCreateUrlResult>> = [];
- let sequence = 1;
+@@ -452,6 +452,19 @@ const subscribeConfig = () =>
+   );
  let vcsStatusSubscriber: Queue.Queue<VcsStatusStreamEvent> | null = null;
  
 +function shellSnapshot(): OrchestrationV2ShellStreamItem {
@@ -7592,7 +7515,7 @@ index a2272c1354beca39ca4cf9d9e68359fb5255213e..1a1f46d716201d6767ee0d163e919457
  const subscribe = <A>(first: ReadonlyArray<A>, register?: (queue: Queue.Queue<A>) => () => void) =>
    Stream.unwrap(
      Effect.gen(function* () {
-@@ -497,19 +510,7 @@ const handlers: Record<string, (input: never) => unknown> = {
+@@ -510,19 +523,7 @@ const handlers: Record<string, (input: never) => unknown> = {
      }),
    [ORCHESTRATION_V2_WS_METHODS.subscribeShell]: () =>
      subscribe<OrchestrationV2ShellStreamItem>(
@@ -7613,7 +7536,7 @@ index a2272c1354beca39ca4cf9d9e68359fb5255213e..1a1f46d716201d6767ee0d163e919457
        (queue) => {
          shellSubscriber = queue;
          return () => {
-@@ -728,6 +729,23 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
+@@ -754,6 +755,23 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
    };
  }
  
