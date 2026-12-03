@@ -18,6 +18,8 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import {
   hostRightPanel,
   selectActiveRightPanelSurface,
+  selectThreadRightPanelState,
+  surfacePlacementOf,
   useRightPanelStore,
 } from "~/rightPanelStore";
 import {
@@ -200,6 +202,27 @@ describe("openPreviewSession", () => {
 });
 
 describe("openUrlInPreview from a link", () => {
+  it.each([
+    ["panel", "sidebar"],
+    ["main", "main"],
+  ] as const)(
+    "uses %s for a link opened in the app without a chosen pane",
+    async (target, pane) => {
+      __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, "gcode.tabOpenTarget": target });
+      await openUrlInPreview({
+        openPreview: async () => AsyncResult.success(snapshot),
+        threadRef,
+        url: "https://t3.chat/",
+      });
+      const thread = selectThreadRightPanelState(
+        useRightPanelStore.getState().byThreadKey,
+        threadRef,
+      );
+      expect(thread.surfaces).toHaveLength(1);
+      expect(surfacePlacementOf(thread, `browser:${snapshot.tabId}`)).toBe(pane);
+    },
+  );
+
   it.each(["link", "file"] as const)(
     "opens a side chat's %s in the parent's browser panel after the pane unmounts",
     async (entryPoint) => {
@@ -240,6 +263,25 @@ describe("openUrlInPreview from a link", () => {
       ).toBe("preview");
     },
   );
+
+  it("opens a foreground browser link in its source pane without changing the sidebar", async () => {
+    useRightPanelStore.getState().open(threadRef, "diff");
+
+    await openUrlInPreview({
+      openPreview: async () => AsyncResult.success(snapshot),
+      threadRef,
+      url: "https://t3.chat/",
+      placement: "main",
+    });
+
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef),
+    ).toMatchObject({
+      activeSurfaceId: "diff",
+      mainActiveSurfaceId: `browser:${snapshot.tabId}`,
+      mainSurfaceIds: [`browser:${snapshot.tabId}`],
+    });
+  });
 
   // regression: #16961 a background link open switched the active preview tab
   it("keeps the current tab active for a background open", async () => {
