@@ -586,7 +586,13 @@ function SurfaceLauncher(
           "flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 pb-(--workspace-topbar-height)",
       )}
     >
-      <div className={cn(inPopover ? "w-48 max-w-full p-1" : "w-full max-w-xs py-6")}>
+      <div
+        className={
+          inPopover
+            ? cn("max-w-full p-1", props.onSplitWorkspaceBelow ? "w-56" : "w-48")
+            : "w-full max-w-xs py-6"
+        }
+      >
         {!inPopover ? (
           <h3 className="mb-3 text-center font-medium text-foreground text-sm">
             <T>Open a surface</T>
