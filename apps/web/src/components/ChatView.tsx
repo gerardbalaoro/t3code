@@ -4,7 +4,7 @@ import {
 } from "../lib/surfaceTabShortcuts";
 import { m } from "../i18n/messages";
 import { Button } from "./ui/button";
-import { PanelBottomIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
@@ -4005,6 +4005,7 @@ export default function ChatView(props: ChatViewProps) {
         key={activeThreadKey}
         handleNewSurfaceShortcut={handleMainNewSurfaceShortcut}
         threadTab={chatHeader(pinnedThreadTab)}
+        onSplitWorkspaceBelow={splitOpen ? undefined : () => setOpenSplitThreadKey(activeThreadKey)}
         surfaces={mainSurfaces}
         environmentId={activeThreadRef.environmentId}
         activeSurfaceId={mainSurface?.id ?? null}
@@ -4087,18 +4088,6 @@ export default function ChatView(props: ChatViewProps) {
             {surfaceTabStrip ? (
               <div className={cn("flex h-full min-w-0 flex-1", rightPanelOpen ? "mr-16" : "mr-28")}>
                 {surfaceTabStrip}
-                {!splitOpen && (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    className="my-auto shrink-0"
-                    aria-label={gt`Split workspace below`}
-                    title={gt`Split workspace below`}
-                    onClick={() => setOpenSplitThreadKey(activeThreadKey)}
-                  >
-                    <PanelBottomIcon />
-                  </Button>
-                )}
               </div>
             ) : (
               chatHeader()

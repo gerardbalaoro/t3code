@@ -56,6 +56,7 @@ import {
   Files,
   Globe2,
   MessagesSquare,
+  PanelBottomIcon,
   Plus,
   TerminalSquare,
   Volume2Icon,
@@ -182,6 +183,7 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  onSplitWorkspaceBelow?: (() => void) | undefined;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -314,13 +316,13 @@ type SurfaceShortcutEvent = Pick<
   Partial<Pick<KeyboardEvent, "code" | "getModifierState">>;
 
 export function surfaceShortcutActionForKey<
-  const Action extends { available: boolean; shortcut: string },
+  const Action extends { available: boolean; shortcut: string | null },
 >(actions: readonly Action[], event: SurfaceShortcutEvent): Action | null {
   if (event.defaultPrevented || event.isComposing) return null;
   if (event.metaKey || event.ctrlKey || event.altKey) return null;
   const key = surfaceShortcutKey(event);
   return (
-    actions.find((action) => action.available && action.shortcut.toLowerCase() === key) ?? null
+    actions.find((action) => action.available && action.shortcut?.toLowerCase() === key) ?? null
   );
 }
 
@@ -373,6 +375,7 @@ export interface SurfaceLauncherProps {
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  onSplitWorkspaceBelow?: (() => void) | undefined;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -473,6 +476,17 @@ function SurfaceLauncher(
             disabledReason:
               props.sideChatDisabledReason ?? messages(SURFACE_UNAVAILABLE_HINTS.sideChat),
             onClick: opened(props.onAddSideChat),
+          },
+        ]
+      : []),
+    ...(props.onSplitWorkspaceBelow
+      ? [
+          {
+            label: msg("Split workspace below"),
+            icon: PanelBottomIcon,
+            shortcut: null,
+            available: true as const,
+            onClick: opened(props.onSplitWorkspaceBelow),
           },
         ]
       : []),
@@ -610,7 +624,7 @@ function SurfaceLauncher(
                   >
                     {messages(action.label)}
                   </span>
-                  <Shortcut>{action.shortcut}</Shortcut>
+                  {action.shortcut ? <Shortcut>{action.shortcut}</Shortcut> : null}
                 </button>
                 {action.label === "Browser" && props.browserProfiles.length > 1 ? (
                   <Menu>
@@ -1518,7 +1532,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ]
       : []),
   ] as const;
-  const canAddSurface = addSurfaceActions.some((action) => action.available);
+  const canAddSurface =
+    props.onSplitWorkspaceBelow !== undefined ||
+    addSurfaceActions.some((action) => action.available);
 
   if ((props.open === false || !canAddSurface) && addSurfaceMenuOpen) setAddSurfaceMenuOpen(false);
 

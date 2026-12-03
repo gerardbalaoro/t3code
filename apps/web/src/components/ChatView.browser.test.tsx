@@ -1197,7 +1197,19 @@ it("keeps the chat, lower pane and sidebar visible together", async () => {
   await router.load();
   await using _app = await render(<AppRoot router={router} />, { router: false });
 
-  await page.getByRole("button", { name: "Split workspace below" }).click();
+  const splitAction = page.getByRole("button", { name: "Split workspace below" });
+  const mainTabMenu = page.getByRole("button", { name: "Open a surface", exact: true }).first();
+  const openSplit = async () => {
+    await expect.element(splitAction).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Toggle terminal drawer" }))
+      .toBeVisible();
+    await expect.element(mainTabMenu).toBeVisible();
+    expect(mainTabMenu.element().closest("[data-chat-header]")).not.toBeNull();
+    await mainTabMenu.click();
+    await splitAction.click();
+  };
+  await openSplit();
   const lowerPane = page.getByRole("region", { name: "Lower workspace pane" });
   await lowerPane.getByRole("button", { name: /^Files/ }).click();
   await expect.element(lowerPane.getByRole("button", { name: "Files", exact: true })).toBeVisible();
@@ -1212,6 +1224,11 @@ it("keeps the chat, lower pane and sidebar visible together", async () => {
   await splitter.element().focus();
   await userEvent.keyboard("{ArrowUp}");
   await expect.element(splitter).toHaveAttribute("aria-valuenow", "41");
+
+  await lowerPane.getByRole("button", { name: "Close lower pane" }).click();
+  await expect.element(lowerPane).not.toBeInTheDocument();
+  await openSplit();
+  await expect.element(lowerPane).toBeVisible();
 });
 
 it("keeps full-width and sidebar surfaces independent of the thread and each other", async () => {
