@@ -1061,9 +1061,39 @@ index 04f3d61717df393f5f523a4124ee05b855c2b88c..6ad2ca9416ffa796c705a8287f420cf4
      }
    }
 diff --git a/apps/desktop/src/app/DesktopAppIdentity.test.ts b/apps/desktop/src/app/DesktopAppIdentity.test.ts
-index 74d134c0b1001988c168f07fb729bdc16b03c09a..cd62bf2ec6242bf0a889c9be3bb971fdbfd41f55 100644
+index 74d134c0b1001988c168f07fb729bdc16b03c09a..9285a0e22ab24ca1a02f849359a7feeab65a70d6 100644
 --- a/apps/desktop/src/app/DesktopAppIdentity.test.ts
 +++ b/apps/desktop/src/app/DesktopAppIdentity.test.ts
+@@ -148,25 +148,25 @@ const withIdentity = <A, E, R>(
+ };
+ 
+ describe("DesktopAppIdentity", () => {
+-  it.effect("isolates the V2 profile even when the legacy V1 profile exists", () =>
++  it.effect("uses a G Code profile even when T3 Code has a profile", () =>
+     withIdentity(
+       Effect.gen(function* () {
+         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+         const userDataPath = yield* identity.resolveUserDataPath;
+ 
+-        assert.equal(userDataPath, "/Users/alice/Library/Application Support/t3code-v2");
++        assert.equal(userDataPath, "/Users/alice/Library/Application Support/gcode-v2");
+       }),
+       { legacyPathExists: true },
+     ),
+   );
+ 
+-  it.effect("keeps using the legacy development profile", () =>
++  it.effect("uses a separate G Code development profile", () =>
+     withIdentity(
+       Effect.gen(function* () {
+         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+         assert.equal(
+           yield* identity.resolveUserDataPath,
+-          "/Users/alice/Library/Application Support/T3 Code (Dev)",
++          "/Users/alice/Library/Application Support/gcode-dev",
+         );
+       }),
+       {
 @@ -177,7 +177,7 @@ describe("DesktopAppIdentity", () => {
    );
  
@@ -1129,6 +1159,75 @@ index 5fd6983c666822ed5effd50ab8c9e75a3bfde165..38c3f437324fc32b7e5956a9a92ef988
      });
  
      if (environment.platform === "win32") {
+diff --git a/apps/desktop/src/app/DesktopClerk.test.ts b/apps/desktop/src/app/DesktopClerk.test.ts
+index c17cb00869a3b62e54c4aa21ef8e1b3253d1bcc1..c5bb96df22e637c16cf700e939a081424f30d356 100644
+--- a/apps/desktop/src/app/DesktopClerk.test.ts
++++ b/apps/desktop/src/app/DesktopClerk.test.ts
+@@ -68,6 +68,8 @@ const layerDesktopClerk = (
+ ) => {
+   const environment = DesktopEnvironment.DesktopEnvironment.of({
+     stateDir,
++    desktopCredentialDir:
++      platform === "darwin" ? NodePath.join(stateDir, "gcode-desktop") : stateDir,
+     isDevelopment,
+     appDataDirectory: "/tmp/app-data",
+     platform,
+@@ -123,7 +125,7 @@ describe("DesktopClerk", () => {
+       name: "packaged macOS",
+       isDevelopment: false,
+       platform: "darwin" as const,
+-      userData: "/tmp/app-data/t3code-v2",
++      userData: "/tmp/app-data/gcode-v2",
+     },
+     {
+       name: "packaged Linux",
+@@ -169,7 +171,14 @@ describe("DesktopClerk", () => {
+         "createClerkBridge",
+       ]);
+       assert.deepEqual(storageMock.mock.calls, [
+-        [{ path: NodePath.join(NodePath.resolve(clerkStateDir), "clerk") }],
++        [
++          {
++            path: NodePath.join(
++              NodePath.resolve(clerkStateDir),
++              ...(platform === "darwin" ? ["gcode-desktop", "clerk"] : ["clerk"]),
++            ),
++          },
++        ],
+       ]);
+       assert.strictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
+     },
+@@ -181,7 +190,7 @@ describe("DesktopClerk", () => {
+ 
+     return Effect.sync(() => {
+       assert.deepEqual(storageMock.mock.calls, [
+-        [{ path: NodePath.resolve("relative-state", "clerk") }],
++        [{ path: NodePath.resolve("relative-state", "gcode-desktop", "clerk") }],
+       ]);
+     }).pipe(
+       Effect.provide(
+@@ -300,7 +309,7 @@ describe("DesktopClerk", () => {
+ 
+         assert.isTrue(Exit.hasInterrupts(exit));
+         assert.deepEqual(events, [
+-          "setPath:userData:/tmp/app-data/t3code-v2",
++          `setPath:userData:/tmp/app-data/${platform === "darwin" ? "gcode-v2" : "t3code-v2"}`,
+           "requestSingleInstanceLock",
+           "quit",
+         ]);
+diff --git a/apps/desktop/src/app/DesktopClerk.ts b/apps/desktop/src/app/DesktopClerk.ts
+index e84dea47208e950afef1beb2a83077acaa850fb8..3d6e8406da39a4c682a7edb44278eea362ba8c10 100644
+--- a/apps/desktop/src/app/DesktopClerk.ts
++++ b/apps/desktop/src/app/DesktopClerk.ts
+@@ -140,7 +140,7 @@ export const make = Effect.gen(function* () {
+     Effect.try({
+       try: () =>
+         createDesktopClerkBridge(
+-          path.resolve(environment.stateDir, "clerk"),
++          path.resolve(environment.desktopCredentialDir, "clerk"),
+           environment.isDevelopment,
+         ),
+       catch: (cause) =>
 diff --git a/apps/desktop/src/app/DesktopCliCommand.test.ts b/apps/desktop/src/app/DesktopCliCommand.test.ts
 index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a09ade4fba 100644
 --- a/apps/desktop/src/app/DesktopCliCommand.test.ts
@@ -1713,6 +1812,131 @@ index 86b39f9954615c5116d0076028e1622b68396bbc..9407ca92b04de53df931d403b7fcbdaf
          Effect.as(Option.none<string>()),
        ),
      ),
+diff --git a/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts b/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
+index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2c426af12 100644
+--- a/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
++++ b/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
+@@ -111,14 +111,26 @@ describe("DesktopConnectionCatalogStore", () => {
+   const emptyCatalog =
+     '{"schemaVersion":1,"targets":[],"profiles":[],"credentials":[],"remoteDpopTokens":[],"disabledEnvironmentIds":[]}';
+ 
+-  it.effect("persists and reads an encrypted connection catalog", () =>
++  it.effect("persists a G Code catalog alongside the existing T3 Code catalog on macOS", () =>
+     withStore(
+       Effect.gen(function* () {
++        const path = yield* Path.Path;
++        const fileSystem = yield* FileSystem.FileSystem;
++        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
+-        const catalog = '{"schemaVersion":1,"targets":[]}';
++        const upstreamCatalogPath = path.join(environment.stateDir, "connection-catalog.json");
++        const upstreamCatalog = JSON.stringify({
++          version: 1,
++          encryptedCatalog: Base64.encode(textEncoder.encode(`encrypted:${emptyCatalog}`)),
++        });
++        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.writeFileString(upstreamCatalogPath, upstreamCatalog);
+ 
++        const catalog = '{"schemaVersion":1,"targets":[]}';
++        assert.deepStrictEqual(yield* store.get, Option.none());
+         assert.isTrue(yield* store.set(catalog));
+         assert.deepStrictEqual(yield* store.get, Option.some(catalog));
++        assert.equal(yield* fileSystem.readFileString(upstreamCatalogPath), upstreamCatalog);
+       }),
+     ),
+   );
+@@ -173,7 +185,7 @@ describe("DesktopConnectionCatalogStore", () => {
+             lastConnectedAt: null,
+           },
+         ];
+-        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
+         yield* fileSystem.writeFileString(
+           environment.savedEnvironmentRegistryPath,
+           yield* encodeLegacySavedEnvironments({
+@@ -258,8 +270,8 @@ describe("DesktopConnectionCatalogStore", () => {
+         const environment = yield* DesktopEnvironment.DesktopEnvironment;
+         const fileSystem = yield* FileSystem.FileSystem;
+         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
+-        const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
+-        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        const catalogPath = path.join(environment.desktopCredentialDir, "connection-catalog.json");
++        yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
+         yield* fileSystem.writeFileString(catalogPath, "{not-json");
+ 
+         const error = yield* store.get.pipe(Effect.flip);
+@@ -285,7 +297,7 @@ describe("DesktopConnectionCatalogStore", () => {
+       const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
+         Effect.provide(layerFor(baseDir, true, key)),
+       );
+-      const stateDir = path.join(baseDir, "userdata");
++      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
+       const catalogPath = path.join(stateDir, "connection-catalog.json");
+       assert.isTrue(yield* store.set('{"schemaVersion":1,"targets":[]}'));
+       const original = yield* fileSystem.readFileString(catalogPath);
+@@ -327,7 +339,7 @@ describe("DesktopConnectionCatalogStore", () => {
+         Effect.provide(layerFor(baseDir, true, key)),
+       );
+       assert.isTrue(yield* writer.set(emptyCatalog));
+-      const stateDir = path.join(baseDir, "userdata");
++      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
+       const catalogPath = path.join(stateDir, "connection-catalog.json");
+       const original = yield* fileSystem.readFileString(catalogPath);
+       const readerKey = yield* Ref.make("regenerated-key");
+@@ -380,7 +392,12 @@ describe("DesktopConnectionCatalogStore", () => {
+       const writable = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
+         Effect.provide(layerFor(baseDir, true, key)),
+       );
+-      const catalogPath = path.join(baseDir, "userdata", "connection-catalog.json");
++      const catalogPath = path.join(
++        baseDir,
++        "userdata",
++        "gcode-desktop",
++        "connection-catalog.json",
++      );
+       assert.isTrue(yield* writable.set('{"schemaVersion":1,"targets":[]}'));
+       const original = yield* fileSystem.readFileString(catalogPath);
+       const writeFailure = (method: string) =>
+@@ -449,7 +466,7 @@ describe("DesktopConnectionCatalogStore", () => {
+         const environment = yield* DesktopEnvironment.DesktopEnvironment;
+         const fileSystem = yield* FileSystem.FileSystem;
+         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
+-        const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
++        const catalogPath = path.join(environment.desktopCredentialDir, "connection-catalog.json");
+         assert.isTrue(
+           yield* store.set(
+             '{"schemaVersion":1,"targets":[{"_tag":"FutureConnectionTarget","environmentId":"remote"}],"profiles":[],"credentials":[],"remoteDpopTokens":[],"disabledEnvironmentIds":[]}',
+@@ -460,7 +477,7 @@ describe("DesktopConnectionCatalogStore", () => {
+         yield* store.get;
+         assert.isTrue(yield* store.set(emptyCatalog));
+ 
+-        assert.isNotEmpty(yield* savedFilesHolding(environment.stateDir, original));
++        assert.isNotEmpty(yield* savedFilesHolding(environment.desktopCredentialDir, original));
+       }),
+     ),
+   );
+@@ -476,7 +493,7 @@ describe("DesktopConnectionCatalogStore", () => {
+       const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
+         Effect.provide(layerFor(baseDir, true, key)),
+       );
+-      const stateDir = path.join(baseDir, "userdata");
++      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
+       const catalogPath = path.join(stateDir, "connection-catalog.json");
+       assert.isTrue(yield* store.set(emptyCatalog));
+       const original = JSON.stringify(
+diff --git a/apps/desktop/src/app/DesktopConnectionCatalogStore.ts b/apps/desktop/src/app/DesktopConnectionCatalogStore.ts
+index c394cf9c08d2c7b6352af7b770ca8acc7905931d..0db49cbeb7a25d22997f98d174bf786dced86fc8 100644
+--- a/apps/desktop/src/app/DesktopConnectionCatalogStore.ts
++++ b/apps/desktop/src/app/DesktopConnectionCatalogStore.ts
+@@ -377,7 +377,7 @@ export const make = Effect.gen(function* () {
+   const safeStorage = yield* ElectronSafeStorage.ElectronSafeStorage;
+   const random = yield* SecureRandom.SecureRandom;
+   const savedEnvironments = yield* DesktopSavedEnvironments.DesktopSavedEnvironments;
+-  const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
++  const catalogPath = path.join(environment.desktopCredentialDir, "connection-catalog.json");
+   const encryptionAvailable = safeStorage.isEncryptionAvailable.pipe(
+     Effect.mapError(
+       (cause) =>
 diff --git a/apps/desktop/src/app/DesktopEarlyElectronStartup.ts b/apps/desktop/src/app/DesktopEarlyElectronStartup.ts
 index 3c571bcf02b1f6fa550e23bbe143344bb7b09ea9..450d142ecdebb40863c494c3985f001e5b7a9aa1 100644
 --- a/apps/desktop/src/app/DesktopEarlyElectronStartup.ts
@@ -1729,10 +1953,18 @@ index 3c571bcf02b1f6fa550e23bbe143344bb7b09ea9..450d142ecdebb40863c494c3985f001e
  const trimNonEmpty = (value: string | undefined): string | null => {
    const trimmed = value?.trim();
 diff --git a/apps/desktop/src/app/DesktopEnvironment.ts b/apps/desktop/src/app/DesktopEnvironment.ts
-index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e05d7d549c 100644
+index d012b5afe6f345f95bcd352f007e30dd00cf76d7..578b633d1a548c10d92c10a59321766db5cc049b 100644
 --- a/apps/desktop/src/app/DesktopEnvironment.ts
 +++ b/apps/desktop/src/app/DesktopEnvironment.ts
-@@ -86,7 +86,7 @@ export class DesktopEnvironment extends Context.Service<
+@@ -46,6 +46,7 @@ export class DesktopEnvironment extends Context.Service<
+     readonly appDataDirectory: string;
+     readonly baseDir: string;
+     readonly stateDir: string;
++    readonly desktopCredentialDir: string;
+     readonly desktopSettingsPath: string;
+     readonly clientSettingsPath: string;
+     readonly savedEnvironmentRegistryPath: string;
+@@ -86,7 +87,7 @@ export class DesktopEnvironment extends Context.Service<
    }
  >()("@t3tools/desktop/app/DesktopEnvironment") {}
  
@@ -1741,7 +1973,7 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e0
  
  function resolveDesktopAppStageLabel(input: {
    readonly isDevelopment: boolean;
-@@ -96,7 +96,7 @@ function resolveDesktopAppStageLabel(input: {
+@@ -96,7 +97,7 @@ function resolveDesktopAppStageLabel(input: {
      return "Dev";
    }
  
@@ -1750,7 +1982,7 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e0
  }
  
  export function resolveDesktopAppBranding(input: {
-@@ -107,7 +107,7 @@ export function resolveDesktopAppBranding(input: {
+@@ -107,7 +108,7 @@ export function resolveDesktopAppBranding(input: {
    return {
      baseName: APP_BASE_NAME,
      stageLabel,
@@ -1759,7 +1991,29 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e0
    };
  }
  
-@@ -230,7 +230,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
+@@ -179,6 +180,9 @@ const make = Effect.fn("desktop.environment.make")(function* (
+     joinPath: path.join,
+     t3Home: config.t3Home,
+   });
++  // G Code and T3 Code share server state but use separate Keychain keys.
++  const desktopCredentialDir =
++    input.platform === "darwin" ? path.join(stateDir, "gcode-desktop") : stateDir;
+   const linuxApplicationsDir = path.join(
+     Option.getOrElse(config.xdgDataHome, () => path.join(homeDirectory, ".local", "share")),
+     "applications",
+@@ -199,9 +203,10 @@ const make = Effect.fn("desktop.environment.make")(function* (
+     appDataDirectory,
+     baseDir,
+     stateDir,
++    desktopCredentialDir,
+     desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
+     clientSettingsPath: path.join(stateDir, "client-settings.json"),
+-    savedEnvironmentRegistryPath: path.join(stateDir, "saved-environments.json"),
++    savedEnvironmentRegistryPath: path.join(desktopCredentialDir, "saved-environments.json"),
+     serverSettingsPath: path.join(stateDir, "settings.json"),
+     logDir: path.join(stateDir, "logs"),
+     browserArtifactsDir: path.join(stateDir, "browser-artifacts"),
+@@ -230,7 +235,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
      branding,
      displayName,
      appUserModelId: Option.getOrElse(config.appUserModelIdOverride, () =>
@@ -1768,6 +2022,20 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..4c8b603f6d9c3d4507875c998dc496e0
      ),
      linuxDesktopEntryName: resolveLinuxDesktopEntryName(isDevelopment),
      linuxApplicationsDir,
+diff --git a/apps/desktop/src/app/DesktopLegacyLocalStorage.ts b/apps/desktop/src/app/DesktopLegacyLocalStorage.ts
+index 90043d9398a2c6df91fd23d4ecc10f81c0ce1bee..e1ca7e59163ff1bd6dacc47e497f4cc3a303e070 100644
+--- a/apps/desktop/src/app/DesktopLegacyLocalStorage.ts
++++ b/apps/desktop/src/app/DesktopLegacyLocalStorage.ts
+@@ -72,7 +72,8 @@ const make = Effect.gen(function* () {
+   });
+ 
+   const load = Effect.fn("desktop.legacyLocalStorage.load")(function* (userDataPath: string) {
+-    if (environment.isDevelopment) return;
++    // The old macOS profile is shared with T3 Code and can contain sign-in state.
++    if (environment.isDevelopment || environment.platform === "darwin") return;
+     const marker = path.join(userDataPath, MARKER_FILE_NAME);
+     if (yield* fs.exists(marker).pipe(Effect.orElseSucceed(() => true))) return;
+     yield* Ref.set(markerPath, Option.some(marker));
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f2f659edd 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
@@ -1931,6 +2199,20 @@ index cfd2be6ecd56698af63651b6816771e6b3fe93d3..bc072556c55cb91509146e1c328ee418
            autoHideMenuBar: true,
            backgroundColor: shouldUseDarkColors ? "#000000" : "#ffffff",
            webPreferences: {
+diff --git a/apps/desktop/src/app/DesktopUserData.ts b/apps/desktop/src/app/DesktopUserData.ts
+index 0124aa72e0ad5e6bd05ea4a5b8bdfda861d9fffb..246d7219cf524569f44348a762e3ea773855399e 100644
+--- a/apps/desktop/src/app/DesktopUserData.ts
++++ b/apps/desktop/src/app/DesktopUserData.ts
+@@ -39,6 +39,9 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
+   }) {
+     const fs = yield* FileSystem.FileSystem;
+     const path = yield* Path.Path;
++    if (input.platform === "darwin") {
++      return path.join(input.appDataDirectory, input.isDevelopment ? "gcode-dev" : "gcode-v2");
++    }
+     const names = input.isDevelopment
+       ? { current: "t3code-dev", legacy: "T3 Code (Dev)" }
+       : { current: "t3code-v2", legacy: "T3 Code (Alpha)" };
 diff --git a/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts b/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts
 index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..26c3326bf7da37cc756978a157c85fd164a68a14 100644
 --- a/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts
@@ -4506,6 +4788,28 @@ index a5d87e5d69bab280af44c2eed3d663e64f4cd45f..b7f28fb41102f33721374a584879a328
                                ),
                              ),
                            },
+diff --git a/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts b/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts
+index 7be39dbe1562d26af531f2ebbb7fd90b64ccf476..93318cde2b44df5c74cbe08b9f191b9ba309178a 100644
+--- a/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts
++++ b/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts
+@@ -45,7 +45,7 @@ const encodeSavedEnvironmentRegistryDocumentProbe = Schema.encodeEffect(
+ const seedSavedEnvironmentRegistry = Effect.fn(function* (encryptedBearerToken?: string) {
+   const environment = yield* DesktopEnvironment.DesktopEnvironment;
+   const fileSystem = yield* FileSystem.FileSystem;
+-  yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++  yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
+   const encoded = yield* encodeSavedEnvironmentRegistryDocumentProbe({
+     version: 1,
+     records: [
+@@ -159,7 +159,7 @@ describe("DesktopSavedEnvironments", () => {
+         const environment = yield* DesktopEnvironment.DesktopEnvironment;
+         const fileSystem = yield* FileSystem.FileSystem;
+         const savedEnvironments = yield* DesktopSavedEnvironments.DesktopSavedEnvironments;
+-        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
+         yield* fileSystem.writeFileString(
+           environment.savedEnvironmentRegistryPath,
+           `{
 diff --git a/apps/desktop/src/snapShot/DesktopSnapShot.ts b/apps/desktop/src/snapShot/DesktopSnapShot.ts
 index b3d75754b676f245384ce8246f8a02aa9ba1edcd..c40fbdc1cc797ab1e9a76c4017353c2fd72870f2 100644
 --- a/apps/desktop/src/snapShot/DesktopSnapShot.ts
@@ -77130,7 +77434,7 @@ index 5a2de9a55f05236223563cd6a4e4e1ffdb6cd7a4..bd2f7e145d89fb20780f0f50e1f39708
              : m(msg("The relay client is still unavailable after installation.")),
        });
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 0cb59981813e1a3029c9d114c577407b84ad0e30..0e1dfdd6a82ca2d12bbe1d3e1e82e11f53d4cf34 100644
+index 2f78c97cf10981eebdd07aab0270189c43c48e6e..dd544a2b2577837df8186dba605aaef7924fcf65 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -3379,7 +3379,7 @@ export default function ChatView(props: ChatViewProps) {
