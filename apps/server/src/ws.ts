@@ -92,6 +92,8 @@ import {
   ProjectSearchContentsError,
   ProjectSearchEntriesError,
   ProjectWriteFileError,
+  ProjectEntryMutationError,
+  ProjectCreateFileError,
   ProjectMutationError,
   ProviderUploadFeedbackError,
   ProviderSetupError,
@@ -750,6 +752,30 @@ function projectFileFailureContext(
     default:
       return unexpectedCompatibilityError(error);
   }
+}
+
+function projectCreateFailure(
+  input: Pick<ProjectCreateFileError, "cwd" | "relativePath">,
+  cause:
+    | WorkspaceFileSystem.WorkspaceFileCreationError
+    | WorkspaceFileSystem.WorkspaceFileSystemError
+    | WorkspacePaths.WorkspacePathOutsideRootError
+    | KnownWorkspaces.UnknownWorkspaceError,
+) {
+  return new ProjectCreateFileError({
+    ...input,
+    reason:
+      cause._tag === "WorkspaceFileCreationError"
+        ? cause.reason
+        : cause._tag === "UnknownWorkspaceError"
+          ? "unknown_workspace"
+          : cause._tag === "WorkspacePathOutsideRootError" ||
+              cause._tag === "WorkspaceFilePathEscapeError"
+            ? "invalid_path"
+            : "operation_failed",
+    message: cause.message,
+    cause,
+  });
 }
 
 const PROVIDER_STATUS_DEBOUNCE_MS = 200;
@@ -2011,6 +2037,9 @@ export const layerWsRpc = (
           shellThreadFamilies: true,
           threadLinkMetadata: true,
           shellOlderSettled: true,
+          workspaceFileCreation: true,
+          workspaceDirectoryCreation: true,
+          workspaceEntryMutations: true,
           threadResumeCompletionMarker: true,
           threadSnapshotPagination: true,
           threadFind: true,
@@ -3302,6 +3331,54 @@ export const layerWsRpc = (
                 }),
             ),
           ),
+        [WS_METHODS.projectsRenameEntry]: (input) =>
+          workspaceFileSystem.renameEntry(input).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ProjectEntryMutationError({
+                  ...input,
+                  reason:
+                    cause._tag === "WorkspaceEntryMutationError"
+                      ? cause.reason
+                      : cause._tag === "UnknownWorkspaceError"
+                        ? "unknown_workspace"
+                        : cause._tag === "WorkspacePathOutsideRootError" ||
+                            cause._tag === "WorkspaceFilePathEscapeError"
+                          ? "invalid_path"
+                          : "operation_failed",
+                  message: cause.message,
+                  cause,
+                }),
+            ),
+          ),
+        [WS_METHODS.projectsDeleteEntry]: (input) =>
+          workspaceFileSystem.deleteEntry(input).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ProjectEntryMutationError({
+                  ...input,
+                  reason:
+                    cause._tag === "WorkspaceEntryMutationError"
+                      ? cause.reason
+                      : cause._tag === "UnknownWorkspaceError"
+                        ? "unknown_workspace"
+                        : cause._tag === "WorkspacePathOutsideRootError" ||
+                            cause._tag === "WorkspaceFilePathEscapeError"
+                          ? "invalid_path"
+                          : "operation_failed",
+                  message: cause.message,
+                  cause,
+                }),
+            ),
+          ),
+        [WS_METHODS.projectsCreateFile]: (input) =>
+          workspaceFileSystem
+            .createFile(input)
+            .pipe(Effect.mapError((cause) => projectCreateFailure(input, cause))),
+        [WS_METHODS.projectsCreateDirectory]: (input) =>
+          workspaceFileSystem
+            .createDirectory(input)
+            .pipe(Effect.mapError((cause) => projectCreateFailure(input, cause))),
         [WS_METHODS.projectsWriteFile]: (input) =>
           workspaceFileSystem.writeFile(input).pipe(
             Effect.mapError(

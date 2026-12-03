@@ -14,7 +14,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
-import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useAtomValue } from "@effect/atom-react";
+import { type MouseEvent, type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
@@ -52,6 +53,10 @@ import { useProjectPathSearch } from "~/state/queries";
 import { isMacPlatform } from "~/lib/utils";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { projectEnvironment } from "~/state/projects";
+import { serverEnvironment } from "~/state/server";
+import { EntryMutationDialog } from "./EntryMutationDialog";
+import { CreateEntryDialog } from "./CreateEntryDialog";
 
 interface FileBrowserPanelProps {
   environmentId: EnvironmentId;
@@ -61,6 +66,8 @@ interface FileBrowserPanelProps {
   selectedPathRevealId: number;
   onOpenFile: (relativePath: string) => void;
   onOpenFilePreview?: (relativePath: string) => void;
+  onClearSelection?: (() => void) | undefined;
+  selectedFilePending?: boolean;
   /** Host-folder entries use absolute paths. Avoid full traversal: disable expand-all and search only
    * loaded folders. */
   hostFolder?: boolean;
@@ -178,6 +185,8 @@ export default function FileBrowserPanel({
   selectedPathRevealId,
   onOpenFile,
   onOpenFilePreview,
+  onClearSelection,
+  selectedFilePending,
   onRefreshSelectedFile,
   workspaceMutationId,
   hostFolder = false,
@@ -191,6 +200,31 @@ export default function FileBrowserPanel({
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
   const downloadFile = useFileDownload(environmentId);
+  const canWrite = useAtomValue(projectEnvironment.createFile.permissionAtom(environmentId));
+  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
+  const canCreateFile = !hostFolder && canWrite && serverConfig?.workspaceFileCreation === true;
+  const canMakeDirectory = useAtomValue(
+    projectEnvironment.createDirectory.permissionAtom(environmentId),
+  );
+  const canCreateFolder =
+    !hostFolder && canMakeDirectory && serverConfig?.workspaceDirectoryCreation === true;
+  const canRename = useAtomValue(projectEnvironment.renameEntry.permissionAtom(environmentId));
+  const canDelete = useAtomValue(projectEnvironment.deleteEntry.permissionAtom(environmentId));
+  const canMutate =
+    !hostFolder && canRename && canDelete && serverConfig?.workspaceEntryMutations === true;
+  const [mutation, setMutation] = useState<{
+    path: string;
+    operation: "rename" | "delete";
+    folder: boolean;
+  } | null>(null);
+  const [creation, setCreation] = useState<{
+    directory: string;
+    kind: "file" | "directory";
+  } | null>(null);
+  const creationItems = [
+    ...(canCreateFile ? [{ id: "new-file" as const, label: gt`New file` }] : []),
+    ...(canCreateFolder ? [{ id: "new-folder" as const, label: gt`New folder` }] : []),
+  ];
   const {
     entries: directoryEntries,
     load,
@@ -260,6 +294,13 @@ export default function FileBrowserPanel({
         const clicked = await api.contextMenu.show(
           [
             ...(canOpenPreview ? [{ id: "open-preview", label: gt`Open preview` }] : []),
+            ...(entryKinds.get(relativePath) === "directory" ? creationItems : []),
+            ...(canMutate
+              ? [
+                  { id: "rename-entry", label: gt`Rename` },
+                  { id: "delete-entry", label: gt`Delete` },
+                ]
+              : []),
             ...fileMenuItems,
             ...(downloadFile && item.kind !== "directory"
               ? [{ id: "download", label: gt({ context: "verb, saves a file" })`Download` }]
@@ -272,6 +313,21 @@ export default function FileBrowserPanel({
           pointerIsFresh ? pointer.source : undefined,
         );
         if (clicked === null) return;
+        if (clicked === "new-file" || clicked === "new-folder") {
+          setCreation({
+            directory: relativePath,
+            kind: clicked === "new-folder" ? "directory" : "file",
+          });
+          return;
+        }
+        if (clicked === "rename-entry" || clicked === "delete-entry") {
+          setMutation({
+            path: relativePath,
+            operation: clicked === "rename-entry" ? "rename" : "delete",
+            folder: entryKinds.get(relativePath) === "directory",
+          });
+          return;
+        }
         // Open-with submenu ids are absent from the top-level item list.
         const isFileMenuAction =
           fileMenuItems.some((entry) => entry.id === clicked) || clicked.startsWith("editor:");
@@ -324,6 +380,22 @@ export default function FileBrowserPanel({
       });
     },
   );
+
+  const showBackgroundContextMenu = useStableCallback(async (event: MouseEvent) => {
+    // Tree rows handle the menu first and prevent the browser default.
+    if (event.defaultPrevented || creationItems.length === 0) return;
+    const api = readLocalApi();
+    if (!api) return;
+
+    event.preventDefault();
+    const clicked = await api.contextMenu.show(
+      creationItems,
+      { x: event.clientX, y: event.clientY },
+      contextMenuSourceOf(event),
+    );
+    if (clicked)
+      setCreation({ directory: "", kind: clicked === "new-folder" ? "directory" : "file" });
+  });
 
   const loadingDirectoriesRef = useRef(loadingDirectories);
   const revalidateDirectory = useStableCallback(revalidate);
@@ -715,6 +787,56 @@ export default function FileBrowserPanel({
           {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
         </button>
       ) : null}
+      {mutation ? (
+        <EntryMutationDialog
+          environmentId={environmentId}
+          cwd={cwd}
+          relativePath={mutation.path}
+          operation={mutation.operation}
+          folder={mutation.folder}
+          canMutate={canMutate}
+          hasPendingEdits={Boolean(
+            selectedFilePending &&
+            selectedPath &&
+            (selectedPath === mutation.path || selectedPath.startsWith(`${mutation.path}/`)),
+          )}
+          onClose={() => setMutation(null)}
+          onCompleted={(newPath) => {
+            refresh();
+            if (
+              selectedPath &&
+              (selectedPath === mutation.path || selectedPath.startsWith(`${mutation.path}/`))
+            ) {
+              if (mutation.operation === "delete") onClearSelection?.();
+              else onOpenFile(newPath + selectedPath.slice(mutation.path.length));
+            }
+          }}
+        />
+      ) : null}
+      {creation ? (
+        <CreateEntryDialog
+          environmentId={environmentId}
+          cwd={cwd}
+          directory={creation.directory}
+          kind={creation.kind}
+          canCreate={creation.kind === "directory" ? canCreateFolder : canCreateFile}
+          onClose={() => setCreation(null)}
+          onCreated={(relativePath) => {
+            handleSearchValueChange("");
+            refresh();
+            if (creation.kind === "directory") {
+              const segments = relativePath.split("/");
+              for (let i = 1; i < segments.length; i++) {
+                pendingExpandedPaths.add(`${segments.slice(0, i).join("/")}/`);
+              }
+            }
+            void loadFileAncestors(relativePath, (directory) => load(directory, true), {
+              signal: new AbortController().signal,
+            });
+            if (creation.kind === "file") onOpenFile(relativePath);
+          }}
+        />
+      ) : null}
       {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
         <div className="px-3 py-1 text-xs text-muted-foreground">
           <T>More matches available. Refine your search.</T>
@@ -733,16 +855,19 @@ export default function FileBrowserPanel({
         </div>
       )}
       {hasNoSearchMatches ? (
-        ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
-          <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
-            <T>No matching files.</T>
-          </div>
-        ) : null
+        <div className="min-h-0 flex-1" onContextMenu={showBackgroundContextMenu}>
+          {ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
+            <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+              <T>No matching files.</T>
+            </div>
+          ) : null}
+        </div>
       ) : (
         <FileTree
           model={model}
           aria-label={gt`${{ projectName }} files`}
           className="min-h-0 flex-1 overflow-hidden"
+          onContextMenu={showBackgroundContextMenu}
           onClickCapture={(event) => {
             if (
               event.defaultPrevented ||
