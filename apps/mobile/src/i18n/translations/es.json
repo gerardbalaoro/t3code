@@ -9547,7 +9547,6 @@
   "10de548c96c85de5": "Tecla Retorno",
   "06cd6b2977eca575": "Se aplica al cuadro de mensaje cuando hay un teclado físico conectado.",
   "2d305326dda2e5da": "Del sistema",
-  "49cdf81a7cacba8c": "Legal",
   "594e7e2af13a8e52": "Los teléfonos muestran las cuatro primeras secciones activadas; las barras de las tabletas Android muestran todas las activadas. Las secciones restantes aparecen arriba en Ajustes. Las secciones ocultas solo aparecen aquí. Ajustes siempre queda al final. Se guarda en este dispositivo.",
   "da0dc475b7661db3": "La personalización de pestañas está disponible cuando hay seis secciones, incluida Ajustes.",
   "55e1dbf06069a49a": "Orden de las pestañas",
@@ -12818,5 +12817,8 @@
   "0ee67c40e79362f8": "Falta la carpeta de trabajo",
   "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
   "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
-  "6837963e9a802a65": "Carpeta actual"
+  "6837963e9a802a65": "Carpeta actual",
+  "41f947ea98940909": "G Code, Threads",
+  "cffe61a7519efb22": ["Basado en T3 Code ", ["version"]],
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
 }
