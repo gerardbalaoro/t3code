@@ -9545,7 +9545,6 @@
   "10de548c96c85de5": "Tecla Return",
   "06cd6b2977eca575": "Vale para o editor de mensagens quando um teclado físico está conectado.",
   "2d305326dda2e5da": "Padrão do sistema",
-  "49cdf81a7cacba8c": "Jurídico",
   "594e7e2af13a8e52": "Os celulares mostram as quatro primeiras seções ativadas; as barras laterais dos tablets Android mostram todas as seções ativadas. As seções restantes aparecem no topo de Configurações. As seções ocultas aparecem só aqui. Configurações sempre fica por último. Salvo neste dispositivo.",
   "da0dc475b7661db3": "A personalização das abas fica disponível quando há seis seções, incluindo Configurações.",
   "55e1dbf06069a49a": "Ordem das abas",
@@ -12810,5 +12809,8 @@
   "0ee67c40e79362f8": "Pasta de trabalho ausente",
   "2df76011417604dd": "Esta conversa continuará em uma pasta vazia. O histórico permanece aqui.",
   "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
-  "6837963e9a802a65": "Pasta atual"
+  "6837963e9a802a65": "Pasta atual",
+  "41f947ea98940909": "G Code, Threads",
+  "cffe61a7519efb22": ["Baseado no T3 Code ", ["version"]],
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
 }
