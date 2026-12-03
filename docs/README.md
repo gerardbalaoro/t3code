@@ -1,4 +1,6 @@
-# T3 Code docs
+# Upstream T3 Code Documentation
+
+These guides describe the upstream T3 Code project. For G Code downloads, support, and privacy information, see the [G Code README](../README.md). Use the `gcode` command for this fork.
 
 ## Using T3 Code
 

@@ -140,7 +140,7 @@ export const make = Effect.gen(function* () {
     Effect.try({
       try: () =>
         createDesktopClerkBridge(
-          path.resolve(environment.stateDir, "clerk"),
+          path.resolve(environment.desktopCredentialDir, "clerk"),
           environment.isDevelopment,
         ),
       catch: (cause) =>
