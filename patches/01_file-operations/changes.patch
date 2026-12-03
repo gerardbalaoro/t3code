@@ -115,7 +115,7 @@ index ace05fd99f40f2d45f31a700f3fa8373ff87b5d6..ce6022ef2b5180bc4632feba071c4e7a
    [WS_METHODS.projectsCreateNew]: AuthOrchestrationOperateScope,
    [WS_METHODS.shellOpenInEditor]: AuthOrchestrationOperateScope,
 diff --git a/apps/server/src/observability/RpcInstrumentation.ts b/apps/server/src/observability/RpcInstrumentation.ts
-index 02145b9f587a30a0f596b603fd8ead9fa1845daf..ae8f4fbf445048d8f868b611c73ce881bc82ef7c 100644
+index eec53f45d74824aa971450b8a99857b14c2d6543..860310b83fe4f55257eff6bf384a9427eecfefc8 100644
 --- a/apps/server/src/observability/RpcInstrumentation.ts
 +++ b/apps/server/src/observability/RpcInstrumentation.ts
 @@ -202,6 +202,10 @@ const RPC_AGGREGATES = {
@@ -746,7 +746,7 @@ index bff7956efb391a2dbbd310ffc66ac1283e7e4c4c..4f96fbdbb97867914cfa12c89bfa198e
  
  export const layer = Layer.effect(WorkspaceFileSystem, make);
 diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
-index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fdad4fac046 100644
+index 02b556e4ae4f973e88f20eec27b6a35480e57489..5fa0375e2d35aeb2db34eea2e8772506c69bd4b7 100644
 --- a/apps/server/src/ws.ts
 +++ b/apps/server/src/ws.ts
 @@ -92,6 +92,8 @@ import {
@@ -789,7 +789,7 @@ index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fda
  const PROVIDER_STATUS_DEBOUNCE_MS = 200;
  
  // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
-@@ -2010,6 +2036,9 @@ export const layerWsRpc = (
+@@ -2011,6 +2037,9 @@ export const layerWsRpc = (
            shellThreadFamilies: true,
            threadLinkMetadata: true,
            shellOlderSettled: true,
@@ -799,7 +799,7 @@ index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fda
            threadResumeCompletionMarker: true,
            threadSnapshotPagination: true,
            threadFind: true,
-@@ -3293,6 +3322,54 @@ export const layerWsRpc = (
+@@ -3302,6 +3331,54 @@ export const layerWsRpc = (
                  }),
              ),
            ),
@@ -855,7 +855,7 @@ index 08b5e88cdc130d72030a1bdc8d9281905e6180fd..db1813c3969d4e1e1fb63986fffc6fda
            workspaceFileSystem.writeFile(input).pipe(
              Effect.mapError(
 diff --git a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
-index 8b4bb6232287b0ae82986ee8ceee7a64670534e2..f8bf688521adc3854e792ff3797e1ec39097c1c4 100644
+index 5865b1694b1ba8defe2b9ffa36255d080ec50000..10b664c8812b11566719edf34f9e5502581aaf25 100644
 --- a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
 +++ b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
 @@ -293,6 +293,9 @@ export function RightPanelSurfaceContent(props: {
@@ -870,7 +870,7 @@ index 8b4bb6232287b0ae82986ee8ceee7a64670534e2..f8bf688521adc3854e792ff3797e1ec3
                  .getState()
 diff --git a/apps/web/src/components/files/CreateEntryDialog.tsx b/apps/web/src/components/files/CreateEntryDialog.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..e72488a484e41cf837fcc8ad55006f5ad52bcb42
+index 0000000000000000000000000000000000000000..23391a7d9a6d4e3d85c454575f865c02fa63881c
 --- /dev/null
 +++ b/apps/web/src/components/files/CreateEntryDialog.tsx
 @@ -0,0 +1,141 @@
@@ -941,8 +941,8 @@ index 0000000000000000000000000000000000000000..e72488a484e41cf837fcc8ad55006f5a
 +        cause instanceof Error
 +          ? cause.message
 +          : isFolder
-+            ? gt("Could not create folder. Try again.")
-+            : gt("Could not create file. Try again."),
++            ? gt`Could not create folder. Try again.`
++            : gt`Could not create file. Try again.`,
 +      );
 +    }
 +  };
@@ -1017,7 +1017,7 @@ index 0000000000000000000000000000000000000000..e72488a484e41cf837fcc8ad55006f5a
 +}
 diff --git a/apps/web/src/components/files/EntryMutationDialog.tsx b/apps/web/src/components/files/EntryMutationDialog.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..16572e04ce12f2929a12dea68c30d4b16ee921e0
+index 0000000000000000000000000000000000000000..9e4b40719ebdd30d2c1fccf412fff920f449aa2d
 --- /dev/null
 +++ b/apps/web/src/components/files/EntryMutationDialog.tsx
 @@ -0,0 +1,162 @@
@@ -1085,7 +1085,7 @@ index 0000000000000000000000000000000000000000..16572e04ce12f2929a12dea68c30d4b1
 +      onClose();
 +    } else if (result._tag === "Failure") {
 +      const cause = Cause.squash(result.cause);
-+      setError(cause instanceof Error ? cause.message : gt("Could not change entry. Try again."));
++      setError(cause instanceof Error ? cause.message : gt`Could not change entry. Try again.`);
 +    }
 +  };
 +  return (
@@ -1107,11 +1107,11 @@ index 0000000000000000000000000000000000000000..16572e04ce12f2929a12dea68c30d4b1
 +            <DialogTitle>
 +              {operation === "rename"
 +                ? folder
-+                  ? gt("Rename folder")
-+                  : gt("Rename file")
++                  ? gt`Rename folder`
++                  : gt`Rename file`
 +                : folder
-+                  ? gt("Delete folder")
-+                  : gt("Delete file")}
++                  ? gt`Delete folder`
++                  : gt`Delete file`}
 +            </DialogTitle>
 +            <DialogDescription>
 +              {operation === "rename" ? (
@@ -1184,7 +1184,7 @@ index 0000000000000000000000000000000000000000..16572e04ce12f2929a12dea68c30d4b1
 +  );
 +}
 diff --git a/apps/web/src/components/files/FileBrowserPanel.tsx b/apps/web/src/components/files/FileBrowserPanel.tsx
-index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041bd8b8ded5 100644
+index f30fdf99bf054013af4d7829014dba201e731c9a..6aa7cac45e70d4885b5a23cdfba5c36ea0a8b124 100644
 --- a/apps/web/src/components/files/FileBrowserPanel.tsx
 +++ b/apps/web/src/components/files/FileBrowserPanel.tsx
 @@ -14,7 +14,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -1252,8 +1252,8 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
 +    kind: "file" | "directory";
 +  } | null>(null);
 +  const creationItems = [
-+    ...(canCreateFile ? [{ id: "new-file" as const, label: gt("New file") }] : []),
-+    ...(canCreateFolder ? [{ id: "new-folder" as const, label: gt("New folder") }] : []),
++    ...(canCreateFile ? [{ id: "new-file" as const, label: gt`New file` }] : []),
++    ...(canCreateFolder ? [{ id: "new-folder" as const, label: gt`New folder` }] : []),
 +  ];
    const {
      entries: directoryEntries,
@@ -1261,17 +1261,17 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
 @@ -260,6 +294,13 @@ export default function FileBrowserPanel({
          const clicked = await api.contextMenu.show(
            [
-             ...(canOpenPreview ? [{ id: "open-preview", label: gt("Open preview") }] : []),
+             ...(canOpenPreview ? [{ id: "open-preview", label: gt`Open preview` }] : []),
 +            ...(entryKinds.get(relativePath) === "directory" ? creationItems : []),
 +            ...(canMutate
 +              ? [
-+                  { id: "rename-entry", label: gt("Rename") },
-+                  { id: "delete-entry", label: gt("Delete") },
++                  { id: "rename-entry", label: gt`Rename` },
++                  { id: "delete-entry", label: gt`Delete` },
 +                ]
 +              : []),
              ...fileMenuItems,
              ...(downloadFile && item.kind !== "directory"
-               ? [{ id: "download", label: gt("Download", { $context: "verb, saves a file" }) }]
+               ? [{ id: "download", label: gt({ context: "verb, saves a file" })`Download` }]
 @@ -272,6 +313,21 @@ export default function FileBrowserPanel({
            pointerIsFresh ? pointer.source : undefined,
          );
@@ -1317,8 +1317,8 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
    const loadingDirectoriesRef = useRef(loadingDirectories);
    const revalidateDirectory = useStableCallback(revalidate);
    const dragMention = createFileTreeDragMentionController(
-@@ -714,6 +786,56 @@ export default function FileBrowserPanel({
-           {gt("{error} Click to retry.", { error: error ?? pathSearch.error })}
+@@ -715,6 +787,56 @@ export default function FileBrowserPanel({
+           {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
          </button>
        ) : null}
 +      {mutation ? (
@@ -1374,7 +1374,7 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
        {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
          <div className="px-3 py-1 text-xs text-muted-foreground">
            <T>More matches available. Refine your search.</T>
-@@ -732,16 +854,19 @@ export default function FileBrowserPanel({
+@@ -733,16 +855,19 @@ export default function FileBrowserPanel({
          </div>
        )}
        {hasNoSearchMatches ? (
@@ -1393,14 +1393,14 @@ index 013616d535a5a7846d0e26374e8c1278b7bd3ba8..918d5bd6928ba86ee77caf2f98a2041b
        ) : (
          <FileTree
            model={model}
-           aria-label={gt("{projectName} files", { projectName })}
+           aria-label={gt`${{ projectName }} files`}
            className="min-h-0 flex-1 overflow-hidden"
 +          onContextMenu={showBackgroundContextMenu}
            onClickCapture={(event) => {
              if (
                event.defaultPrevented ||
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index 4fd866edb2fb68896e06c37bd0f702cb16a8c08e..63859606a51a045b77b2048c6a88192bb32d9f90 100644
+index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020d73b8068 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
 @@ -167,6 +167,7 @@ interface FilePreviewPanelProps {
@@ -1419,7 +1419,7 @@ index 4fd866edb2fb68896e06c37bd0f702cb16a8c08e..63859606a51a045b77b2048c6a88192b
    onNavigateFolder,
    folderTrail,
    onPendingChange,
-@@ -2008,6 +2010,8 @@ function FilePreviewPanelContent({
+@@ -2014,6 +2016,8 @@ function FilePreviewPanelContent({
                    setRenderMarkdownPreferred(true);
                    onOpenFile(path);
                  }}
@@ -1429,659 +1429,483 @@ index 4fd866edb2fb68896e06c37bd0f702cb16a8c08e..63859606a51a045b77b2048c6a88192b
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 9fe1743e0aecacb42673792690f3fb95935a6297..198da5fb6aca5dd8931933d0a3ad99a68ac64f22 100644
+index c21b61e9d47963406ec02bb17ded6899d5b363e2..e88bc1dfec6eff99fd5f170563fb64b482c3623b 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -13295,5 +13295,53 @@
-   "987dc6b9898eff50": "Workflow-Lauf",
-   "cc33fdbe7deb587e": "Wähle zuerst einen Lauf aus",
-   "e3588d60727537d6": "Die Nachricht in der Warteschlange konnte nicht in den Stash verschoben werden",
--  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange."
-+  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange.",
+@@ -22304,5 +22304,37 @@
+   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
+   "6837963e9a802a65": "Aktueller Ordner",
+   "cf13d3cec58613fb": "Kein Projekt",
+-  "dbdefddd97dbdbac": "Thread verschieben"
++  "dbdefddd97dbdbac": "Thread verschieben",
++  "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Neuer Ordner",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Neuer Ordner",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Dateipfad",
-+  "4ded69266072369e": "Wird ausgeführt…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Umbenennen",
-+  "a85651f4c6c5e449": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
-+  "a9259586993dea80": "Wird erstellt…",
-+  "aba29e77e52bca46": "Löschen",
-+  "baaf07d893736ec8": "Erstellen",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Neue Datei",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Löschen",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Dateipfad",
++  "5b3b63d0c9d04238": "Über diese Verbindung können keine Ordner erstellt werden.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Wird erstellt…",
++  "baaf07d893736ec8": "Erstellen",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Wird ausgeführt…",
++  "9b20df3e21a3d401": "Umbenennen",
++  "aba29e77e52bca46": "Löschen",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index fd3e8b6fb53d20da1450004d5f5a6fbb51de90f7..705698427ffeb2b630862322fd0b0bb662d72d7f 100644
+index 31bf3cc7ee38e19fe0bce98a2450227008729cb9..7179b16d7cfcc85834b1429b08ec9675405b5a47 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -13303,5 +13303,53 @@
-   "987dc6b9898eff50": "Workflow run",
-   "cc33fdbe7deb587e": "Select a run first",
-   "e3588d60727537d6": "Could not move the queued message to the stash",
--  "4cc9772e657ae667": "The message is still queued."
-+  "4cc9772e657ae667": "The message is still queued.",
+@@ -21946,5 +21946,37 @@
+   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
+   "6837963e9a802a65": "Current folder",
+   "cf13d3cec58613fb": "No project",
+-  "dbdefddd97dbdbac": "Move thread"
++  "dbdefddd97dbdbac": "Move thread",
++  "f59693ffa2e05532": "Could not create folder. Try again.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "New folder",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "New folder",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "File path",
-+  "4ded69266072369e": "Working…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Folder creation is unavailable on this connection.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Rename",
-+  "a85651f4c6c5e449": "Could not create folder. Try again.",
-+  "a9259586993dea80": "Creating…",
-+  "aba29e77e52bca46": "Delete",
-+  "baaf07d893736ec8": "Create",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "New file",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Delete",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "File path",
++  "5b3b63d0c9d04238": "Folder creation is unavailable on this connection.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Creating…",
++  "baaf07d893736ec8": "Create",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Working…",
++  "9b20df3e21a3d401": "Rename",
++  "aba29e77e52bca46": "Delete",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index fd13fa1cba6968d1ef72ab51b4c9087c7fa3513d..4c404093f5b07c94a3d01586e1bb6303df7626bd 100644
+index 7ba5bd8f6cebf4f2fe6116fced1058c371360984..dd2253e8a4d806d41d7e272698461119c5e5151e 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -13290,5 +13290,53 @@
-   "987dc6b9898eff50": "Ejecución del flujo de trabajo",
-   "cc33fdbe7deb587e": "Selecciona primero una ejecución",
-   "e3588d60727537d6": "No se pudo mover el mensaje en cola al stash",
--  "4cc9772e657ae667": "El mensaje sigue en la cola."
-+  "4cc9772e657ae667": "El mensaje sigue en la cola.",
+@@ -22236,5 +22236,37 @@
+   "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
+   "6837963e9a802a65": "Carpeta actual",
+   "cf13d3cec58613fb": "Sin proyecto",
+-  "dbdefddd97dbdbac": "Mover hilo"
++  "dbdefddd97dbdbac": "Mover hilo",
++  "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nueva carpeta",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Nueva carpeta",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Ruta del archivo",
-+  "4ded69266072369e": "Trabajando…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Esta conexión no permite crear carpetas.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Cambiar nombre",
-+  "a85651f4c6c5e449": "No se pudo crear la carpeta. Inténtalo de nuevo.",
-+  "a9259586993dea80": "Creando…",
-+  "aba29e77e52bca46": "Eliminar",
-+  "baaf07d893736ec8": "Crear",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Nuevo archivo",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Eliminar",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Ruta del archivo",
++  "5b3b63d0c9d04238": "Esta conexión no permite crear carpetas.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Creando…",
++  "baaf07d893736ec8": "Crear",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Trabajando…",
++  "9b20df3e21a3d401": "Cambiar nombre",
++  "aba29e77e52bca46": "Eliminar",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 99a18ce75af5f69bcbc20a57264db5bcb8840242..09194709e3ee52876e9e5a0a3f2f19081cbb30ad 100644
+index 94ccfe62090aa302edba2e28ac20fa5262230dbd..c6bb1215af6433a3ff66abf3d04dfebe0779eb31 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -13295,5 +13295,53 @@
-   "987dc6b9898eff50": "Exécution du workflow",
-   "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution",
-   "e3588d60727537d6": "Impossible de déplacer le message en file d’attente vers le stash",
--  "4cc9772e657ae667": "Le message est toujours en file d’attente."
-+  "4cc9772e657ae667": "Le message est toujours en file d’attente.",
+@@ -22345,5 +22345,37 @@
+   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
+   "6837963e9a802a65": "Dossier actuel",
+   "cf13d3cec58613fb": "Aucun projet",
+-  "dbdefddd97dbdbac": "Déplacer le fil"
++  "dbdefddd97dbdbac": "Déplacer le fil",
++  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nouveau dossier",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Nouveau dossier",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Chemin du fichier",
-+  "4ded69266072369e": "En cours…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Renommer",
-+  "a85651f4c6c5e449": "Impossible de créer le dossier. Réessayez.",
-+  "a9259586993dea80": "Création…",
-+  "aba29e77e52bca46": "Supprimer",
-+  "baaf07d893736ec8": "Créer",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Nouveau fichier",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Supprimer",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Chemin du fichier",
++  "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Création…",
++  "baaf07d893736ec8": "Créer",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "En cours…",
++  "9b20df3e21a3d401": "Renommer",
++  "aba29e77e52bca46": "Supprimer",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 7040a500090f7eb740095f9751a920f1805cc1db..a62326461e653ea9fe406e20b7673e4a43d8ec1a 100644
+index 25fedb2bdebf4013cbae0e4d9b5912388cce8d17..1b2b3a28e38f9e4f948497e86484ad309a7cac80 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -13231,5 +13231,53 @@
-   "987dc6b9898eff50": "ワークフローの実行",
-   "cc33fdbe7deb587e": "先に実行を選択してください",
-   "e3588d60727537d6": "キュー内のメッセージをスタッシュに移動できませんでした",
--  "4cc9772e657ae667": "メッセージはまだキューにあります。"
-+  "4cc9772e657ae667": "メッセージはまだキューにあります。",
+@@ -21281,5 +21281,37 @@
+   "9ed416604a3e6a5f": "会話履歴はスレッドに残ります。ファイルは現在のフォルダーに残ります。",
+   "6837963e9a802a65": "現在のフォルダー",
+   "cf13d3cec58613fb": "プロジェクトなし",
+-  "dbdefddd97dbdbac": "スレッドを移動"
++  "dbdefddd97dbdbac": "スレッドを移動",
++  "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新しいフォルダー",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "新しいフォルダー",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "ファイルパス",
-+  "4ded69266072369e": "処理中…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "名前を変更",
-+  "a85651f4c6c5e449": "フォルダーを作成できませんでした。もう一度お試しください。",
-+  "a9259586993dea80": "作成しています…",
-+  "aba29e77e52bca46": "削除",
-+  "baaf07d893736ec8": "作成",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "新しいファイル",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "削除",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "ファイルパス",
++  "5b3b63d0c9d04238": "この接続ではフォルダーを作成できません。",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "作成しています…",
++  "baaf07d893736ec8": "作成",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "処理中…",
++  "9b20df3e21a3d401": "名前を変更",
++  "aba29e77e52bca46": "削除",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 00e933d8219bd64d25273774a8b5a34e916b7383..79e336b51d648c949949e1fb5125d5090886ae20 100644
+index 2b660c8e83388305647d17af095069c1db0f6597..12fb02a49228ba44ea13cd66919d92c50b1ed43f 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -13228,5 +13228,53 @@
-   "987dc6b9898eff50": "워크플로 실행",
-   "cc33fdbe7deb587e": "먼저 실행을 선택하세요",
-   "e3588d60727537d6": "대기 중인 메시지를 스태시로 옮기지 못했습니다",
--  "4cc9772e657ae667": "메시지가 아직 대기열에 있습니다."
-+  "4cc9772e657ae667": "메시지가 아직 대기열에 있습니다.",
+@@ -21131,5 +21131,37 @@
+   "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
+   "6837963e9a802a65": "현재 폴더",
+   "cf13d3cec58613fb": "프로젝트 없음",
+-  "dbdefddd97dbdbac": "스레드 이동"
++  "dbdefddd97dbdbac": "스레드 이동",
++  "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "새 폴더",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "새 폴더",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "파일 경로",
-+  "4ded69266072369e": "작업 중…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "이 연결에서는 폴더를 만들 수 없습니다.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "이름 바꾸기",
-+  "a85651f4c6c5e449": "폴더를 만들 수 없습니다. 다시 시도하세요.",
-+  "a9259586993dea80": "만드는 중…",
-+  "aba29e77e52bca46": "삭제",
-+  "baaf07d893736ec8": "만들기",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "새 파일",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "삭제",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "파일 경로",
++  "5b3b63d0c9d04238": "이 연결에서는 폴더를 만들 수 없습니다.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "만드는 중…",
++  "baaf07d893736ec8": "만들기",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "작업 중…",
++  "9b20df3e21a3d401": "이름 바꾸기",
++  "aba29e77e52bca46": "삭제",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 106e1bfb61b9d0001d1b845b34fb243e9d2222ae..75bb58bed322af94dffa0426f2e0120d053d5412 100644
+index b3510cce06a363ea7938dfa303fb5cc533212af6..80e839f7b3bcae5ab0103e72f2c92e37c46907c3 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -13303,5 +13303,53 @@
-   "987dc6b9898eff50": "Uruchomienie przepływu pracy",
-   "cc33fdbe7deb587e": "Najpierw wybierz uruchomienie",
-   "e3588d60727537d6": "Nie udało się przenieść wiadomości z kolejki do schowka",
--  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce."
-+  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce.",
+@@ -23844,5 +23844,37 @@
+   "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
+   "6837963e9a802a65": "Bieżący folder",
+   "cf13d3cec58613fb": "Brak projektu",
+-  "dbdefddd97dbdbac": "Przenieś wątek"
++  "dbdefddd97dbdbac": "Przenieś wątek",
++  "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
++  "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "052cfecdebf6081d": "Nowy folder",
-+  "05e685e0091c42c8": [
-+    "Usunąć trwale „",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? Tej operacji nie można cofnąć."
++  "51b61c594cfe6128": [
++    "Enter a path relative to ",
++    { "i": 1, "v": "v" },
++    ". Missing folders will be created."
 +  ],
-+  "117072c3108e16ff": "Nowy folder",
-+  "1f3abea230ca5224": "Nie udało się zmienić elementu. Spróbuj ponownie.",
 +  "23158ae6eacf4736": "Ścieżka pliku",
-+  "4ded69266072369e": "Przetwarzanie…",
-+  "571baa956c2e551a": "Zmień nazwę pliku",
 +  "5b3b63d0c9d04238": "Tworzenie folderów jest niedostępne w tym połączeniu.",
-+  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
-+  "65b1d31fd5ed3cf3": "Usuń plik",
 +  "6a1f875982918d7e": "Tworzenie plików jest niedostępne w tym połączeniu.",
-+  "9b20df3e21a3d401": "Zmień nazwę",
-+  "a85651f4c6c5e449": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
 +  "a9259586993dea80": "Tworzenie…",
-+  "aba29e77e52bca46": "Usuń",
 +  "baaf07d893736ec8": "Utwórz",
-+  "bf919920ecc83b13": "Usuń folder",
-+  "cb47b5907e24179f": "Nowy plik",
-+  "cd6cdd50959aed9c": [
-+    "Wprowadź ścieżkę względem ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    ". Brakujące foldery zostaną utworzone."
++  "1007bfb737ae2b93": "Nie udało się zmienić elementu. Spróbuj ponownie.",
++  "50feb45961cf155f": "Zmień nazwę folderu",
++  "913a0b57e29fe674": "Zmień nazwę pliku",
++  "84fcf963ae9e83d0": "Usuń folder",
++  "2ff6d67ed28de5d8": "Usuń plik",
++  "5a0b6e181c9747c6": [
++    "Permanently delete “",
++    { "i": 1, "v": "v" },
++    "” and all its contents? This cannot be undone."
 +  ],
-+  "d623e937acd85cfe": "Zmień nazwę folderu",
-+  "d83e2ecc6c831f72": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
-+  "da49b8271b9dffa0": "Usuń",
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
 +  "ed37ec213f383c3e": "Zapisz lub odrzuć zmiany w otwartym pliku przed zmianą pliku lub jego folderu.",
-+  "fd8e23000dcf1e37": [
-+    "Usunąć trwale „",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "” wraz z całą zawartością? Tej operacji nie można cofnąć."
-+  ]
++  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
++  "4ded69266072369e": "Przetwarzanie…",
++  "9b20df3e21a3d401": "Zmień nazwę",
++  "aba29e77e52bca46": "Usuń",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 21fa89e814b0c61d5de6cf49fca02d13043ee640..ec251b3f0f05bcfee3f8fd1b65473c3bc425166c 100644
+index 70e707548505756f6205d4b258d26f3a2884c383..552267f18fa1a9d9d9bcd558a99fdb673177fd66 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -13295,5 +13295,53 @@
-   "987dc6b9898eff50": "Execução do fluxo de trabalho",
-   "cc33fdbe7deb587e": "Selecione uma execução primeiro",
-   "e3588d60727537d6": "Não foi possível mover a mensagem da fila para o stash",
--  "4cc9772e657ae667": "A mensagem ainda está na fila."
-+  "4cc9772e657ae667": "A mensagem ainda está na fila.",
+@@ -22250,5 +22250,37 @@
+   "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
+   "6837963e9a802a65": "Pasta atual",
+   "cf13d3cec58613fb": "Nenhum projeto",
+-  "dbdefddd97dbdbac": "Mover thread"
++  "dbdefddd97dbdbac": "Mover thread",
++  "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nova pasta",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Nova pasta",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Caminho do arquivo",
-+  "4ded69266072369e": "Trabalhando…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Renomear",
-+  "a85651f4c6c5e449": "Não foi possível criar a pasta. Tente novamente.",
-+  "a9259586993dea80": "Criando…",
-+  "aba29e77e52bca46": "Excluir",
-+  "baaf07d893736ec8": "Criar",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Novo arquivo",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Excluir",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Caminho do arquivo",
++  "5b3b63d0c9d04238": "Esta conexão não permite criar pastas.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Criando…",
++  "baaf07d893736ec8": "Criar",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Trabalhando…",
++  "9b20df3e21a3d401": "Renomear",
++  "aba29e77e52bca46": "Excluir",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 3a38382a596f9cbb1df208f936f3a535cc91b2c7..99940e169f7607ae9c3ec4c373f699aa3c399d2c 100644
+index 3bbed818d4f72ef31da7797717c001cb485ff75e..cb47d272a8bc1eec30d6df65d740198d9d5603e4 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -13294,5 +13294,53 @@
-   "987dc6b9898eff50": "Запуск рабочего процесса",
-   "cc33fdbe7deb587e": "Сначала выберите запуск",
-   "e3588d60727537d6": "Не удалось переместить сообщение из очереди в стэш",
--  "4cc9772e657ae667": "Сообщение всё ещё в очереди."
-+  "4cc9772e657ae667": "Сообщение всё ещё в очереди.",
+@@ -23721,5 +23721,37 @@
+   "9ed416604a3e6a5f": "История разговора сохранится в ветке. Файлы останутся в текущей папке.",
+   "6837963e9a802a65": "Текущая папка",
+   "cf13d3cec58613fb": "Без проекта",
+-  "dbdefddd97dbdbac": "Перенести тред"
++  "dbdefddd97dbdbac": "Перенести тред",
++  "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Новая папка",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Новая папка",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Путь к файлу",
-+  "4ded69266072369e": "Выполняется…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Это подключение не позволяет создавать папки.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Переименовать",
-+  "a85651f4c6c5e449": "Не удалось создать папку. Попробуйте ещё раз.",
-+  "a9259586993dea80": "Создание…",
-+  "aba29e77e52bca46": "Удалить",
-+  "baaf07d893736ec8": "Создать",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Новый файл",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Удалить",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Путь к файлу",
++  "5b3b63d0c9d04238": "Это подключение не позволяет создавать папки.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Создание…",
++  "baaf07d893736ec8": "Создать",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Выполняется…",
++  "9b20df3e21a3d401": "Переименовать",
++  "aba29e77e52bca46": "Удалить",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 6c15f98d5d1696b7f2126ff1d952aba790df538a..f32df2819df46aca781e5be5d1b72b0d5de83648 100644
+index d06fc9d47146dea476d14056ac27903f0c1a86bd..932e8c472c8fa2400ed8121853d37c8d4d62b0b6 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -13302,5 +13302,53 @@
-   "987dc6b9898eff50": "Arbetsflödeskörning",
-   "cc33fdbe7deb587e": "Välj en körning först",
-   "e3588d60727537d6": "Det gick inte att flytta det köade meddelandet till stashen",
--  "4cc9772e657ae667": "Meddelandet ligger fortfarande i kön."
-+  "4cc9772e657ae667": "Meddelandet ligger fortfarande i kön.",
+@@ -22100,5 +22100,37 @@
+   "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
+   "6837963e9a802a65": "Nuvarande mapp",
+   "cf13d3cec58613fb": "Inget projekt",
+-  "dbdefddd97dbdbac": "Flytta tråd"
++  "dbdefddd97dbdbac": "Flytta tråd",
++  "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Ny mapp",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "Ny mapp",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "Filsökväg",
-+  "4ded69266072369e": "Arbetar…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "Det går inte att skapa mappar via den här anslutningen.",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "Byt namn",
-+  "a85651f4c6c5e449": "Det gick inte att skapa mappen. Försök igen.",
-+  "a9259586993dea80": "Skapar…",
-+  "aba29e77e52bca46": "Ta bort",
-+  "baaf07d893736ec8": "Skapa",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "Ny fil",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "Ta bort",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "Filsökväg",
++  "5b3b63d0c9d04238": "Det går inte att skapa mappar via den här anslutningen.",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "Skapar…",
++  "baaf07d893736ec8": "Skapa",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "Arbetar…",
++  "9b20df3e21a3d401": "Byt namn",
++  "aba29e77e52bca46": "Ta bort",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index fbcf31ab9523d51ccada23a766cdfff6e8d7d9a4..10ccc143db55cd087b97f5421d4c6585bd1fc86a 100644
+index a4f207b2621d058f6f2b3f2c877c0c765aeb8315..3cd82679f93d3837f07613369aee9720af3a721f 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -13309,5 +13309,53 @@
-   "987dc6b9898eff50": "工作流运行",
-   "cc33fdbe7deb587e": "请先选择一次运行",
-   "e3588d60727537d6": "无法将排队的消息移到暂存区",
--  "4cc9772e657ae667": "该消息仍在队列中。"
-+  "4cc9772e657ae667": "该消息仍在队列中。",
+@@ -20753,5 +20753,37 @@
+   "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
+   "6837963e9a802a65": "当前文件夹",
+   "cf13d3cec58613fb": "无项目",
+-  "dbdefddd97dbdbac": "移动会话"
++  "dbdefddd97dbdbac": "移动会话",
++  "f59693ffa2e05532": "无法创建文件夹。请重试。",
++  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新建文件夹",
-+  "05e685e0091c42c8": [
-+    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
-+    "”? This cannot be undone."
-+  ],
-+  "117072c3108e16ff": "新建文件夹",
-+  "1f3abea230ca5224": "Could not change entry. Try again.",
-+  "23158ae6eacf4736": "文件路径",
-+  "4ded69266072369e": "处理中…",
-+  "571baa956c2e551a": "Rename file",
-+  "5b3b63d0c9d04238": "此连接不支持创建文件夹。",
-+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
-+  "65b1d31fd5ed3cf3": "Delete file",
-+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
-+  "9b20df3e21a3d401": "重命名",
-+  "a85651f4c6c5e449": "无法创建文件夹。请重试。",
-+  "a9259586993dea80": "正在创建…",
-+  "aba29e77e52bca46": "删除",
-+  "baaf07d893736ec8": "创建",
-+  "bf919920ecc83b13": "Delete folder",
-+  "cb47b5907e24179f": "新建文件",
-+  "cd6cdd50959aed9c": [
++  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    ". Missing folders will be created."
 +  ],
-+  "d623e937acd85cfe": "Rename folder",
-+  "d83e2ecc6c831f72": "Could not create file. Try again.",
-+  "da49b8271b9dffa0": "删除",
-+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
-+  "fd8e23000dcf1e37": [
++  "23158ae6eacf4736": "文件路径",
++  "5b3b63d0c9d04238": "此连接不支持创建文件夹。",
++  "6a1f875982918d7e": "File creation is unavailable on this connection.",
++  "a9259586993dea80": "正在创建…",
++  "baaf07d893736ec8": "创建",
++  "1007bfb737ae2b93": "Could not change entry. Try again.",
++  "50feb45961cf155f": "Rename folder",
++  "913a0b57e29fe674": "Rename file",
++  "84fcf963ae9e83d0": "Delete folder",
++  "2ff6d67ed28de5d8": "Delete file",
++  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    {
-+      "i": 1,
-+      "k": "_gt_value_1",
-+      "v": "v"
-+    },
++    { "i": 1, "v": "v" },
 +    "” and all its contents? This cannot be undone."
-+  ]
++  ],
++  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
++  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
++  "4ded69266072369e": "处理中…",
++  "9b20df3e21a3d401": "重命名",
++  "aba29e77e52bca46": "删除",
++  "8e999a3e77c6d9cc": "New file",
++  "b746ff89419e03ef": "New folder",
++  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/docs/user/composer.md b/docs/user/composer.md
-index 41788200aa105eb862620c633e7b21204988fc19..32baf0e7888a070572dd00b4fdaef32c36584d2e 100644
+index 506bbcec52b6d275b11f96e9ed95fee134b5cd50..dd19e26a9a655d07e65620d7e2193305840e7fe6 100644
 --- a/docs/user/composer.md
 +++ b/docs/user/composer.md
-@@ -173,6 +173,19 @@ Select an image or video attachment or link to preview it.
+@@ -174,6 +174,19 @@ Select an image or video attachment or link to preview it.
  
  File links point to the file on the environment's machine, so moving or deleting the original breaks the preview—save a copy if you need to keep it.
  
@@ -2200,7 +2024,7 @@ index 88bc3f6fc0a2dcc066b17b28446363a38aa4cd99..26535e2b2937d91c4e3b3b098b80c709
    };
  }
 diff --git a/packages/client-runtime/src/state/projectCommands.ts b/packages/client-runtime/src/state/projectCommands.ts
-index 2abd3607de359d087db6dd2960d6896aa3c20136..28153b14941d9b2ffdfa0ec0ac366c0386b893e0 100644
+index 730558343ab2803fd492186c1aa6649479f7f7bf..fd8d857d3a5da08ae239d914334d4e43347ab413 100644
 --- a/packages/client-runtime/src/state/projectCommands.ts
 +++ b/packages/client-runtime/src/state/projectCommands.ts
 @@ -1,5 +1,6 @@
@@ -2282,7 +2106,7 @@ index 2abd3607de359d087db6dd2960d6896aa3c20136..28153b14941d9b2ffdfa0ec0ac366c03
    return {
      fileMetadata: fileMetadata.metadata,
      fileMetadataThread: fileMetadata.retainThread,
-@@ -231,6 +258,152 @@ export function createProjectEnvironmentAtoms<R, E>(
+@@ -240,6 +267,152 @@ export function createProjectEnvironmentAtoms<R, E>(
        scheduler: projectScheduler,
        concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
      }),
@@ -2436,7 +2260,7 @@ index 2abd3607de359d087db6dd2960d6896aa3c20136..28153b14941d9b2ffdfa0ec0ac366c03
        label: "environment-data:projects:write-file",
        tag: WS_METHODS.projectsWriteFile,
 diff --git a/packages/contracts/src/clientRpcPermissions.ts b/packages/contracts/src/clientRpcPermissions.ts
-index 86a5408e7a5a7f68e751f241d78e9ec64cfb3d86..002dc34892d2ad44fda52b330698d4f4e69a785a 100644
+index f841c5e870fafdca470208662022d0217041b537..af3faf4b61a4ebd849a71267b11d78debb2f985d 100644
 --- a/packages/contracts/src/clientRpcPermissions.ts
 +++ b/packages/contracts/src/clientRpcPermissions.ts
 @@ -3,6 +3,7 @@ import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./gi
@@ -2459,10 +2283,10 @@ index 86a5408e7a5a7f68e751f241d78e9ec64cfb3d86..002dc34892d2ad44fda52b330698d4f4
    // Stopping a server signals its processes, as closing a terminal does.
    [WS_METHODS.previewStopLocalServer]: AuthTerminalOperateScope,
 diff --git a/packages/contracts/src/project.ts b/packages/contracts/src/project.ts
-index 573f2c0a2b07df952266b7283ea2a3330adb99ad..355011891c4253f56508ac52b5a85b8ad0cd12af 100644
+index b06b5e3e19297ea4d8a8a63892c606a3026c3a75..69c5efac99672ffa5daca7ea2babad7c0846b39c 100644
 --- a/packages/contracts/src/project.ts
 +++ b/packages/contracts/src/project.ts
-@@ -565,6 +565,58 @@ export const ProjectWriteFileResult = Schema.Struct({
+@@ -566,6 +566,58 @@ export const ProjectWriteFileResult = Schema.Struct({
  });
  export type ProjectWriteFileResult = typeof ProjectWriteFileResult.Type;
  
@@ -2522,7 +2346,7 @@ index 573f2c0a2b07df952266b7283ea2a3330adb99ad..355011891c4253f56508ac52b5a85b8a
    projectId: ProjectId,
  });
 diff --git a/packages/contracts/src/rpc.ts b/packages/contracts/src/rpc.ts
-index 4ae51aa9994c4845fd41bc4b38c8357cbac32537..644703a770bb9ed38a2cdd61b6a30ca9a0e47529 100644
+index 0142c17535d7c03c265672ae8235da2310ab4316..6c0b8a28459f2d238561b278daedb7b2ab0dabce 100644
 --- a/packages/contracts/src/rpc.ts
 +++ b/packages/contracts/src/rpc.ts
 @@ -324,6 +324,12 @@ import {
@@ -2549,7 +2373,7 @@ index 4ae51aa9994c4845fd41bc4b38c8357cbac32537..644703a770bb9ed38a2cdd61b6a30ca9
    projectsMutate: "projects.mutate",
    projectsEnsureScratch: "projects.ensureScratch",
    projectsCreateNew: "projects.createNew",
-@@ -1759,6 +1769,29 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
+@@ -1760,6 +1770,29 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
    error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
  });
  
@@ -2579,9 +2403,9 @@ index 4ae51aa9994c4845fd41bc4b38c8357cbac32537..644703a770bb9ed38a2cdd61b6a30ca9
  const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
    payload: ProjectMutation,
    success: Project,
-@@ -2754,6 +2787,10 @@ export const WsRpcGroup = RpcGroup.make(
-   WsProjectsCreateNewRpc,
+@@ -2773,6 +2806,10 @@ export const WsRpcGroup = RpcGroup.make(
    WsProjectsCreateFromThreadRpc,
+   WsThreadsMoveWorkspaceRpc,
    WsProjectsWriteFileRpc,
 +  WsProjectsRenameEntryRpc,
 +  WsProjectsDeleteEntryRpc,
