@@ -1,0 +1,18 @@
+{
+  "version": "0.2.15",
+  "previousVersion": "0.2.14",
+  "upstream": {
+    "tag": "v0.1.14-nightly.20261203.5637",
+    "commit": "ea96d22eeb340003703902f044aab2b32c633f9e"
+  },
+  "source": {
+    "upstream": {
+      "tag": "v0.1.14-nightly.20261203.5637",
+      "commit": "ea96d22eeb340003703902f044aab2b32c633f9e"
+    },
+    "patchFormat": "numbered",
+    "iconBase": "772e3d4d694ca689c8e7e4f089358177ad4ea167",
+    "patchesCommit": "7caa85a5af034c3deb6879bf3be7b6bb286ff8db"
+  },
+  "notesSha256": "c7401187d7b1d5aacd6e9a20418f6e480652407785c5be21ec8ac52a27d66aa8"
+}
