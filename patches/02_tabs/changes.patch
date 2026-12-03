@@ -138,7 +138,7 @@ index 67822096a6b15f397807585a62ad0bcc2621b516..6a01837595ceb53a4c6bd63c5dc84d0e
    if (view.kind !== "panel-tab") return false;
    const surface = view.surface;
 diff --git a/apps/web/src/components/ChatView.browser.test.tsx b/apps/web/src/components/ChatView.browser.test.tsx
-index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..9cd1e3e497243f42283eeaeac1050c2a1a6312ed 100644
+index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..656aa85476b86fedd8783e0ae2b6069483fd8e6c 100644
 --- a/apps/web/src/components/ChatView.browser.test.tsx
 +++ b/apps/web/src/components/ChatView.browser.test.tsx
 @@ -1,3 +1,4 @@
@@ -177,7 +177,7 @@ index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..9cd1e3e497243f42283eeaeac1050c2a
    emitThreadEvent,
    hasPendingAssetUrl,
    installFakeEnvironment,
-@@ -1120,14 +1129,231 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
+@@ -1120,14 +1129,248 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
      router: false,
    });
    const composer = page.getByTestId("composer-editor");
@@ -254,7 +254,19 @@ index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..9cd1e3e497243f42283eeaeac1050c2a
 +  await router.load();
 +  await using _app = await render(<AppRoot router={router} />, { router: false });
 +
-+  await page.getByRole("button", { name: "Split workspace below" }).click();
++  const splitAction = page.getByRole("button", { name: "Split workspace below" });
++  const mainTabMenu = page.getByRole("button", { name: "Open a surface", exact: true }).first();
++  const openSplit = async () => {
++    await expect.element(splitAction).not.toBeInTheDocument();
++    await expect
++      .element(page.getByRole("button", { name: "Toggle terminal drawer" }))
++      .toBeVisible();
++    await expect.element(mainTabMenu).toBeVisible();
++    expect(mainTabMenu.element().closest("[data-chat-header]")).not.toBeNull();
++    await mainTabMenu.click();
++    await splitAction.click();
++  };
++  await openSplit();
 +  const lowerPane = page.getByRole("region", { name: "Lower workspace pane" });
 +  await lowerPane.getByRole("button", { name: /^Files/ }).click();
 +  await expect.element(lowerPane.getByRole("button", { name: "Files", exact: true })).toBeVisible();
@@ -269,6 +281,11 @@ index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..9cd1e3e497243f42283eeaeac1050c2a
 +  await splitter.element().focus();
 +  await userEvent.keyboard("{ArrowUp}");
 +  await expect.element(splitter).toHaveAttribute("aria-valuenow", "41");
++
++  await lowerPane.getByRole("button", { name: "Close lower pane" }).click();
++  await expect.element(lowerPane).not.toBeInTheDocument();
++  await openSplit();
++  await expect.element(lowerPane).toBeVisible();
 +});
 +
 +it("keeps full-width and sidebar surfaces independent of the thread and each other", async () => {
@@ -415,7 +432,7 @@ index 0da124a2f91fcf045d92eb30f4ace3ec63b33d11..9cd1e3e497243f42283eeaeac1050c2a
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b84ad0e30 100644
+index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c43c48e6e 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -425,7 +442,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
 +} from "../lib/surfaceTabShortcuts";
  import { m } from "../i18n/messages";
 +import { Button } from "./ui/button";
-+import { PanelBottomIcon, XIcon } from "lucide-react";
++import { XIcon } from "lucide-react";
  import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
  import { useGT, useMessages, plural, part as gtPart } from "gt-react";
  import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
@@ -1023,7 +1040,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
      onToggleRightPanel: toggleRightPanelStable,
    } satisfies PanelLayoutControlsProps;
    const rightPanelMaximizeShortcutLabel = shortcutLabelForCommand(
-@@ -3707,16 +3935,102 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3707,16 +3935,103 @@ export default function ChatView(props: ChatViewProps) {
        {panelToggleControls}
      </WorkspaceTitlebarControls>
    );
@@ -1097,6 +1114,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
 +        key={activeThreadKey}
 +        handleNewSurfaceShortcut={handleMainNewSurfaceShortcut}
 +        threadTab={chatHeader(pinnedThreadTab)}
++        onSplitWorkspaceBelow={splitOpen ? undefined : () => setOpenSplitThreadKey(activeThreadKey)}
 +        surfaces={mainSurfaces}
 +        environmentId={activeThreadRef.environmentId}
 +        activeSurfaceId={mainSurface?.id ?? null}
@@ -1127,7 +1145,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
      >
        {embedded ? null : (
          <DeviceSetupDialogHost
-@@ -3728,7 +4042,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3728,7 +4043,7 @@ export default function ChatView(props: ChatViewProps) {
        {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
        <div
          className={cn(
@@ -1136,7 +1154,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
            rightPanelMaximized ? "w-0 flex-none" : "flex-1",
          )}
          data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
-@@ -3736,6 +4050,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3736,6 +4051,8 @@ export default function ChatView(props: ChatViewProps) {
          style={
            {
              "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -1145,7 +1163,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
            } as CSSProperties
          }
          inert={rightPanelMaximized}
-@@ -3745,6 +4061,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3745,6 +4062,7 @@ export default function ChatView(props: ChatViewProps) {
            <header
              ref={threadPanelPopoverAnchorRef}
              data-chat-header
@@ -1153,7 +1171,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
              className={cn(
                "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
                isElectron
-@@ -3756,6 +4073,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3756,6 +4074,7 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
                COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
@@ -1161,7 +1179,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
              )}
            >
              {isElectron && rightPanelControlsAtRoot ? (
-@@ -3766,26 +4084,35 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3766,26 +4085,23 @@ export default function ChatView(props: ChatViewProps) {
              ) : null}
              {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
              {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
@@ -1184,18 +1202,6 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
 +            {surfaceTabStrip ? (
 +              <div className={cn("flex h-full min-w-0 flex-1", rightPanelOpen ? "mr-16" : "mr-28")}>
 +                {surfaceTabStrip}
-+                {!splitOpen && (
-+                  <Button
-+                    variant="ghost"
-+                    size="icon-xs"
-+                    className="my-auto shrink-0"
-+                    aria-label={gt`Split workspace below`}
-+                    title={gt`Split workspace below`}
-+                    onClick={() => setOpenSplitThreadKey(activeThreadKey)}
-+                  >
-+                    <PanelBottomIcon />
-+                  </Button>
-+                )}
 +              </div>
 +            ) : (
 +              chatHeader()
@@ -1214,7 +1220,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
            <ThreadFindCanvas
              findOptions={{
                skills: timelineSkills,
-@@ -4305,13 +4632,10 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4305,13 +4621,10 @@ export default function ChatView(props: ChatViewProps) {
              {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser && !embedded ? (
                <PreviewSessionSync threadRef={activeThreadRef} />
              ) : null}
@@ -1232,7 +1238,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
  
              {embedded ? null : (
                <>
-@@ -4408,32 +4732,129 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4408,32 +4721,129 @@ export default function ChatView(props: ChatViewProps) {
          </div>
  
          {embedded ? null : (
@@ -1377,7 +1383,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..0cb59981813e1a3029c9d114c577407b
            maximized={rightPanelMaximized}
            layoutControls={
              rightPanelOpen ? (
-@@ -4451,45 +4872,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4451,45 +4861,8 @@ export default function ChatView(props: ChatViewProps) {
            selectionScope={activeThreadKey}
            environmentId={activeThreadRef.environmentId}
            activeSurfaceId={renderedRightPanelSurface?.id ?? null}
@@ -1604,7 +1610,7 @@ index ee21449ff18e5d993ca7a04bf6853c18ef853db2..dcb3ebccb80a98ad1eb33e3f89cfceb4
      const menuListeners = new Set<(action: string) => void>();
      using _bridge = stubGlobal("desktopBridge", {
 diff --git a/apps/web/src/components/RightPanelTabs.tsx b/apps/web/src/components/RightPanelTabs.tsx
-index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f000e05e89 100644
+index d1551133a5f1a6be31b2c8492a6993da305450c8..fdc681a642e616b06d4785119b105a7c12a32dc6 100644
 --- a/apps/web/src/components/RightPanelTabs.tsx
 +++ b/apps/web/src/components/RightPanelTabs.tsx
 @@ -1,3 +1,4 @@
@@ -1612,7 +1618,15 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
  import { msg, T, useGT, useMessages } from "gt-react";
  import { contextMenuSourceOf } from "../contextMenuSource";
  import { m, type MessageResolver } from "../i18n/messages";
-@@ -126,6 +127,7 @@ import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
+@@ -55,6 +56,7 @@ import {
+   Files,
+   Globe2,
+   MessagesSquare,
++  PanelBottomIcon,
+   Plus,
+   TerminalSquare,
+   Volume2Icon,
+@@ -126,6 +128,7 @@ import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
  import { observeResize } from "~/lib/observeResize";
  import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
  import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
@@ -1620,7 +1634,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
  
  export interface RightPanelTabsHandle {
    closeSelectedTabs: () => boolean;
-@@ -161,6 +163,8 @@ export interface RightPanelTabsProps {
+@@ -161,6 +164,8 @@ export interface RightPanelTabsProps {
    onOpenInMainView?: (
      surface: Extract<RightPanelSurface, { kind: "thread" | "linked-thread" }>,
    ) => void;
@@ -1629,7 +1643,15 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    onCloseOtherSurfaces: (surface: RightPanelSurface) => void;
    onCloseSurfacesToRight: (surface: RightPanelSurface) => void;
    onCloseAllSurfaces: () => void;
-@@ -189,7 +193,13 @@ export interface RightPanelTabsProps {
+@@ -178,6 +183,7 @@ export interface RightPanelTabsProps {
+   onAddDevice: () => void;
+   /** Absent where side chats are not offered. */
+   onAddSideChat?: (() => void) | undefined;
++  onSplitWorkspaceBelow?: (() => void) | undefined;
+   browserAvailable: boolean;
+   terminalAvailable: boolean;
+   diffAvailable: boolean;
+@@ -189,7 +195,13 @@ export interface RightPanelTabsProps {
    /** Overrides the default reason while side chats are available but cannot start. */
    sideChatDisabledReason?: string | null;
    pullRequestStatusSeeds?: Readonly<Record<string, PullRequestTabStatusSeed>>;
@@ -1644,7 +1666,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
  }
  
  export interface PullRequestTabStatus {
-@@ -244,6 +254,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
+@@ -244,6 +256,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
  } as const;
  
  type TabContextMenuAction =
@@ -1652,7 +1674,23 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    | "open-in-main-view"
    | "rename"
    | "copy-path"
-@@ -349,8 +360,8 @@ function SurfaceMenuItem(props: {
+@@ -303,13 +316,13 @@ type SurfaceShortcutEvent = Pick<
+   Partial<Pick<KeyboardEvent, "code" | "getModifierState">>;
+ 
+ export function surfaceShortcutActionForKey<
+-  const Action extends { available: boolean; shortcut: string },
++  const Action extends { available: boolean; shortcut: string | null },
+ >(actions: readonly Action[], event: SurfaceShortcutEvent): Action | null {
+   if (event.defaultPrevented || event.isComposing) return null;
+   if (event.metaKey || event.ctrlKey || event.altKey) return null;
+   const key = surfaceShortcutKey(event);
+   return (
+-    actions.find((action) => action.available && action.shortcut.toLowerCase() === key) ?? null
++    actions.find((action) => action.available && action.shortcut?.toLowerCase() === key) ?? null
+   );
+ }
+ 
+@@ -349,8 +362,8 @@ function SurfaceMenuItem(props: {
    return <DisabledReasonTooltip reason={props.disabledReason} trigger={item} />;
  }
  
@@ -1663,7 +1701,15 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    onAddBrowser: () => void;
    onAddBrowserInProfile: (profileId: string) => void;
    browserProfiles: ReadonlyArray<{ readonly id: string; readonly name: string }>;
-@@ -371,10 +382,27 @@ function RightPanelEmptyState(props: {
+@@ -362,6 +375,7 @@ function RightPanelEmptyState(props: {
+   onAddDevice: () => void;
+   /** Absent where side chats are not offered. */
+   onAddSideChat?: (() => void) | undefined;
++  onSplitWorkspaceBelow?: (() => void) | undefined;
+   browserAvailable: boolean;
+   terminalAvailable: boolean;
+   diffAvailable: boolean;
+@@ -371,10 +385,27 @@ function RightPanelEmptyState(props: {
    deviceAvailable: boolean;
    sideChatAvailable: boolean;
    sideChatDisabledReason: string | null;
@@ -1692,7 +1738,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
  
    const actions = [
      {
-@@ -383,7 +411,7 @@ function RightPanelEmptyState(props: {
+@@ -383,7 +414,7 @@ function RightPanelEmptyState(props: {
        shortcut: "B",
        available: props.browserAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.browser),
@@ -1701,7 +1747,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Terminal"),
-@@ -391,7 +419,7 @@ function RightPanelEmptyState(props: {
+@@ -391,7 +422,7 @@ function RightPanelEmptyState(props: {
        shortcut: "T",
        available: props.terminalAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.terminal),
@@ -1710,7 +1756,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Files"),
-@@ -399,7 +427,7 @@ function RightPanelEmptyState(props: {
+@@ -399,7 +430,7 @@ function RightPanelEmptyState(props: {
        shortcut: "F",
        available: props.filesAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.files),
@@ -1719,7 +1765,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Diff"),
-@@ -407,7 +435,7 @@ function RightPanelEmptyState(props: {
+@@ -407,7 +438,7 @@ function RightPanelEmptyState(props: {
        shortcut: "D",
        available: props.diffAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.diff),
@@ -1728,7 +1774,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Pull request"),
-@@ -415,7 +443,7 @@ function RightPanelEmptyState(props: {
+@@ -415,7 +446,7 @@ function RightPanelEmptyState(props: {
        shortcut: "P",
        available: props.pullRequestAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.pullRequest),
@@ -1737,7 +1783,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Linked items"),
-@@ -423,7 +451,7 @@ function RightPanelEmptyState(props: {
+@@ -423,7 +454,7 @@ function RightPanelEmptyState(props: {
        shortcut: "L",
        available: props.pullRequestsAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.pullRequests),
@@ -1746,7 +1792,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      {
        label: msg("Device"),
-@@ -432,7 +460,7 @@ function RightPanelEmptyState(props: {
+@@ -432,7 +463,7 @@ function RightPanelEmptyState(props: {
        shortcut: "M",
        available: props.deviceAvailable,
        disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
@@ -1755,16 +1801,27 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      },
      ...(props.onAddSideChat
        ? [
-@@ -444,7 +472,7 @@ function RightPanelEmptyState(props: {
+@@ -444,7 +475,18 @@ function RightPanelEmptyState(props: {
              available: props.sideChatAvailable && !props.sideChatDisabledReason,
              disabledReason:
                props.sideChatDisabledReason ?? messages(SURFACE_UNAVAILABLE_HINTS.sideChat),
 -            onClick: props.onAddSideChat,
 +            onClick: opened(props.onAddSideChat),
++          },
++        ]
++      : []),
++    ...(props.onSplitWorkspaceBelow
++      ? [
++          {
++            label: msg("Split workspace below"),
++            icon: PanelBottomIcon,
++            shortcut: null,
++            available: true as const,
++            onClick: opened(props.onSplitWorkspaceBelow),
            },
          ]
        : []),
-@@ -457,7 +485,7 @@ function RightPanelEmptyState(props: {
+@@ -457,7 +499,7 @@ function RightPanelEmptyState(props: {
      availableActions.length === 0 ? -1 : Math.min(highlight, availableActions.length - 1);
  
    const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
@@ -1773,7 +1830,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      const action = surfaceShortcutActionForKey(availableActions, event);
      if (!action) return;
      if (document.querySelector(LAUNCHER_SHORTCUT_BLOCKING_LAYERS)) return;
-@@ -469,14 +497,24 @@ function RightPanelEmptyState(props: {
+@@ -469,14 +511,24 @@ function RightPanelEmptyState(props: {
    });
    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a capture-phase window keydown listener for surface shortcuts while the menu is mounted
    useEffect(() => {
@@ -1799,7 +1856,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
        event.preventDefault();
        setHighlight((highlightIndex + 1) % availableActions.length);
-@@ -507,30 +545,40 @@ function RightPanelEmptyState(props: {
+@@ -507,30 +559,40 @@ function RightPanelEmptyState(props: {
      const Icon = action.icon;
      return (
        <span className="relative inline-flex shrink-0">
@@ -1850,7 +1907,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
            {actions.map((action) =>
              action.available ? (
                <div
-@@ -547,8 +595,10 @@ function RightPanelEmptyState(props: {
+@@ -547,8 +609,10 @@ function RightPanelEmptyState(props: {
                    type="button"
                    onClick={action.onClick}
                    className={cn(
@@ -1863,16 +1920,16 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                    )}
                  >
                    {actionIcon(action, "size-4")}
-@@ -560,7 +610,7 @@ function RightPanelEmptyState(props: {
+@@ -560,7 +624,7 @@ function RightPanelEmptyState(props: {
                    >
                      {messages(action.label)}
                    </span>
 -                  <Kbd>{action.shortcut}</Kbd>
-+                  <Shortcut>{action.shortcut}</Shortcut>
++                  {action.shortcut ? <Shortcut>{action.shortcut}</Shortcut> : null}
                  </button>
                  {action.label === "Browser" && props.browserProfiles.length > 1 ? (
                    <Menu>
-@@ -580,7 +630,7 @@ function RightPanelEmptyState(props: {
+@@ -580,7 +644,7 @@ function RightPanelEmptyState(props: {
                        {props.browserProfiles.map((profile) => (
                          <MenuItem
                            key={profile.id}
@@ -1881,7 +1938,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                          >
                            <span className="min-w-0 truncate">{profile.name}</span>
                          </MenuItem>
-@@ -597,11 +647,15 @@ function RightPanelEmptyState(props: {
+@@ -597,11 +661,15 @@ function RightPanelEmptyState(props: {
                    <div
                      tabIndex={0}
                      aria-disabled="true"
@@ -1899,7 +1956,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                    </div>
                  }
                />
-@@ -613,7 +667,56 @@ function RightPanelEmptyState(props: {
+@@ -613,7 +681,56 @@ function RightPanelEmptyState(props: {
    );
  }
  
@@ -1957,7 +2014,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    surface: RightPanelSurface,
    sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
    terminalLabelsById: ReadonlyMap<string, string>,
-@@ -1023,7 +1126,7 @@ function RightPanelTab(
+@@ -1023,7 +1140,7 @@ function RightPanelTab(
      pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
      renaming: boolean;
      canRename: boolean;
@@ -1966,7 +2023,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    },
  ) {
    const gt = useGT();
-@@ -1143,6 +1246,7 @@ function RightPanelTab(
+@@ -1143,6 +1260,7 @@ function RightPanelTab(
                  }
                }}
                className="cursor-pointer flex min-w-0 items-center before:absolute before:inset-0 before:-z-10 before:rounded-md"
@@ -1974,7 +2031,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                aria-pressed={props.active || props.selected}
                aria-label={
                  sideChatState === null
-@@ -1171,6 +1275,7 @@ function RightPanelTab(
+@@ -1171,6 +1289,7 @@ function RightPanelTab(
    );
    return (
      <div
@@ -1982,7 +2039,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
        data-active-tab={props.active}
        data-selected-tab={props.selected || undefined}
        onClick={(event) => {
-@@ -1185,7 +1290,7 @@ function RightPanelTab(
+@@ -1185,7 +1304,7 @@ function RightPanelTab(
        style={{ transform: translation, transition }}
        className={cn(
          "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
@@ -1991,7 +2048,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
          props.active
            ? "bg-accent text-foreground"
            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-@@ -1205,8 +1310,71 @@ function RightPanelTab(
+@@ -1205,8 +1324,71 @@ function RightPanelTab(
  export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
    const gt = useGT();
    const messages = useMessages();
@@ -2063,7 +2120,17 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    const browserProfiles = useBrowserDefaults().profiles;
    const { resolvedTheme } = useTheme();
    const tabListRef = useRef<HTMLDivElement>(null);
-@@ -1357,10 +1525,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1350,17 +1532,27 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+         ]
+       : []),
+   ] as const;
+-  const canAddSurface = addSurfaceActions.some((action) => action.available);
++  const canAddSurface =
++    props.onSplitWorkspaceBelow !== undefined ||
++    addSurfaceActions.some((action) => action.available);
+ 
+   if ((props.open === false || !canAddSurface) && addSurfaceMenuOpen) setAddSurfaceMenuOpen(false);
+ 
    const addSurfaceMenuBlocked = () =>
      !addSurfaceMenuOpen && document.querySelector(LAUNCHER_SHORTCUT_BLOCKING_LAYERS) !== null;
    const onNewSurfaceKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -2084,7 +2151,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
        }) !== "rightPanel.new"
      )
        return;
-@@ -1375,7 +1551,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1375,7 +1567,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
    // Forwarded from a focused browser page. Focusing the trigger here would let ChatView's
    // window-focus handler see a plain button and refocus the composer, closing the menu.
    const onMenuAction = useEffectEvent((action: string) => {
@@ -2098,7 +2165,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
    });
    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes document keydown and the desktop menu action (forwarded from a focused browser page) for the new surface shortcut while the panel is open and can add a surface
    useEffect(() => {
-@@ -1457,12 +1638,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1457,12 +1654,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
        },
      );
  
@@ -2117,7 +2184,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
        case "open-in-main-view":
          if (surface.kind === "thread" || surface.kind === "linked-thread") {
            props.onOpenInMainView?.(surface);
-@@ -1588,55 +1775,34 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1588,55 +1791,34 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
      };
    };
  
@@ -2188,7 +2255,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
              data-drag-region-clipped-no-drag={
                ownsDesktopTitleBar && tabScrollState.hasOverflow ? "" : undefined
              }
-@@ -1648,7 +1814,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1648,7 +1830,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                clearSelection();
              }}
            >
@@ -2207,7 +2274,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                <SortableTabList
                  key={props.selectionScope}
                  surfaces={props.surfaces}
-@@ -1691,7 +1867,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1691,7 +1883,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                        pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
                        renaming={renamingDevice === surface.id}
                        canRename={props.onRenameDevice !== undefined}
@@ -2216,7 +2283,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                        onActivate={onActivateTab}
                        onClose={onCloseTab}
                        onAuxClick={onTabAuxClick}
-@@ -1702,7 +1878,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1702,7 +1894,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                    );
                  })}
                </SortableTabList>
@@ -2236,7 +2303,7 @@ index d1551133a5f1a6be31b2c8492a6993da305450c8..5ea86b920a744e86dc7167f63ff844f0
                  <Menu open={addSurfaceMenuOpen} onOpenChange={setAddSurfaceMenuOpen}>
                    <MenuTrigger
                      ref={addSurfaceTriggerRef}
-@@ -1838,34 +2025,76 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+@@ -1838,34 +2041,76 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
            />
          ) : null}
        </div>

@@ -77434,7 +77434,7 @@ index 5a2de9a55f05236223563cd6a4e4e1ffdb6cd7a4..bd2f7e145d89fb20780f0f50e1f39708
              : m(msg("The relay client is still unavailable after installation.")),
        });
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 0cb59981813e1a3029c9d114c577407b84ad0e30..0e1dfdd6a82ca2d12bbe1d3e1e82e11f53d4cf34 100644
+index 2f78c97cf10981eebdd07aab0270189c43c48e6e..dd544a2b2577837df8186dba605aaef7924fcf65 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -3379,7 +3379,7 @@ export default function ChatView(props: ChatViewProps) {
