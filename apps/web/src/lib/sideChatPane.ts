@@ -15,7 +15,12 @@ import type { useNavigate } from "@tanstack/react-router";
 
 import { getClientSettings } from "../hooks/useSettings";
 import { linkedThreadRouteParams } from "../linkedThreadSurface";
-import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
+import {
+  rightPanelHostRef,
+  type SurfacePlacement,
+  useRightPanelStore,
+  withSurfacePlacement,
+} from "../rightPanelStore";
 
 /** Whether an event started in the side chat pane (`data-side-chat-pane`), which the main chat ignores. */
 export function isInSideChatPane(target: EventTarget | null): boolean {
@@ -63,8 +68,7 @@ function canOpenThreadInPanel(
 }
 
 /**
- * Opens a side chat or subagent where the click asked: as a tab beside `panelRef`, the thread the
- * click happened in, or on the main screen through `navigate`. Returns where it went.
+ * Opens a side chat or subagent in the requested workspace tab strip when the host can show it.
  */
 export function openSideThread(input: {
   readonly threadRef: ScopedThreadRef;
@@ -78,8 +82,13 @@ export function openSideThread(input: {
     intent: input.intent,
     panelAvailable: canOpenThreadInPanel(threadRef, panelRef),
   });
-  if (target === "panel" && panelRef !== null) {
-    useRightPanelStore.getState().openThread(panelRef, threadRef.threadId);
+  if (canOpenThreadInPanel(threadRef, panelRef)) {
+    const placement = target === "main" ? "main" : "sidebar";
+    const open = (defaultPlacement?: SurfacePlacement) =>
+      useRightPanelStore.getState().openThread(panelRef, threadRef.threadId, defaultPlacement);
+    // A plain click selects an existing tab where it is; a modifier or menu choice moves it.
+    if (input.intent === "primary") open(placement);
+    else withSurfacePlacement(placement, open);
   } else {
     input.navigate(threadRef);
   }
