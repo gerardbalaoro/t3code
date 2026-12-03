@@ -9461,7 +9461,6 @@
   "10de548c96c85de5": "Returtangent",
   "06cd6b2977eca575": "Gäller inmatningsfältet när ett fysiskt tangentbord är anslutet.",
   "2d305326dda2e5da": "Systemstandard",
-  "49cdf81a7cacba8c": "Juridiskt",
   "594e7e2af13a8e52": "Telefoner visar de fyra första aktiverade avsnitten; Android-surfplattors sidolist visar alla aktiverade avsnitt. Återstående avsnitt visas överst i Inställningar. Dolda avsnitt visas bara här. Inställningar ligger alltid sist. Sparas på den här enheten.",
   "da0dc475b7661db3": "Anpassning av flikar blir tillgänglig när det finns sex avsnitt, inklusive Inställningar.",
   "55e1dbf06069a49a": "Flikordning",
@@ -12683,5 +12682,8 @@
   "0ee67c40e79362f8": "Arbetsmappen saknas",
   "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
   "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
-  "6837963e9a802a65": "Nuvarande mapp"
+  "6837963e9a802a65": "Nuvarande mapp",
+  "41f947ea98940909": "G Code, Threads",
+  "cffe61a7519efb22": ["Baserad på T3 Code ", ["version"]],
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
 }

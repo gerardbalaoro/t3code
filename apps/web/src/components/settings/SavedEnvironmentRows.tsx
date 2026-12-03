@@ -791,7 +791,7 @@ function ConfiguredCloudLinkRow({
             connectDenial !== undefined && !managedTunnelActive
               ? connectDenial
               : signedOut
-                ? gt`Sign in to make this environment available to your other devices through T3 Connect.`
+                ? gt`Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.`
                 : linkRevoked
                   ? gt`This environment was removed from T3 Connect. Turn it on to link it again.`
                   : managedTunnelActive
@@ -802,7 +802,7 @@ function ConfiguredCloudLinkRow({
                         : gt`T3 Connect is on. Reachability has not been checked yet.`
                     : managedTunnelOutOfSync
                       ? gt`T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.`
-                      : gt`Make this environment available to your other devices through T3 Connect.`
+                      : gt`Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.`
           }
           status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
           managed={managedTunnelActive ? undefined : connectDenial}
