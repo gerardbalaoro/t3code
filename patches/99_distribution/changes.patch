@@ -4785,10 +4785,10 @@ index 757db8316c6b31458fda60eef864d631c9213a47..384468b0376e25602dd9b4ee79ca939a
          ),
      }),
 diff --git a/apps/desktop/src/updates/DesktopUpdates.test.ts b/apps/desktop/src/updates/DesktopUpdates.test.ts
-index 4c1055739d6d61b232029e387c0689ab8845f4a5..a0f48f591a918d28643c7f042b3b20dd2a6019f4 100644
+index 96a9eb5a747534b24c03cecdd13091c25a28025d..0c16b56bb877a1e9707f2900303f44ef34e10d8f 100644
 --- a/apps/desktop/src/updates/DesktopUpdates.test.ts
 +++ b/apps/desktop/src/updates/DesktopUpdates.test.ts
-@@ -770,7 +770,7 @@ describe("DesktopUpdates", () => {
+@@ -817,7 +817,7 @@ describe("DesktopUpdates", () => {
  
          assert.isTrue((yield* updates.install).accepted);
          assert.deepEqual(markersAtStop, [
@@ -4798,10 +4798,10 @@ index 4c1055739d6d61b232029e387c0689ab8845f4a5..a0f48f591a918d28643c7f042b3b20dd
          // SSH launchers wait on this until the replacement backend publishes its runtime.
          assert.deepEqual(JSON.parse(inProgressAtStop ?? "null"), {
 diff --git a/apps/desktop/src/updates/DesktopUpdates.ts b/apps/desktop/src/updates/DesktopUpdates.ts
-index 588d40f10f986a428dfd6d1c2313f0aa7c16e59c..e72c2564532e6f613fba869de93cfe418f63b4ab 100644
+index 7ddb9a0ed05872f3fc50705cbf4f0e2bda787680..fda461ba30ed397fa7a08adaee47b04b0fc17816 100644
 --- a/apps/desktop/src/updates/DesktopUpdates.ts
 +++ b/apps/desktop/src/updates/DesktopUpdates.ts
-@@ -759,7 +759,7 @@ export const make = Effect.gen(function* () {
+@@ -772,7 +772,7 @@ export const make = Effect.gen(function* () {
      );
    });
  
@@ -4810,7 +4810,7 @@ index 588d40f10f986a428dfd6d1c2313f0aa7c16e59c..e72c2564532e6f613fba869de93cfe41
    const updateRestartMarkerPath = environment.path.join(
      updateRestartMarkerDir,
      DESKTOP_UPDATE_RESTART_MARKER_FILE,
-@@ -1415,7 +1415,7 @@ export const make = Effect.gen(function* () {
+@@ -1444,7 +1444,7 @@ export const make = Effect.gen(function* () {
        if (Option.isSome(channelBlockedReason(nextChannel))) {
          return yield* new DesktopUpdateChannelManagedError({
            channel: nextChannel,
@@ -5018,7 +5018,7 @@ index 4866dd32d08f9c244ec848d6d4751162a89ff78c..f86d0beec1b3e511f1b2a875af1a7b5e
      repoEnv.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
    ),
 diff --git a/apps/mobile/app.config.ts b/apps/mobile/app.config.ts
-index 08f475f97a61be26371c3af13f6a6d9984a842d1..c0bdd05c9baf6d1c985cd09dfa91d89388ac17a3 100644
+index 809c2b76e60be9f9a148f9ae12161fab639e2ef5..63833b498358b39e5fad4ce18fbc802b0c665620 100644
 --- a/apps/mobile/app.config.ts
 +++ b/apps/mobile/app.config.ts
 @@ -79,7 +79,7 @@ const RELEASE_ASSETS = {
@@ -38291,10 +38291,10 @@ index d32a17bc177c0ca546ea7e229aac311d608115d8..c331501fbee6fcd4bba89a4fdbf02643
    }
    if (props.icon === "computer") {
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index eca028679c9bbbdeecb56f117a248057ee9438d7..d0fe4f3e4f2d76fb2776fbaba99599d05f5032cc 100644
+index be749581a59d5c80fc9827577cdbc9e9521e7d60..09dc43e263d61c8d37ce12768b974903fdc62274 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -9560,7 +9560,6 @@
+@@ -9561,7 +9561,6 @@
    "10de548c96c85de5": "Eingabetaste",
    "06cd6b2977eca575": "Gilt für das Eingabefeld, wenn eine Hardware-Tastatur verbunden ist.",
    "2d305326dda2e5da": "Systemstandard",
@@ -38302,7 +38302,7 @@ index eca028679c9bbbdeecb56f117a248057ee9438d7..d0fe4f3e4f2d76fb2776fbaba99599d0
    "594e7e2af13a8e52": "Smartphones zeigen die ersten vier aktivierten Bereiche; Android-Tablet-Leisten zeigen alle aktivierten Bereiche. Übrige Bereiche erscheinen oben in den Einstellungen. Ausgeblendete Bereiche erscheinen nur hier. Einstellungen bleibt immer zuletzt. Auf diesem Gerät gespeichert.",
    "da0dc475b7661db3": "Die Tab-Anpassung wird verfügbar, wenn es sechs Bereiche gibt, einschließlich Einstellungen.",
    "55e1dbf06069a49a": "Tab-Reihenfolge",
-@@ -12854,5 +12853,8 @@
+@@ -12855,5 +12854,8 @@
    "0ee67c40e79362f8": "Arbeitsordner fehlt",
    "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
    "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
@@ -38313,10 +38313,10 @@ index eca028679c9bbbdeecb56f117a248057ee9438d7..d0fe4f3e4f2d76fb2776fbaba99599d0
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 246090c208560b2ecaacc7ca63779a6780e17a3d..742a32d7bc7a5490e4905f9ffb030f9ec3fdfef9 100644
+index c385c41ee66b5a2a56e5b86698ae113b43a35ca8..1d27d4c0e5676ed4ffac011243ef2dbe08f41d68 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -9380,7 +9380,6 @@
+@@ -9381,7 +9381,6 @@
    "10de548c96c85de5": "Return key",
    "06cd6b2977eca575": "Applies to the composer when a hardware keyboard is connected.",
    "2d305326dda2e5da": "System default",
@@ -38324,7 +38324,7 @@ index 246090c208560b2ecaacc7ca63779a6780e17a3d..742a32d7bc7a5490e4905f9ffb030f9e
    "594e7e2af13a8e52": "Phones show the first four enabled sections; Android tablet rails show all enabled sections. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
    "da0dc475b7661db3": "Tab customization becomes available when there are six sections, including Settings.",
    "55e1dbf06069a49a": "Tab order",
-@@ -12609,5 +12608,8 @@
+@@ -12610,5 +12609,8 @@
    "0ee67c40e79362f8": "Workspace folder missing",
    "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
    "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
@@ -38335,10 +38335,10 @@ index 246090c208560b2ecaacc7ca63779a6780e17a3d..742a32d7bc7a5490e4905f9ffb030f9e
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index fff19974bbeaeacf597e2206aef8797250a2b58a..ec486f094bf37d63e3b733cf608cae1fb82a9756 100644
+index f4ba186e25541c5c14f7aaa373295f4947ec6d87..0c725f0a73ccf276d4a83b05336f3d128dbb2383 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -9546,7 +9546,6 @@
+@@ -9547,7 +9547,6 @@
    "10de548c96c85de5": "Tecla Retorno",
    "06cd6b2977eca575": "Se aplica al cuadro de mensaje cuando hay un teclado físico conectado.",
    "2d305326dda2e5da": "Del sistema",
@@ -38346,7 +38346,7 @@ index fff19974bbeaeacf597e2206aef8797250a2b58a..ec486f094bf37d63e3b733cf608cae1f
    "594e7e2af13a8e52": "Los teléfonos muestran las cuatro primeras secciones activadas; las barras de las tabletas Android muestran todas las activadas. Las secciones restantes aparecen arriba en Ajustes. Las secciones ocultas solo aparecen aquí. Ajustes siempre queda al final. Se guarda en este dispositivo.",
    "da0dc475b7661db3": "La personalización de pestañas está disponible cuando hay seis secciones, incluida Ajustes.",
    "55e1dbf06069a49a": "Orden de las pestañas",
-@@ -12817,5 +12816,8 @@
+@@ -12818,5 +12817,8 @@
    "0ee67c40e79362f8": "Falta la carpeta de trabajo",
    "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
    "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
@@ -38357,10 +38357,10 @@ index fff19974bbeaeacf597e2206aef8797250a2b58a..ec486f094bf37d63e3b733cf608cae1f
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index ce14dd8fe3e59c2709836d4f8ee4655e9ed6fec3..4cf749b6328ff699764f297d48ad9978b6385da9 100644
+index a397372fce5030dc48fca7f04898e85a9f2bce70..7871de7c1304ba3dafc1fae5c955cd1c9b9fbfab 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -9587,7 +9587,6 @@
+@@ -9588,7 +9588,6 @@
    "10de548c96c85de5": "Touche Retour",
    "06cd6b2977eca575": "S’applique à la zone de saisie quand un clavier physique est connecté.",
    "2d305326dda2e5da": "Par défaut du système",
@@ -38368,7 +38368,7 @@ index ce14dd8fe3e59c2709836d4f8ee4655e9ed6fec3..4cf749b6328ff699764f297d48ad9978
    "594e7e2af13a8e52": "Les téléphones affichent les quatre premières sections activées ; les barres latérales des tablettes Android affichent toutes les sections activées. Les sections restantes apparaissent en haut des Paramètres. Les sections masquées n’apparaissent qu’ici. Paramètres reste toujours en dernier. Enregistré sur cet appareil.",
    "da0dc475b7661db3": "La personnalisation des onglets devient disponible à partir de six sections, Paramètres compris.",
    "55e1dbf06069a49a": "Ordre des onglets",
-@@ -12862,5 +12861,8 @@
+@@ -12863,5 +12862,8 @@
    "0ee67c40e79362f8": "Dossier de travail introuvable",
    "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
    "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
@@ -38379,10 +38379,10 @@ index ce14dd8fe3e59c2709836d4f8ee4655e9ed6fec3..4cf749b6328ff699764f297d48ad9978
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 4fd0436b294ef54ba174d65c305e13b7608f5b3a..b6ba99c67ebc988c3cf2c121baddb872f1d6314e 100644
+index a4c16a14311793e95e48d2a886dec893cc25c583..c56800c9cdd7aef903ecc58707956ca2d88e9358 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -8934,7 +8934,6 @@
+@@ -8935,7 +8935,6 @@
    "10de548c96c85de5": "Return キー",
    "06cd6b2977eca575": "ハードウェアキーボードが接続されているときの入力欄に適用されます。",
    "2d305326dda2e5da": "システムのデフォルト",
@@ -38390,7 +38390,7 @@ index 4fd0436b294ef54ba174d65c305e13b7608f5b3a..b6ba99c67ebc988c3cf2c121baddb872
    "594e7e2af13a8e52": "スマートフォンでは有効なセクションの最初の 4 つが表示され、Android タブレットのレールでは有効なセクションがすべて表示されます。残りのセクションは設定の上部に表示されます。非表示のセクションはここにのみ表示されます。設定は常に最後になります。このデバイスに保存されます。",
    "da0dc475b7661db3": "設定を含めてセクションが 6 つになると、タブをカスタマイズできるようになります。",
    "55e1dbf06069a49a": "タブの順序",
-@@ -12095,5 +12094,8 @@
+@@ -12096,5 +12095,8 @@
    "0ee67c40e79362f8": "作業フォルダーが見つかりません",
    "2df76011417604dd": "このスレッドは空のフォルダーで続きます。会話履歴はここに残ります。",
    "9ed416604a3e6a5f": "会話履歴はスレッドに残ります。ファイルは現在のフォルダーに残ります。",
@@ -38401,10 +38401,10 @@ index 4fd0436b294ef54ba174d65c305e13b7608f5b3a..b6ba99c67ebc988c3cf2c121baddb872
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index b8cab49539326ca69c612b5c7a0e179d521b45a2..8360f340e5c98d553f39b245b55cf84d95c1d2d8 100644
+index 6862081c12bb4ce5c7df2efbfc95201c0efc8905..2c612f3bb0ee19b01ae1eaadf4e0e94b9d3dc8b4 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -8870,7 +8870,6 @@
+@@ -8871,7 +8871,6 @@
    "10de548c96c85de5": "Return 키",
    "06cd6b2977eca575": "하드웨어 키보드가 연결되었을 때 입력창에 적용됩니다.",
    "2d305326dda2e5da": "시스템 기본값",
@@ -38412,7 +38412,7 @@ index b8cab49539326ca69c612b5c7a0e179d521b45a2..8360f340e5c98d553f39b245b55cf84d
    "594e7e2af13a8e52": "휴대폰에는 사용하도록 설정된 처음 네 섹션이 표시되고, Android 태블릿 레일에는 사용하도록 설정된 모든 섹션이 표시됩니다. 나머지 섹션은 설정 상단에 표시됩니다. 숨긴 섹션은 여기에만 표시됩니다. 설정은 항상 마지막에 있습니다. 이 기기에 저장됩니다.",
    "da0dc475b7661db3": "설정을 포함해 섹션이 여섯 개가 되면 탭을 사용자 지정할 수 있습니다.",
    "55e1dbf06069a49a": "탭 순서",
-@@ -12009,5 +12008,8 @@
+@@ -12010,5 +12009,8 @@
    "0ee67c40e79362f8": "작업 폴더를 찾을 수 없음",
    "2df76011417604dd": "이 대화는 빈 폴더에서 계속됩니다. 대화 기록은 여기에 남습니다.",
    "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
@@ -38423,10 +38423,10 @@ index b8cab49539326ca69c612b5c7a0e179d521b45a2..8360f340e5c98d553f39b245b55cf84d
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/pl.json b/apps/mobile/src/i18n/translations/pl.json
-index 2f5e4838ece8fd99f9d4a35542360b59ccef14a1..d7f2cbd83e1aea7e4c1807f1601de6139a3f0b2b 100644
+index bc2cd5c4e9f67000f1e080db0aaef58682ca32dc..dad03b3f369b4eedabc5edb796411cfdad7165ef 100644
 --- a/apps/mobile/src/i18n/translations/pl.json
 +++ b/apps/mobile/src/i18n/translations/pl.json
-@@ -10506,7 +10506,6 @@
+@@ -10507,7 +10507,6 @@
    "10de548c96c85de5": "Klawisz Enter",
    "06cd6b2977eca575": "Dotyczy kompozytora, gdy podłączona jest klawiatura sprzętowa.",
    "2d305326dda2e5da": "Domyślne systemowe",
@@ -38434,7 +38434,7 @@ index 2f5e4838ece8fd99f9d4a35542360b59ccef14a1..d7f2cbd83e1aea7e4c1807f1601de613
    "594e7e2af13a8e52": "Telefony pokazują pierwsze cztery włączone sekcje; paski tabletów Android pokazują wszystkie włączone sekcje. Pozostałe sekcje pojawiają się na górze Ustawień. Ukryte sekcje pojawiają się tylko tutaj. Ustawienia zawsze są na końcu. Zapisane na tym urządzeniu.",
    "da0dc475b7661db3": "Dostosowywanie kart staje się dostępne, gdy jest sześć sekcji, łącznie z Ustawieniami.",
    "55e1dbf06069a49a": "Kolejność kart",
-@@ -13853,5 +13852,8 @@
+@@ -13854,5 +13853,8 @@
    "0ee67c40e79362f8": "Brak folderu roboczego",
    "2df76011417604dd": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
    "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
@@ -38445,10 +38445,10 @@ index 2f5e4838ece8fd99f9d4a35542360b59ccef14a1..d7f2cbd83e1aea7e4c1807f1601de613
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 3158eee400f597396ff6871dd678c62a8fbcc936..2a23989b5601b246748024c05b955f63e57f6f58 100644
+index b10b4e44b9220fe2d09e53f3b7fca64c83d89585..588e9a6c7e03be736e28c86b78fcadd4e44f113f 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -9544,7 +9544,6 @@
+@@ -9545,7 +9545,6 @@
    "10de548c96c85de5": "Tecla Return",
    "06cd6b2977eca575": "Vale para o editor de mensagens quando um teclado físico está conectado.",
    "2d305326dda2e5da": "Padrão do sistema",
@@ -38456,7 +38456,7 @@ index 3158eee400f597396ff6871dd678c62a8fbcc936..2a23989b5601b246748024c05b955f63
    "594e7e2af13a8e52": "Os celulares mostram as quatro primeiras seções ativadas; as barras laterais dos tablets Android mostram todas as seções ativadas. As seções restantes aparecem no topo de Configurações. As seções ocultas aparecem só aqui. Configurações sempre fica por último. Salvo neste dispositivo.",
    "da0dc475b7661db3": "A personalização das abas fica disponível quando há seis seções, incluindo Configurações.",
    "55e1dbf06069a49a": "Ordem das abas",
-@@ -12809,5 +12808,8 @@
+@@ -12810,5 +12809,8 @@
    "0ee67c40e79362f8": "Pasta de trabalho ausente",
    "2df76011417604dd": "Esta conversa continuará em uma pasta vazia. O histórico permanece aqui.",
    "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
@@ -38467,10 +38467,10 @@ index 3158eee400f597396ff6871dd678c62a8fbcc936..2a23989b5601b246748024c05b955f63
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index cd810a5b35c8cd188b2b5e3a7d1216fe83ec6234..103bdf04a5c2e003b1d68f76c5a6e753f5fd810f 100644
+index 71205fb78e9e374c6ab7ae4f65138810ed7c4eda..9178e6e5f410b94d05ee504ce304df583c68de6a 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -10237,7 +10237,6 @@
+@@ -10238,7 +10238,6 @@
    "10de548c96c85de5": "Клавиша Return",
    "06cd6b2977eca575": "Применяется к полю ввода, когда подключена аппаратная клавиатура.",
    "2d305326dda2e5da": "Как в системе",
@@ -38478,7 +38478,7 @@ index cd810a5b35c8cd188b2b5e3a7d1216fe83ec6234..103bdf04a5c2e003b1d68f76c5a6e753
    "594e7e2af13a8e52": "На телефонах отображаются первые четыре включённых раздела; на боковой панели планшетов Android — все включённые. Остальные разделы появляются вверху настроек. Скрытые разделы видны только здесь. Настройки всегда остаются последними. Сохраняется на этом устройстве.",
    "da0dc475b7661db3": "Настройка вкладок станет доступна, когда разделов будет шесть, включая настройки.",
    "55e1dbf06069a49a": "Порядок вкладок",
-@@ -13621,5 +13620,8 @@
+@@ -13622,5 +13621,8 @@
    "0ee67c40e79362f8": "Рабочая папка недоступна",
    "2df76011417604dd": "Эта ветка продолжится в пустой папке. История разговора сохранится здесь.",
    "9ed416604a3e6a5f": "История разговора сохранится в ветке. Файлы останутся в текущей папке.",
@@ -38489,10 +38489,10 @@ index cd810a5b35c8cd188b2b5e3a7d1216fe83ec6234..103bdf04a5c2e003b1d68f76c5a6e753
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index 42a449401dd74c7de761e24fcf3b68b0edf3569a..ae0a5b7a5756637e49c1e33576352c18c813a49a 100644
+index 031f0e4f6eb5f8d44c6ca675e7fb10e21324baa6..f4f302cb3db7c8a3dfe0228d89d80a0922330876 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -9460,7 +9460,6 @@
+@@ -9461,7 +9461,6 @@
    "10de548c96c85de5": "Returtangent",
    "06cd6b2977eca575": "Gäller inmatningsfältet när ett fysiskt tangentbord är anslutet.",
    "2d305326dda2e5da": "Systemstandard",
@@ -38500,7 +38500,7 @@ index 42a449401dd74c7de761e24fcf3b68b0edf3569a..ae0a5b7a5756637e49c1e33576352c18
    "594e7e2af13a8e52": "Telefoner visar de fyra första aktiverade avsnitten; Android-surfplattors sidolist visar alla aktiverade avsnitt. Återstående avsnitt visas överst i Inställningar. Dolda avsnitt visas bara här. Inställningar ligger alltid sist. Sparas på den här enheten.",
    "da0dc475b7661db3": "Anpassning av flikar blir tillgänglig när det finns sex avsnitt, inklusive Inställningar.",
    "55e1dbf06069a49a": "Flikordning",
-@@ -12682,5 +12681,8 @@
+@@ -12683,5 +12682,8 @@
    "0ee67c40e79362f8": "Arbetsmappen saknas",
    "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
    "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
@@ -38511,10 +38511,10 @@ index 42a449401dd74c7de761e24fcf3b68b0edf3569a..ae0a5b7a5756637e49c1e33576352c18
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index dc1af1aff1bd332ba337a45cac462f9d62c690ae..b40b5de0c5bd700014c02dfc6f79f1253236f2c8 100644
+index 1c5dda1329ff8b3829076c4177f0187ba788c9a3..c785764fe1244965918fc2c87a6c7418906f70e8 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -8642,7 +8642,6 @@
+@@ -8643,7 +8643,6 @@
    "10de548c96c85de5": "Return 键",
    "06cd6b2977eca575": "连接硬件键盘时应用于输入框。",
    "2d305326dda2e5da": "系统默认",
@@ -38522,7 +38522,7 @@ index dc1af1aff1bd332ba337a45cac462f9d62c690ae..b40b5de0c5bd700014c02dfc6f79f125
    "594e7e2af13a8e52": "手机显示前四个已启用的分区；Android 平板侧栏显示所有已启用的分区。其余分区显示在“设置”顶部。隐藏的分区只显示在这里。“设置”始终排在最后。保存在此设备上。",
    "da0dc475b7661db3": "当有六个分区（包括“设置”）时，即可自定义标签栏。",
    "55e1dbf06069a49a": "标签顺序",
-@@ -11721,5 +11720,8 @@
+@@ -11722,5 +11721,8 @@
    "0ee67c40e79362f8": "找不到工作区文件夹",
    "2df76011417604dd": "此对话将在空文件夹中继续，对话记录会保留在这里。",
    "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
@@ -77416,7 +77416,7 @@ index 601527e51a2015c8436edc021da81bbf4adf5bf4..d14bf56a264442a28f7d5a62ef4319cd
      },
    );
 diff --git a/apps/web/src/components/desktopUpdate.logic.ts b/apps/web/src/components/desktopUpdate.logic.ts
-index 47c11c3f5614afa08ceee27bea28f2f2b754e8ee..43481e4817b63704121721db3e8cb45f788bb5c2 100644
+index 2b1a22fdd78e2effb4e9636e1610e9c00a9fd52f..ae0229f951369f213818fccf6f6940e9b6825efd 100644
 --- a/apps/web/src/components/desktopUpdate.logic.ts
 +++ b/apps/web/src/components/desktopUpdate.logic.ts
 @@ -12,7 +12,7 @@ import { channelSwitchLabel } from "./sidebar/updateEverything.logic";
@@ -77452,7 +77452,7 @@ index 47c11c3f5614afa08ceee27bea28f2f2b754e8ee..43481e4817b63704121721db3e8cb45f
      ),
    );
  }
-@@ -192,13 +192,13 @@ export function getDesktopUpdateInstallConfirmationMessage(
+@@ -207,13 +207,13 @@ export function getDesktopUpdateInstallConfirmationMessage(
    const version = state.downloadedVersion ?? state.availableVersion;
    return version
      ? resolve(
@@ -78108,10 +78108,10 @@ index 275d40ae7f6e35c226ab91908c9b91d766565980..f99d92beeded55a64411643fac61f8b0
            status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
            managed={managedTunnelActive ? undefined : connectDenial}
 diff --git a/apps/web/src/components/settings/SettingsPanels.logic.ts b/apps/web/src/components/settings/SettingsPanels.logic.ts
-index 0dd8f54f09eb2399ddfeea3446ce7b99ea4d6904..eb76b879abc2307737ced7337c41b27b296a480c 100644
+index 4c0a1e7dda31ab967678acdaf61bdd5c39c6be39..690cda60c134806ad059e36f8ae49923936b0df5 100644
 --- a/apps/web/src/components/settings/SettingsPanels.logic.ts
 +++ b/apps/web/src/components/settings/SettingsPanels.logic.ts
-@@ -176,7 +176,7 @@ export function getChangedBrowserSettingLabels(
+@@ -180,7 +180,7 @@ export function getChangedBrowserSettingLabels(
        ? [resolve(msg("Floating preview"))]
        : []),
      ...(settings.pullRequestLinksOpenInApp !== DEFAULT_UNIFIED_SETTINGS.pullRequestLinksOpenInApp
@@ -78121,7 +78121,7 @@ index 0dd8f54f09eb2399ddfeea3446ce7b99ea4d6904..eb76b879abc2307737ced7337c41b27b
    ];
  }
 diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
-index fe7cea81f340f769272680b18d0808d91de8d9a0..3f90d103ba2e57769944d4b4c490b05ba258b779 100644
+index ffeccc43552ed0fa56b8325d054f76fdf61b6619..6d139df2696fc6e0febbf358787db9bcab983a10 100644
 --- a/apps/web/src/components/settings/SettingsPanels.tsx
 +++ b/apps/web/src/components/settings/SettingsPanels.tsx
 @@ -36,7 +36,12 @@ import { createModelSelection, pickModelSelection } from "@t3tools/shared/model"
@@ -78157,7 +78157,7 @@ index fe7cea81f340f769272680b18d0808d91de8d9a0..3f90d103ba2e57769944d4b4c490b05b
          <SettingsRow
            {...setting("update-track")}
            description={
-@@ -2497,6 +2505,7 @@ export function AboutSettingsPanel() {
+@@ -2498,6 +2506,7 @@ export function AboutSettingsPanel() {
    return (
      <SettingsPageContainer>
        <SettingsSection id="about" title={gt`App`}>
@@ -78165,7 +78165,7 @@ index fe7cea81f340f769272680b18d0808d91de8d9a0..3f90d103ba2e57769944d4b4c490b05b
          {primaryPolicy ? (
            <SettingsRow
              title={gt`Organization`}
-@@ -2546,8 +2555,8 @@ export function AboutSettingsPanel() {
+@@ -2547,8 +2556,8 @@ export function AboutSettingsPanel() {
            {...setting("privacy-policy")}
            description={
              telemetryOff === undefined
@@ -78176,7 +78176,7 @@ index fe7cea81f340f769272680b18d0808d91de8d9a0..3f90d103ba2e57769944d4b4c490b05b
            }
            control={
              <Button
-@@ -2561,7 +2570,7 @@ export function AboutSettingsPanel() {
+@@ -2562,7 +2571,7 @@ export function AboutSettingsPanel() {
          />
          <SettingsRow
            {...setting("open-source-licenses")}
@@ -78345,19 +78345,19 @@ index 5f45a357cd2b9daa5ca987eb905e0988b7aeb44e..d4b5b13d5d5aa2471cd2515cceedf5dc
        return gt`Work waits for a free CPU most of the time, so agents and builds run slowly.`;
      case "io":
 diff --git a/apps/web/src/components/sidebar/UpdateEverythingDialog.tsx b/apps/web/src/components/sidebar/UpdateEverythingDialog.tsx
-index 324e028cd27c16d9002a7cf0487ae4835c24c71f..98f7f26552dbc51f233d147036ce9bce8d547c58 100644
+index 832d55cf2275569129bfde41a86bba24bd56cad8..6531794a4f2c05b9d185661098cdff84a66314ca 100644
 --- a/apps/web/src/components/sidebar/UpdateEverythingDialog.tsx
 +++ b/apps/web/src/components/sidebar/UpdateEverythingDialog.tsx
-@@ -155,7 +155,7 @@ function UpdateEverythingDialogContent({
-           <AlertDialogDescription>
-             {version !== null ? (
+@@ -166,7 +166,7 @@ function UpdateEverythingDialogContent({
+               </T>
+             ) : (
                <>
 -                T3 Code <span className="font-mono text-xs">{version}</span>
 +                G Code <span className="font-mono text-xs">{version}</span>
                </>
-             ) : null}
+             )}
              {version !== null && providerCount > 0 ? " · " : null}
-@@ -195,7 +195,7 @@ function UpdateEverythingDialogContent({
+@@ -206,7 +206,7 @@ function UpdateEverythingDialogContent({
                    <span role="columnheader">
                      <T>Machine</T>
                    </span>
@@ -78496,7 +78496,7 @@ index 7f0498fb4f68f85cb05b9e09a7025c8a11967f2e..646564a99e8e4650f91859dc10514b6d
  
    return async (environmentId: EnvironmentId) => {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b962a1742f 100644
+index ed0034a46d063d07fe8997410939e34bdfba79f2..78a7b5b9de1df33705bb090973ff08a7a90c7c7e 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
 @@ -6120,13 +6120,6 @@
@@ -79178,7 +79178,7 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
    "79c1175191d93fb9": "Die Arbeit wartet die meiste Zeit auf eine freie CPU, daher laufen Agents und Builds langsam.",
    "a6932d527b6e3772": "Die Arbeit wartet die meiste Zeit auf Lese- und Schreibzugriffe der Festplatte, daher laufen Agents langsam.",
    "3bcac46e6636e88c": [
-@@ -21459,13 +21214,6 @@
+@@ -21458,13 +21213,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nach ", ["minutes"], " Minuten nicht zurück"],
    "2d7f09fb99b5c4a9": "Update wurde nicht angewendet",
@@ -79192,7 +79192,7 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
    "9e415f0ae5ad30e1": "Anbieter-Update unterbrochen",
    "aed147971ae54e39": "Kopieren fehlgeschlagen",
    "6f1987ad33d55517": ["Sättigung und Helligkeit von ", ["label"]],
-@@ -21492,13 +21240,11 @@
+@@ -21491,13 +21239,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", Schritt ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", Schritt ", ["number"]],
    "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
@@ -79206,10 +79206,12 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
    "dd05e52097323d6a": "Liest den Sitzungsverlauf.",
    "7c9ec5cf59c9dbda": "Über dem Tempo: Verbrauch schneller als das Zeitfenster vergeht",
    "5c8b7faca2aff2b3": "Im Tempo des Zeitfensters",
-@@ -22305,12 +22051,59 @@
-   "6837963e9a802a65": "Aktueller Ordner",
-   "cf13d3cec58613fb": "Kein Projekt",
-   "dbdefddd97dbdbac": "Thread verschieben",
+@@ -22365,5 +22111,198 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code kann den Relay-Client unter ",
 +    ["platform"],
@@ -79218,12 +79220,6 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +    " nicht automatisch installieren."
 +  ],
 +  "e597349188d11104": "Aktualisiere den G Code-Server dieser Umgebung, um Nebenchats zu nutzen.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Ein Agent untersucht ein Problem mit G Code und hilft beim Erstellen eines Issues",
 +  "6516144d6d8a5a84": "G Code in einer anderen App verwenden (MCP)",
 +  "5db57a9224a9958e": "G Code-Umgebung",
@@ -79263,13 +79259,6 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Neuer Ordner",
-@@ -22343,13 +22136,159 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["G Code auf ", ["environment"], " aktualisieren"],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code konnte diesen Arbeitsbereich nicht bestätigen.",
@@ -79296,9 +79285,6 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +  "04a41aeadf8ca769": "Dieser Tab ist in der G Code-Desktop-App geöffnet.",
 +  "7220e255b8c3e4fc": "Dieser Rechner kann nicht über einen Link klonen. Aktualisiere G Code darauf oder klone das Repository über die Befehlspalette.",
 +  "cffe61a7519efb22": ["Basiert auf T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Der Zugriff ist weiterhin erforderlich. Beende G Code und öffne es erneut, falls du ihn gerade erlaubt hast, und wiederhole dann den Import.",
 +  "b841149bef516481": "Falls der Zugriff nach dem Erlauben nicht übernommen wird, beende G Code, öffne es erneut und wiederhole dann den Import.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -79361,12 +79347,6 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +  "6a041971295dfa45": "Ein Klick auf einen Pull-Request-Link öffnet ihn in G Code. Schalte das aus, um Pull-Request-Links wie andere Links bei deinem Git-Host zu öffnen.",
 +  "6a04cd8307650699": "Pull Requests in G Code öffnen auf Standard zurücksetzen",
 +  "bdb40e3773b9263a": "Pull Requests in G Code öffnen",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code erkennt diese Bedingung noch nicht. Sie kann trotzdem gespeichert werden, greift aber möglicherweise nicht, sofern die Laufzeit sie nicht bereitstellt.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -79406,7 +79386,6 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +  "12f86ddcd92a485b": "G Code- oder VS-Code-.json-Dateien hier ablegen",
 +  "90087b8a7ba4cf51": "Falls sich G Code nach dem Neustart nicht wieder öffnet, öffne es erneut.",
 +  "fdf23d1b85fbc4d6": "Dieser Anbieter ist installiert, aber in G Code für neue Sitzungen deaktiviert.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "gcode-Befehl",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Datenschutzerklärung von T3 Code",
@@ -79428,7 +79407,7 @@ index af209a7a85fdfd20c89dae208cb1b684405f017e..e4a006dd2115c7b2376ec6379cb876b9
 +  "6df104e7c86210ec": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du G Code gegeben hast."
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67693161a9 100644
+index 0c881183ce8b3f4a87c2facdc718be0f84575634..f1e113f4870b83c6d50b13b98cdcafcb3d91cbe7 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
 @@ -5937,13 +5937,6 @@
@@ -80109,7 +80088,7 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
    "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
    "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
    "3bcac46e6636e88c": [
-@@ -21106,13 +20862,6 @@
+@@ -21105,13 +20861,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Not back after ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "Update did not apply",
@@ -80123,7 +80102,7 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
    "9e415f0ae5ad30e1": "Provider update interrupted",
    "aed147971ae54e39": "Failed to copy",
    "6f1987ad33d55517": [["label"], " saturation and brightness"],
-@@ -21139,13 +20888,11 @@
+@@ -21138,13 +20887,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", step ", ["number"]],
    "8d802467f2a7f93b": "Show agent usage?",
@@ -80137,10 +80116,12 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
    "dd05e52097323d6a": "Reads its session history.",
    "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
    "5c8b7faca2aff2b3": "On pace with the window",
-@@ -21947,12 +21694,59 @@
-   "6837963e9a802a65": "Current folder",
-   "cf13d3cec58613fb": "No project",
-   "dbdefddd97dbdbac": "Move thread",
+@@ -22007,5 +21754,192 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code cannot install the relay client automatically on ",
 +    ["platform"],
@@ -80149,12 +80130,6 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +    "."
 +  ],
 +  "e597349188d11104": "Update this environment's G Code server to use side chats.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "An agent investigates a G Code problem and helps file an issue",
 +  "6516144d6d8a5a84": "Use G Code in another app (MCP)",
 +  "5db57a9224a9958e": "G Code environment",
@@ -80194,13 +80169,6 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Could not create folder. Try again.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "New folder",
-@@ -21985,13 +21779,153 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Update G Code on ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code could not confirm this workspace.",
@@ -80222,9 +80190,6 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +  "04a41aeadf8ca769": "This tab is open in the G Code desktop app.",
 +  "7220e255b8c3e4fc": "This machine cannot clone from a link. Update G Code on it, or clone the repository from the command palette.",
 +  "cffe61a7519efb22": ["Based on T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Access is still required. Quit and reopen G Code if you just allowed it, then retry the import.",
 +  "b841149bef516481": "If access doesn't update after you allow it, quit and reopen G Code, then retry the import.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -80287,12 +80252,6 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +  "6a041971295dfa45": "Clicking a pull request link opens it in G Code. Turn off to open pull request links like any other link, on your git host.",
 +  "6a04cd8307650699": "Reset open pull requests in G Code to default",
 +  "bdb40e3773b9263a": "Open pull requests in G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -80332,7 +80291,6 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +  "12f86ddcd92a485b": "Drop G Code or VS Code .json files",
 +  "90087b8a7ba4cf51": "If G Code does not reopen after it restarts, open it again.",
 +  "fdf23d1b85fbc4d6": "This provider is installed but disabled for new sessions in G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "gcode command",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "T3 Code Privacy Policy",
@@ -80353,7 +80311,7 @@ index abb6ae4c6ef2ab8c5a61321e96f39b470cb0e136..976f7bead37a54fc914dd567304cbe67
 +  "6df104e7c86210ec": "Asks Grok Build for your account's usage, using the API key you gave G Code."
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929bf995793 100644
+index 08af7a8a2fe3d433fe1d9485b680246d85d52387..4414b1bc5402ceb28341f623549e0e7a77613425 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
 @@ -6057,13 +6057,6 @@
@@ -81030,7 +80988,7 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
    "79c1175191d93fb9": "El trabajo espera una CPU libre la mayor parte del tiempo, así que los agentes y las compilaciones van lentos.",
    "a6932d527b6e3772": "El trabajo espera la mayor parte del tiempo a lecturas y escrituras del disco, así que los agentes van lentos.",
    "3bcac46e6636e88c": [
-@@ -21371,13 +21131,6 @@
+@@ -21370,13 +21130,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["No ha vuelto tras ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "No se aplicó la actualización",
@@ -81044,7 +81002,7 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
    "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
    "aed147971ae54e39": "No se pudo copiar",
    "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
-@@ -21404,13 +21157,11 @@
+@@ -21403,13 +21156,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", paso ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", paso ", ["number"]],
    "8d802467f2a7f93b": "¿Mostrar el uso de los agentes?",
@@ -81058,10 +81016,12 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
    "dd05e52097323d6a": "Lee su historial de sesiones.",
    "7c9ec5cf59c9dbda": "Por encima del ritmo: gastas más rápido de lo que avanza la ventana",
    "5c8b7faca2aff2b3": "Al ritmo de la ventana",
-@@ -22237,12 +21988,59 @@
-   "6837963e9a802a65": "Carpeta actual",
-   "cf13d3cec58613fb": "Sin proyecto",
-   "dbdefddd97dbdbac": "Mover hilo",
+@@ -22297,5 +22048,194 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code no puede instalar automáticamente el cliente del relay en ",
 +    ["platform"],
@@ -81070,12 +81030,6 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +    "."
 +  ],
 +  "e597349188d11104": "Actualiza el servidor de G Code de este entorno para usar chats laterales.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Un agente investiga un problema de G Code y te ayuda a abrir una issue",
 +  "6516144d6d8a5a84": "Usar G Code en otra app (MCP)",
 +  "5db57a9224a9958e": "Entorno de G Code",
@@ -81115,13 +81069,6 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nueva carpeta",
-@@ -22275,13 +22073,155 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Actualiza G Code en ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code no pudo confirmar este espacio de trabajo.",
@@ -81148,9 +81095,6 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +  "04a41aeadf8ca769": "Esta pestaña está abierta en la app de escritorio de G Code.",
 +  "7220e255b8c3e4fc": "Esta máquina no puede clonar desde un enlace. Actualiza G Code en ella o clona el repositorio desde la paleta de comandos.",
 +  "cffe61a7519efb22": ["Basado en T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Sigue haciendo falta el acceso. Si acabas de permitirlo, cierra y vuelve a abrir G Code, y reintenta la importación.",
 +  "b841149bef516481": "Si el acceso no se actualiza después de permitirlo, cierra y vuelve a abrir G Code, y reintenta la importación.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -81209,12 +81153,6 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +  "6a041971295dfa45": "Al hacer clic en un enlace de pull request se abre en G Code. Desactívalo para abrir los enlaces de pull requests como cualquier otro enlace, en tu host de git.",
 +  "6a04cd8307650699": "Restablecer abrir pull requests en G Code al valor predeterminado",
 +  "bdb40e3773b9263a": "Abrir pull requests en G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code aún no reconoce esta condición. Se puede guardar, pero puede que no coincida a menos que el runtime la proporcione.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -81254,7 +81192,6 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +  "12f86ddcd92a485b": "Suelta archivos .json de G Code o VS Code",
 +  "90087b8a7ba4cf51": "Si G Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
 +  "fdf23d1b85fbc4d6": "Este proveedor está instalado, pero desactivado para las nuevas sesiones de G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Comando gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Política de privacidad de T3 Code",
@@ -81276,7 +81213,7 @@ index d792d42ba37df356a66610029425725b9b06961a..a26b61c7d71d5841b23e168b520b6929
 +  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code."
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877c2823f62 100644
+index 001c8cc3aa1af666280fa2c47813aaa5ae923646..6f7c662d55e95e9c629e852ab9d416bf8026c5b2 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
 @@ -6092,13 +6092,6 @@
@@ -81958,7 +81895,7 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
    "79c1175191d93fb9": "Le travail attend un processeur libre la plupart du temps, les agents et les builds sont donc lents.",
    "a6932d527b6e3772": "Le travail attend la plupart du temps des lectures et écritures disque, les agents sont donc lents.",
    "3bcac46e6636e88c": [
-@@ -21492,13 +21247,6 @@
+@@ -21491,13 +21246,6 @@
    "ef55990f7990c126": [["machine"], " : ", ["failure"]],
    "a7be9c004ebea0fa": ["Pas revenu après ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "La mise à jour ne s’est pas appliquée",
@@ -81972,7 +81909,7 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
    "9e415f0ae5ad30e1": "Mise à jour du fournisseur interrompue",
    "aed147971ae54e39": "Échec de la copie",
    "6f1987ad33d55517": ["Saturation et luminosité de ", ["label"]],
-@@ -21525,13 +21273,11 @@
+@@ -21524,13 +21272,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", étape ", ["number"]],
    "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
@@ -81986,10 +81923,12 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
    "dd05e52097323d6a": "Lit son historique de sessions.",
    "7c9ec5cf59c9dbda": "En avance : consommation plus rapide que l’écoulement de la fenêtre",
    "5c8b7faca2aff2b3": "Au rythme de la fenêtre",
-@@ -22346,12 +22092,59 @@
-   "6837963e9a802a65": "Dossier actuel",
-   "cf13d3cec58613fb": "Aucun projet",
-   "dbdefddd97dbdbac": "Déplacer le fil",
+@@ -22406,5 +22152,199 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code ne peut pas installer automatiquement le client relais sur ",
 +    ["platform"],
@@ -81998,12 +81937,6 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +    "."
 +  ],
 +  "e597349188d11104": "Mettez à jour le serveur G Code de cet environnement pour utiliser les discussions annexes.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Un agent examine un problème de G Code et vous aide à ouvrir un ticket",
 +  "6516144d6d8a5a84": "Utiliser G Code dans une autre app (MCP)",
 +  "5db57a9224a9958e": "Environnement G Code",
@@ -82043,13 +81976,6 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nouveau dossier",
-@@ -22384,13 +22177,160 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Mettez à jour G Code sur ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code n’a pas pu confirmer cet espace de travail.",
@@ -82076,9 +82002,6 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +  "04a41aeadf8ca769": "Cet onglet est ouvert dans l’app desktop G Code.",
 +  "7220e255b8c3e4fc": "Cette machine ne peut pas cloner depuis un lien. Mettez-y G Code à jour, ou clonez le dépôt depuis la palette de commandes.",
 +  "cffe61a7519efb22": ["Basé sur T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "L’accès est toujours requis. Quittez et rouvrez G Code si vous venez de l’autoriser, puis relancez l’import.",
 +  "b841149bef516481": "Si l’accès ne se met pas à jour après l’avoir autorisé, quittez et rouvrez G Code, puis relancez l’import.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -82141,12 +82064,6 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +  "6a041971295dfa45": "Un clic sur un lien de pull request l’ouvre dans G Code. Désactivez cette option pour ouvrir ces liens comme les autres, sur votre hébergeur git.",
 +  "6a04cd8307650699": "Réinitialiser l’ouverture des pull requests dans G Code à la valeur par défaut",
 +  "bdb40e3773b9263a": "Ouvrir les pull requests dans G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code ne reconnaît pas encore cette condition. Vous pouvez l’enregistrer, mais elle ne correspondra peut-être pas, sauf si l’environnement d’exécution la fournit.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -82187,7 +82104,6 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +  "12f86ddcd92a485b": "Déposez des fichiers .json G Code ou VS Code",
 +  "90087b8a7ba4cf51": "Si G Code ne se rouvre pas après le redémarrage, ouvrez-le à nouveau.",
 +  "fdf23d1b85fbc4d6": "Ce fournisseur est installé mais désactivé pour les nouvelles sessions dans G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Commande gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Politique de confidentialité de T3 Code",
@@ -82209,7 +82125,7 @@ index 152cabbcf70b6532733c697ba922d6ce0f16069b..f5e5b6068059512b08efd475d019d877
 +  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4f24620d3 100644
+index 3ed58bff2be9a8f26a0a4c54dc998b98c493a670..b9e15cace12654bd02e873eef40eb2db413b2e1f 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
 @@ -5735,13 +5735,6 @@
@@ -82883,7 +82799,7 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
    "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
    "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
    "3bcac46e6636e88c": [["count"], " コア"],
-@@ -20486,13 +20249,6 @@
+@@ -20485,13 +20248,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分経っても復帰しません"],
    "2d7f09fb99b5c4a9": "更新は適用されませんでした",
@@ -82897,7 +82813,7 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
    "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
    "aed147971ae54e39": "コピーできませんでした",
    "6f1987ad33d55517": [["label"], " の彩度と明度"],
-@@ -20519,13 +20275,11 @@
+@@ -20518,13 +20274,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "、ステップ ", ["number"], "、", ["summary"]],
    "714f828e9d55616b": [["step"], "、ステップ ", ["number"]],
    "8d802467f2a7f93b": "エージェントの使用状況を表示しますか？",
@@ -82911,10 +82827,12 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
    "dd05e52097323d6a": "セッション履歴を読み取ります。",
    "7c9ec5cf59c9dbda": "ペース超過: 期間の経過より速く消費しています",
    "5c8b7faca2aff2b3": "期間に対して適正なペース",
-@@ -21282,12 +21036,59 @@
-   "6837963e9a802a65": "現在のフォルダー",
-   "cf13d3cec58613fb": "プロジェクトなし",
-   "dbdefddd97dbdbac": "スレッドを移動",
+@@ -21344,5 +21098,198 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code は ",
 +    ["platform"],
@@ -82923,12 +82841,6 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +    " にリレークライアントを自動インストールできません。"
 +  ],
 +  "e597349188d11104": "サイドチャットを使うには、この環境の G Code サーバーを更新してください。",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "エージェントが G Code の問題を調査し、Issue の作成を手伝います",
 +  "6516144d6d8a5a84": "他のアプリで G Code を使用 (MCP)",
 +  "5db57a9224a9958e": "G Code 環境",
@@ -82968,13 +82880,6 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "新しいフォルダー",
-@@ -21320,13 +21121,159 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": [["environment"], " の G Code を更新"],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code はこのワークスペースを確認できませんでした。",
@@ -83001,9 +82906,6 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +  "04a41aeadf8ca769": "このタブは G Code デスクトップアプリで開いています。",
 +  "7220e255b8c3e4fc": "このマシンはリンクからクローンできません。G Code を更新するか、コマンドパレットからリポジトリをクローンしてください。",
 +  "cffe61a7519efb22": ["T3 Code ", ["version"], " をベースにしています"],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "まだアクセス権が必要です。許可したばかりの場合は、G Code を終了して開き直してから、インポートを再試行してください。",
 +  "b841149bef516481": "許可した後もアクセスが反映されない場合は、G Code を終了して開き直してから、インポートを再試行してください。",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -83066,12 +82968,6 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +  "6a041971295dfa45": "プルリクエストのリンクをクリックすると G Code で開きます。オフにすると、他のリンクと同様に Git ホストで開きます。",
 +  "6a04cd8307650699": "「プルリクエストを G Code で開く」をデフォルトにリセット",
 +  "bdb40e3773b9263a": "プルリクエストを G Code で開く",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code はこの条件をまだ認識していません。保存はできますが、ランタイムが提供しない限り一致しない可能性があります。",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -83111,7 +83007,6 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +  "12f86ddcd92a485b": "G Code または VS Code の .json ファイルをドロップ",
 +  "90087b8a7ba4cf51": "再起動後に G Code が再び開かない場合は、もう一度開いてください。",
 +  "fdf23d1b85fbc4d6": "このプロバイダーはインストールされていますが、G Code の新しいセッションでは無効になっています。",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "gcode コマンド",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "T3 Code プライバシーポリシー",
@@ -83133,7 +83028,7 @@ index b7b40870acc5d4bbebcc648cfc77adad20daaed9..20889d06d78608410c251a8e9e0491b4
 +  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa7623f8093f0 100644
+index 273c89aff4d4fed85f43617ab4b2dbb244ef080a..52c8a07939836bcf15332c85742b6f060d4be5b6 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
 @@ -5624,13 +5624,6 @@
@@ -83808,7 +83703,7 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
    "79c1175191d93fb9": "작업이 대부분의 시간 동안 여유 CPU를 기다리고 있어 에이전트와 빌드가 느리게 실행됩니다.",
    "a6932d527b6e3772": "작업이 대부분의 시간 동안 디스크 읽기와 쓰기를 기다리고 있어 에이전트가 느리게 실행됩니다.",
    "3bcac46e6636e88c": [["count"], "코어"],
-@@ -20341,13 +20103,6 @@
+@@ -20340,13 +20102,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], "분이 지나도 돌아오지 않음"],
    "2d7f09fb99b5c4a9": "업데이트가 적용되지 않았습니다",
@@ -83822,7 +83717,7 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
    "9e415f0ae5ad30e1": "제공자 업데이트가 중단되었습니다",
    "aed147971ae54e39": "복사하지 못했습니다",
    "6f1987ad33d55517": [["label"], " 채도 및 밝기"],
-@@ -20374,13 +20129,11 @@
+@@ -20373,13 +20128,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", ", ["number"], "단계, ", ["summary"]],
    "714f828e9d55616b": [["step"], ", ", ["number"], "단계"],
    "8d802467f2a7f93b": "에이전트 사용량을 표시할까요?",
@@ -83836,10 +83731,12 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
    "dd05e52097323d6a": "세션 기록을 읽습니다.",
    "7c9ec5cf59c9dbda": "속도 초과: 기간이 지나는 것보다 빠르게 사용 중",
    "5c8b7faca2aff2b3": "기간에 맞는 속도",
-@@ -21132,12 +20885,59 @@
-   "6837963e9a802a65": "현재 폴더",
-   "cf13d3cec58613fb": "프로젝트 없음",
-   "dbdefddd97dbdbac": "스레드 이동",
+@@ -21193,5 +20946,193 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code는 ",
 +    ["platform"],
@@ -83848,12 +83745,6 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +    "에 릴레이 클라이언트를 자동으로 설치할 수 없습니다."
 +  ],
 +  "e597349188d11104": "사이드 채팅을 사용하려면 이 환경의 G Code 서버를 업데이트하세요.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "에이전트가 G Code 문제를 조사하고 이슈 작성을 돕습니다",
 +  "6516144d6d8a5a84": "다른 앱에서 G Code 사용(MCP)",
 +  "5db57a9224a9958e": "G Code 환경",
@@ -83893,13 +83784,6 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "새 폴더",
-@@ -21170,13 +20970,154 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": [["environment"], "의 G Code를 업데이트하세요"],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code에서 이 작업 영역을 확인할 수 없습니다.",
@@ -83921,9 +83805,6 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +  "04a41aeadf8ca769": "이 탭은 G Code 데스크톱 앱에서 열려 있습니다.",
 +  "7220e255b8c3e4fc": "이 머신은 링크에서 복제할 수 없습니다. G Code를 업데이트하거나 명령 팔레트에서 저장소를 복제하세요.",
 +  "cffe61a7519efb22": ["T3 Code ", ["version"], " 기반"],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "아직 액세스 권한이 필요합니다. 방금 허용했다면 G Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
 +  "b841149bef516481": "허용한 후에도 액세스가 업데이트되지 않으면 G Code를 종료했다가 다시 연 후 가져오기를 다시 시도하세요.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -83986,12 +83867,6 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +  "6a041971295dfa45": "풀 리퀘스트 링크를 클릭하면 G Code에서 열립니다. 끄면 풀 리퀘스트 링크를 다른 링크처럼 Git 호스트에서 엽니다.",
 +  "6a04cd8307650699": "G Code에서 풀 리퀘스트 열기 기본값으로 재설정",
 +  "bdb40e3773b9263a": "G Code에서 풀 리퀘스트 열기",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code가 아직 이 조건을 인식하지 못합니다. 저장할 수는 있지만 런타임이 제공하지 않으면 일치하지 않을 수 있습니다.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -84031,7 +83906,6 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +  "12f86ddcd92a485b": "G Code 또는 VS Code .json 파일을 끌어다 놓으세요",
 +  "90087b8a7ba4cf51": "다시 시작한 후 G Code가 다시 열리지 않으면 직접 여세요.",
 +  "fdf23d1b85fbc4d6": "이 제공자는 설치되어 있지만 G Code의 새 세션에서는 사용 안 함으로 설정되어 있습니다.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "gcode 명령",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "T3 Code 개인정보 처리방침",
@@ -84053,7 +83927,7 @@ index 4c88c09345ed62016d3eee14e6959dea8f0016eb..c328eb29704c7222b23ec9b55adaa762
 +  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다."
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d85adf756 100644
+index bc3c675b8119c1d061062f398ea3a89550763c83..15d27501f21a43637b0aeeaa064cddbc74b38220 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
 @@ -6761,13 +6761,6 @@
@@ -84735,7 +84609,7 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
    "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
    "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
    "3bcac46e6636e88c": [
-@@ -22987,13 +22742,6 @@
+@@ -22986,13 +22741,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nie wróciła po ", ["minutes"], " minutach"],
    "2d7f09fb99b5c4a9": "Aktualizacja nie została zastosowana",
@@ -84749,7 +84623,7 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
    "9e415f0ae5ad30e1": "Aktualizacja dostawcy przerwana",
    "aed147971ae54e39": "Nie udało się skopiować",
    "6f1987ad33d55517": ["Nasycenie i jasność: ", ["label"]],
-@@ -23020,13 +22768,11 @@
+@@ -23019,13 +22767,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", krok ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", krok ", ["number"]],
    "8d802467f2a7f93b": "Pokazać użycie agentów?",
@@ -84763,10 +84637,12 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
    "dd05e52097323d6a": "Odczytuje historię sesji.",
    "7c9ec5cf59c9dbda": "Przed tempem: zużywanie szybciej niż mija okno",
    "5c8b7faca2aff2b3": "W tempie okna",
-@@ -23845,12 +23591,59 @@
-   "6837963e9a802a65": "Bieżący folder",
-   "cf13d3cec58613fb": "Brak projektu",
-   "dbdefddd97dbdbac": "Przenieś wątek",
+@@ -23905,5 +23651,198 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code nie może automatycznie zainstalować klienta relay na ",
 +    ["platform"],
@@ -84775,12 +84651,6 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +    "."
 +  ],
 +  "e597349188d11104": "Zaktualizuj serwer G Code tego środowiska, aby korzystać z czatów bocznych.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Agent bada problem z G Code i pomaga utworzyć zgłoszenie",
 +  "6516144d6d8a5a84": "Użyj G Code w innej aplikacji (MCP)",
 +  "5db57a9224a9958e": "Środowisko G Code",
@@ -84820,13 +84690,6 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
-   "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
-   "052cfecdebf6081d": "Nowy folder",
-@@ -23883,13 +23676,159 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Zaktualizuj G Code w ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code nie mógł potwierdzić tego obszaru roboczego.",
@@ -84853,9 +84716,6 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +  "04a41aeadf8ca769": "Ta karta jest otwarta w aplikacji komputerowej G Code.",
 +  "7220e255b8c3e4fc": "Ten komputer nie może klonować z linku. Zaktualizuj na nim G Code lub sklonuj repozytorium z palety poleceń.",
 +  "cffe61a7519efb22": ["Na podstawie T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Dostęp jest nadal wymagany. Zamknij i otwórz ponownie G Code, jeśli właśnie na to zezwoliłeś, a następnie ponów import.",
 +  "b841149bef516481": "Jeśli dostęp nie zaktualizuje się po zezwoleniu, zamknij i otwórz ponownie G Code, a następnie ponów import.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -84918,12 +84778,6 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +  "6a041971295dfa45": "Kliknięcie linku pull request otwiera go w G Code. Wyłącz, aby otwierać linki pull request jak każdy inny, na Twoim hoście gita.",
 +  "6a04cd8307650699": "Resetuj otwieranie pull requestów w G Code do wartości domyślnej",
 +  "bdb40e3773b9263a": "Otwieraj pull requesty w G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code nie rozpoznaje jeszcze tego warunku. Da się go zapisać, ale może nie pasować, dopóki nie zapewni go środowisko uruchomieniowe.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -84963,7 +84817,6 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +  "12f86ddcd92a485b": "Upuść pliki .json G Code lub VS Code",
 +  "90087b8a7ba4cf51": "Jeśli G Code nie otworzy się ponownie po restarcie, otwórz go jeszcze raz.",
 +  "fdf23d1b85fbc4d6": "Ten dostawca jest zainstalowany, ale wyłączony dla nowych sesji w G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Polecenie gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Polityka prywatności T3 Code",
@@ -84985,7 +84838,7 @@ index 84c3f4b50c56459713e291069e107d6285d40a75..56d4c79dab3253d82a5f8dfe135f1c2d
 +  "6df104e7c86210ec": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w G Code."
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a59375a51d41 100644
+index 2de7612f6d20728b31bba4532ff7aef6cc173da2..1f76bdb2acfef962faf508bdc7fad86cf8e70db6 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
 @@ -6057,13 +6057,6 @@
@@ -85671,7 +85524,7 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
    "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
    "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
    "3bcac46e6636e88c": [
-@@ -21401,13 +21152,6 @@
+@@ -21400,13 +21151,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Não voltou após ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "A atualização não foi aplicada",
@@ -85685,7 +85538,7 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
    "9e415f0ae5ad30e1": "Atualização do provedor interrompida",
    "aed147971ae54e39": "Falha ao copiar",
    "6f1987ad33d55517": ["Saturação e brilho de ", ["label"]],
-@@ -21434,13 +21178,11 @@
+@@ -21433,13 +21177,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
    "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
@@ -85699,10 +85552,12 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
    "dd05e52097323d6a": "Lê o histórico de sessões.",
    "7c9ec5cf59c9dbda": "Acima do ritmo: consumindo mais rápido do que a janela passa",
    "5c8b7faca2aff2b3": "No ritmo da janela",
-@@ -22251,12 +21993,59 @@
-   "6837963e9a802a65": "Pasta atual",
-   "cf13d3cec58613fb": "Nenhum projeto",
-   "dbdefddd97dbdbac": "Mover thread",
+@@ -22311,5 +22053,203 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "O G Code não consegue instalar o cliente do relay automaticamente em ",
 +    ["platform"],
@@ -85711,12 +85566,6 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +    "."
 +  ],
 +  "e597349188d11104": "Atualize o servidor do G Code deste ambiente para usar chats paralelos.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Um agente investiga um problema do G Code e ajuda a abrir uma issue",
 +  "6516144d6d8a5a84": "Usar o G Code em outro app (MCP)",
 +  "5db57a9224a9958e": "Ambiente do G Code",
@@ -85756,13 +85605,6 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Nova pasta",
-@@ -22289,13 +22078,164 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Atualize o G Code em ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "O G Code não conseguiu confirmar este workspace.",
@@ -85789,9 +85631,6 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +  "04a41aeadf8ca769": "Esta aba está aberta no app para desktop do G Code.",
 +  "7220e255b8c3e4fc": "Esta máquina não pode clonar a partir de um link. Atualize o G Code nela ou clone o repositório pela paleta de comandos.",
 +  "cffe61a7519efb22": ["Baseado no T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "O acesso ainda é necessário. Se você acabou de permitir, feche e reabra o G Code e tente importar novamente.",
 +  "b841149bef516481": "Se o acesso não for atualizado depois que você permitir, feche e reabra o G Code e tente importar novamente.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -85858,12 +85697,6 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +  "6a041971295dfa45": "Clicar em um link de pull request o abre no G Code. Desative para abrir links de pull request como qualquer outro link, no seu host git.",
 +  "6a04cd8307650699": "Redefinir \"Abrir pull requests no G Code\" para o padrão",
 +  "bdb40e3773b9263a": "Abrir pull requests no G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "O G Code ainda não reconhece esta condição. Ela pode ser salva, mas talvez não corresponda a menos que o runtime a forneça.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -85904,7 +85737,6 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +  "12f86ddcd92a485b": "Solte arquivos .json do G Code ou do VS Code",
 +  "90087b8a7ba4cf51": "Se o G Code não abrir novamente depois de reiniciar, abra-o de novo.",
 +  "fdf23d1b85fbc4d6": "Este provedor está instalado, mas desativado para novas sessões no G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Comando gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Política de privacidade do T3 Code",
@@ -85926,7 +85758,7 @@ index c05837876190f47d86b7fe37811132d0f8358ddb..1a2cf364b278542171f4a22e0d96a593
 +  "6df104e7c86210ec": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8e52c9cc3 100644
+index e78ee73581e6087fa9d80070aef849cf28c4dffe..5c8947364bb2bdc033d9861437ecd6470f73e76f 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
 @@ -6698,13 +6698,6 @@
@@ -86611,7 +86443,7 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
    "79c1175191d93fb9": "Большую часть времени работа ждёт свободного процессора, поэтому агенты и сборки работают медленно.",
    "a6932d527b6e3772": "Большую часть времени работа ждёт чтения и записи на диск, поэтому агенты работают медленно.",
    "3bcac46e6636e88c": [
-@@ -22848,13 +22600,6 @@
+@@ -22847,13 +22599,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Не вернулся через ", ["minutes"], " мин"],
    "2d7f09fb99b5c4a9": "Обновление не применилось",
@@ -86625,7 +86457,7 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
    "9e415f0ae5ad30e1": "Обновление провайдера прервано",
    "aed147971ae54e39": "Не удалось скопировать",
    "6f1987ad33d55517": ["Насыщенность и яркость ", ["label"]],
-@@ -22881,13 +22626,11 @@
+@@ -22880,13 +22625,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", шаг ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", шаг ", ["number"]],
    "8d802467f2a7f93b": "Показывать использование агентов?",
@@ -86639,10 +86471,12 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
    "dd05e52097323d6a": "Читает историю сеансов.",
    "7c9ec5cf59c9dbda": "Опережение: расход быстрее, чем идёт окно",
    "5c8b7faca2aff2b3": "В темпе окна",
-@@ -23722,12 +23465,59 @@
-   "6837963e9a802a65": "Текущая папка",
-   "cf13d3cec58613fb": "Без проекта",
-   "dbdefddd97dbdbac": "Перенести тред",
+@@ -23782,5 +23525,202 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code не может автоматически установить клиент relay на ",
 +    ["platform"],
@@ -86651,12 +86485,6 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +    "."
 +  ],
 +  "e597349188d11104": "Обновите сервер G Code этого окружения, чтобы использовать боковые чаты.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "Агент изучит проблему с G Code и поможет создать issue",
 +  "6516144d6d8a5a84": "Использовать G Code в другом приложении (MCP)",
 +  "5db57a9224a9958e": "Окружение G Code",
@@ -86696,13 +86524,6 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Новая папка",
-@@ -23760,13 +23550,163 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Обновите G Code на ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code не удалось подтвердить эту рабочую область.",
@@ -86729,9 +86550,6 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +  "04a41aeadf8ca769": "Эта вкладка открыта в десктопном приложении G Code.",
 +  "7220e255b8c3e4fc": "Эта машина не может клонировать по ссылке. Обновите на ней G Code или клонируйте репозиторий из палитры команд.",
 +  "cffe61a7519efb22": ["На основе T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Доступ всё ещё нужен. Если вы только что его разрешили, закройте и снова откройте G Code, затем повторите импорт.",
 +  "b841149bef516481": "Если доступ не обновился после разрешения, закройте и снова откройте G Code, затем повторите импорт.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -86798,12 +86616,6 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +  "6a041971295dfa45": "Ссылка на пул-реквест открывает его в G Code. Выключите, чтобы открывать такие ссылки как обычные, на вашем git-хостинге.",
 +  "6a04cd8307650699": "Сбросить открытие пул-реквестов в G Code к значению по умолчанию",
 +  "bdb40e3773b9263a": "Открывать пул-реквесты в G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code пока не распознаёт это условие. Его можно сохранить, но оно может не срабатывать, если среда выполнения его не предоставляет.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -86843,7 +86655,6 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +  "12f86ddcd92a485b": "Перетащите файлы .json G Code или VS Code",
 +  "90087b8a7ba4cf51": "Если G Code не откроется после перезапуска, откройте его снова.",
 +  "fdf23d1b85fbc4d6": "Этот провайдер установлен, но отключён для новых сеансов в G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Команда gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Политика конфиденциальности T3 Code",
@@ -86865,7 +86676,7 @@ index d14a947cbe207407e696ac7e5c3a322a52d9c69e..e184b9ac17de30c3b9a410e5d3d291c8
 +  "6df104e7c86210ec": "Запрашивает у Grok Build использование вашего аккаунта с API-ключом, который вы указали в G Code."
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f0406819e2f 100644
+index 0c448550ff794d77e443431dbadc54cab7dad563..b77f7e186741566984f9fe5984e10843c4f71e68 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
 @@ -6010,13 +6010,6 @@
@@ -87541,7 +87352,7 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
    "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
    "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
    "3bcac46e6636e88c": [
-@@ -21277,13 +21038,6 @@
+@@ -21276,13 +21037,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
    "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
@@ -87555,7 +87366,7 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
    "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
    "aed147971ae54e39": "Kunde inte kopiera",
    "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
-@@ -21310,13 +21064,11 @@
+@@ -21309,13 +21063,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", steg ", ["number"]],
    "8d802467f2a7f93b": "Visa agenternas användning?",
@@ -87569,10 +87380,12 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
    "dd05e52097323d6a": "Läser sessionshistoriken.",
    "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
    "5c8b7faca2aff2b3": "I takt med fönstret",
-@@ -22101,12 +21853,59 @@
-   "6837963e9a802a65": "Nuvarande mapp",
-   "cf13d3cec58613fb": "Inget projekt",
-   "dbdefddd97dbdbac": "Flytta tråd",
+@@ -22161,5 +21913,193 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": [
 +    "G Code kan inte installera reläklienten automatiskt på ",
 +    ["platform"],
@@ -87581,12 +87394,6 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +    "."
 +  ],
 +  "e597349188d11104": "Uppdatera den här miljöns G Code-server för att använda sidochattar.",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "En agent undersöker ett problem i G Code och hjälper till att skapa ett ärende",
 +  "6516144d6d8a5a84": "Använd G Code i en annan app (MCP)",
 +  "5db57a9224a9958e": "G Code-miljö",
@@ -87626,13 +87433,6 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "Ny mapp",
-@@ -22139,13 +21938,154 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["Uppdatera G Code på ", ["environment"]],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code kunde inte bekräfta den här arbetsytan.",
@@ -87659,9 +87459,6 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +  "04a41aeadf8ca769": "Den här fliken är öppen i skrivbordsappen G Code.",
 +  "7220e255b8c3e4fc": "Den här datorn kan inte klona från en länk. Uppdatera G Code på den eller klona repot från kommandopaletten.",
 +  "cffe61a7519efb22": ["Baserad på T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "Åtkomst krävs fortfarande. Avsluta och öppna G Code igen om du precis tillät det, och försök sedan importera igen.",
 +  "b841149bef516481": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna G Code igen och försök sedan importera igen.",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -87720,12 +87517,6 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +  "6a041971295dfa45": "När du klickar på en länk till en pull request öppnas den i G Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
 +  "6a04cd8307650699": "Återställ Öppna pull requests i G Code till standard",
 +  "bdb40e3773b9263a": "Öppna pull requests i G Code",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -87765,7 +87556,6 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +  "12f86ddcd92a485b": "Släpp .json-filer från G Code eller VS Code",
 +  "90087b8a7ba4cf51": "Om G Code inte öppnas igen efter omstarten öppnar du det igen.",
 +  "fdf23d1b85fbc4d6": "Leverantören är installerad men inaktiverad för nya sessioner i G Code.",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "Kommandot gcode",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "Integritetspolicy för T3 Code",
@@ -87786,7 +87576,7 @@ index 4c796c43cd60db17daad36b5a21335414037b0df..96a6da18d56d3f223f7f32c7d0f95f04
 +  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code."
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc47f62c14 100644
+index 2fbe099e1d75ee249ae35809d81526f5b0b8af2c..6a24c27f00e3720b1a5897868e51b8f862263c20 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
 @@ -5460,7 +5460,6 @@
@@ -88457,7 +88247,7 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
    "79c1175191d93fb9": "大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。",
    "a6932d527b6e3772": "大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。",
    "3bcac46e6636e88c": [["count"], " 个核心"],
-@@ -19976,13 +19742,6 @@
+@@ -19975,13 +19741,6 @@
    "ef55990f7990c126": [["machine"], "：", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分钟后仍未恢复"],
    "2d7f09fb99b5c4a9": "更新未生效",
@@ -88471,7 +88261,7 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
    "9e415f0ae5ad30e1": "提供方更新已中断",
    "aed147971ae54e39": "复制失败",
    "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
-@@ -20009,13 +19768,11 @@
+@@ -20008,13 +19767,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "，第 ", ["number"], " 步，", ["summary"]],
    "714f828e9d55616b": [["step"], "，第 ", ["number"], " 步"],
    "8d802467f2a7f93b": "显示智能体用量吗？",
@@ -88485,18 +88275,14 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
    "dd05e52097323d6a": "读取其会话历史。",
    "7c9ec5cf59c9dbda": "消耗偏快：用量消耗进度超过本周期的时间进度",
    "5c8b7faca2aff2b3": "与时间进度一致",
-@@ -20754,12 +20511,53 @@
-   "6837963e9a802a65": "当前文件夹",
-   "cf13d3cec58613fb": "无项目",
-   "dbdefddd97dbdbac": "移动会话",
+@@ -20814,5 +20571,177 @@
+   "7c1ce6f361046cfb": "Tabs: Return to Thread",
+   "0ba53fc190d8fde5": "Open Pull Requests",
+   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "beb80f02dc0a80b9": ["G Code 无法在 ", ["platform"], "-", ["arch"], " 上自动安装中继客户端。"],
 +  "e597349188d11104": "请更新此环境的 G Code 服务器后再使用侧聊。",
-   "f2078b04b2c011ed": "Move to upper pane",
-   "fa3c8b0f038cef27": "Move to lower pane",
-   "173a2f284bca56ae": "Split workspace below",
-   "5991df0a19c0945b": "Resize lower pane",
-   "5e78d2422f5979b4": "Lower workspace pane",
-   "daab2db0dcbe6764": "Close lower pane",
 +  "4c2862432d934382": "由智能体排查 G Code 的问题并协助提交 issue",
 +  "6516144d6d8a5a84": "在其他应用中使用 G Code（MCP）",
 +  "5db57a9224a9958e": "G Code 环境",
@@ -88536,13 +88322,6 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
 +    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
 +    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
 +  ],
-   "f59693ffa2e05532": "无法创建文件夹。请重试。",
-   "19c50f5a7f009a73": "Could not create file. Try again.",
-   "052cfecdebf6081d": "新建文件夹",
-@@ -20792,13 +20590,144 @@
-   "8e999a3e77c6d9cc": "New file",
-   "b746ff89419e03ef": "New folder",
-   "dda0b75fc5854fda": "Delete",
 +  "4c252d6b04604ac1": ["更新 ", ["environment"], " 上的 G Code"],
 +  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
 +  "ab203727862a7f76": "G Code 无法确认此工作区。",
@@ -88564,9 +88343,6 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
 +  "04a41aeadf8ca769": "此标签页已在 G Code 桌面应用中打开。",
 +  "7220e255b8c3e4fc": "这台机器无法从链接克隆。请更新其上的 G Code，或从命令面板克隆仓库。",
 +  "cffe61a7519efb22": ["基于 T3 Code ", ["version"]],
-   "ad6011719534a956": "Choose where new workspace tabs open by default.",
-   "42de373898dc5629": "Reset where new tabs open",
-   "abe4f61c7a7c3cba": "Open new tabs in",
 +  "a0fa749e25b2e4ae": "仍需要访问权限。如果你刚刚授权，请退出并重新打开 G Code，然后重试导入。",
 +  "b841149bef516481": "如果授权后权限状态未更新，请退出并重新打开 G Code，然后重试导入。",
 +  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
@@ -88625,12 +88401,6 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
 +  "6a041971295dfa45": "点击 pull request 链接时在 G Code 中打开。关闭后会像其他链接一样，在 Git 托管平台上打开。",
 +  "6a04cd8307650699": "重置在 G Code 中打开 PR 为默认值",
 +  "bdb40e3773b9263a": "在 G Code 中打开 PR",
-   "a5f92717eb78d3cb": "Tabs: Next Tab",
-   "4cbc68822cd4c780": "Tabs: Previous Tab",
-   "7c1ce6f361046cfb": "Tabs: Return to Thread",
-   "0ba53fc190d8fde5": "Open Pull Requests",
-   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
--  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 +  "c2580f606d8c4a93": "G Code 尚不识别此条件。仍可保存，但只有运行时提供该条件时才可能匹配。",
 +  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
 +  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
@@ -88670,7 +88440,6 @@ index 69121ec12c1085d7ce8e8d5fb0966b5d2d25b23e..a890bdd958d9eaaf7d488b0fab9756cc
 +  "12f86ddcd92a485b": "拖入 G Code 或 VS Code .json 文件",
 +  "90087b8a7ba4cf51": "如果 G Code 重启后没有重新打开，请再次打开。",
 +  "fdf23d1b85fbc4d6": "此提供方已安装，但已停用，无法用于 G Code 的新会话。",
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
 +  "85180f2ff52eb955": "gcode 命令",
 +  "fdd50fc34f1903be": "T3 Code mobile app",
 +  "fcb5782fcdb0b9e0": "T3 Code 隐私政策",
