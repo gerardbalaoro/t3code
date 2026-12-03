@@ -20,6 +20,8 @@ In **Settings → Appearance**, use **Open new tabs in** to choose Main view or 
 
 ![Opening and switching between full-width Files and Terminal tabs in dark and light modes](patches/02_tabs/preview.webp)
 
+![Split workspace below in the main tab menu, in light single-pane and dark double-pane layouts](patches/02_tabs/split-workspace-menu.webp)
+
 ### [Show Lucide Project Icons on Mobile](patches/03_mobile-icons/README.md)
 
 See the Lucide icon configured for each project in the mobile project list. Projects without a configured icon keep the existing favicon or folder fallback.
