@@ -22540,5 +22540,37 @@
         "other": [["count"], " autres attendent hors de ce filtre."]
       }
     ]
-  ]
+  ],
+  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
+  "19c50f5a7f009a73": "Could not create file. Try again.",
+  "052cfecdebf6081d": "Nouveau dossier",
+  "51b61c594cfe6128": [
+    "Enter a path relative to ",
+    { "i": 1, "v": "v" },
+    ". Missing folders will be created."
+  ],
+  "23158ae6eacf4736": "Chemin du fichier",
+  "5b3b63d0c9d04238": "Cette connexion ne permet pas de créer des dossiers.",
+  "6a1f875982918d7e": "File creation is unavailable on this connection.",
+  "a9259586993dea80": "Création…",
+  "baaf07d893736ec8": "Créer",
+  "1007bfb737ae2b93": "Could not change entry. Try again.",
+  "50feb45961cf155f": "Rename folder",
+  "913a0b57e29fe674": "Rename file",
+  "84fcf963ae9e83d0": "Delete folder",
+  "2ff6d67ed28de5d8": "Delete file",
+  "5a0b6e181c9747c6": [
+    "Permanently delete “",
+    { "i": 1, "v": "v" },
+    "” and all its contents? This cannot be undone."
+  ],
+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
+  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
+  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
+  "4ded69266072369e": "En cours…",
+  "9b20df3e21a3d401": "Renommer",
+  "aba29e77e52bca46": "Supprimer",
+  "8e999a3e77c6d9cc": "New file",
+  "b746ff89419e03ef": "New folder",
+  "dda0b75fc5854fda": "Delete"
 }
