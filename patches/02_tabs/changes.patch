@@ -432,7 +432,7 @@ index 80688a9188cd73f12515c16e11eb93733f55ba84..6c61b2e4708a912f2a101697359c3d20
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c43c48e6e 100644
+index 74b28ba7871f7d44acea06ad64cfb4fab305a421..3761e18ab2e2d32c669bead5bbe4f166a9512a8f 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -471,7 +471,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
  import { BackgroundThreadContext } from "./chat/backgroundThread";
  import { WorkspaceMutationIdContext } from "./chat/ChatMarkdownMedia";
  import { useLocation, useNavigate } from "@tanstack/react-router";
-@@ -200,6 +208,10 @@ import {
+@@ -202,6 +210,10 @@ import {
    selectActiveRightPanelSurface,
    selectThreadPanelOpen,
    selectThreadRightPanelState,
@@ -482,7 +482,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    useRightPanelStore,
  } from "../rightPanelStore";
  import { isPreviewSupportedInRuntime, useThreadPreviewState } from "../previewStateStore";
-@@ -426,7 +438,14 @@ import { observeResize } from "~/lib/observeResize";
+@@ -428,7 +440,14 @@ import { observeResize } from "~/lib/observeResize";
  import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
  import { ChatTerminalDrawers } from "./chat/ChatTerminalDrawers";
  import { ChatRightPanel } from "./chat/ChatRightPanel";
@@ -565,7 +565,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
  
    const latestRunSettled = isLatestRunSettled(activeLatestRun, activeRuntime);
    const activeThreadEnvironmentId = activeThread?.environmentId;
-@@ -2198,6 +2232,15 @@ export default function ChatView(props: ChatViewProps) {
+@@ -2201,6 +2235,15 @@ export default function ChatView(props: ChatViewProps) {
      routeKind !== "draft" && queuedRunsControlRef.current?.steerNext(repeat) === true;
    const steerNextQueuedMessageStable = useStableCallback(steerNextQueuedMessage);
  
@@ -581,7 +581,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    const {
      activatePanelTerminalStable,
      addTerminalContextToDraftStable,
-@@ -2219,6 +2262,11 @@ export default function ChatView(props: ChatViewProps) {
+@@ -2222,6 +2265,11 @@ export default function ChatView(props: ChatViewProps) {
      activeThreadRef,
      activeProject,
      activeRightPanelSurface,
@@ -593,7 +593,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      runningTerminalIds,
      activeServerOrderedTerminalIds,
      activeTerminalLabelsById,
-@@ -2348,6 +2396,48 @@ export default function ChatView(props: ChatViewProps) {
+@@ -2351,6 +2399,48 @@ export default function ChatView(props: ChatViewProps) {
      terminalLabelsById: activeTerminalLabelsById,
    });
    const closeRightPanelSurfaceStable = closeRightPanelSurface;
@@ -642,7 +642,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    const persistThreadSettingsForNextTurn = async (input: {
      threadId: ThreadId;
      createdAt: string;
-@@ -3053,29 +3143,81 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3062,29 +3152,81 @@ export default function ChatView(props: ChatViewProps) {
      setTerminalUiLaunchContext(null);
    }
  
@@ -746,7 +746,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    const getShortcutContextStable = useStableCallback(getShortcutContext);
    const timelineSkills = activeProviderStatus
      ? resolveProviderSkillsForCwd(activeProviderStatus, gitCwd)
-@@ -3088,12 +3230,16 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3097,12 +3239,16 @@ export default function ChatView(props: ChatViewProps) {
      }
    });
  
@@ -768,7 +768,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    useChatShortcuts({
      enabled: activeThreadId !== null && !backgroundThread,
      embedded,
-@@ -3111,17 +3257,25 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3120,17 +3266,25 @@ export default function ChatView(props: ChatViewProps) {
      commands: {
        ...terminalShortcuts,
        ...rightPanelShortcuts,
@@ -798,7 +798,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
          openThreadFind(activeThreadKey);
        },
        "composer.cycleHost": ({ event }) => {
-@@ -3143,6 +3297,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3152,6 +3306,7 @@ export default function ChatView(props: ChatViewProps) {
          if (!canInterruptRunningThread) return false;
          if (!event.repeat) void onInterruptStable();
        },
@@ -806,7 +806,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      },
      fallback: (command) => {
        const scriptId = projectScriptIdFromCommand(command);
-@@ -3157,9 +3312,24 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3166,9 +3321,24 @@ export default function ChatView(props: ChatViewProps) {
    useEffect(() => {
      if (embedded || backgroundThread) return;
      return window.desktopBridge?.onMenuAction((action) => {
@@ -834,7 +834,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      });
    }, [
      embedded,
-@@ -3167,6 +3337,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3176,6 +3346,8 @@ export default function ChatView(props: ChatViewProps) {
      toggleRightPanelStable,
      toggleRightPanelMaximizedStable,
      closeActiveRightPanelSurfaceStable,
@@ -843,7 +843,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    ]);
  
    usePasteToFocusComposer(embedded ? null : activeThreadId, composerRef);
-@@ -3217,7 +3389,6 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3226,7 +3398,6 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  ? gt`Available once the thread's worktree is set up.`
                  : null;
@@ -851,7 +851,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
    const openSurfaceInMainView = useOpenSurfaceInMainView(activeThreadRef);
    const sendSideChatStable = useStableCallback(sideChat.open);
    const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
-@@ -3611,67 +3782,124 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3620,67 +3791,124 @@ export default function ChatView(props: ChatViewProps) {
      runShellCommand: runSideChatShellCommandStable,
    };
  
@@ -1031,7 +1031,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),
      threadPanelOpen,
      threadPanelPresentation,
-@@ -3681,7 +3909,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3690,7 +3918,7 @@ export default function ChatView(props: ChatViewProps) {
      rightPanelOpen,
      rightPanelShortcutLabel: shortcutLabelForCommand(keybindings, "rightPanel.toggle"),
      onToggleTerminal: toggleTerminalVisibilityStable,
@@ -1040,7 +1040,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      onToggleRightPanel: toggleRightPanelStable,
    } satisfies PanelLayoutControlsProps;
    const rightPanelMaximizeShortcutLabel = shortcutLabelForCommand(
-@@ -3707,16 +3935,103 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3716,16 +3944,103 @@ export default function ChatView(props: ChatViewProps) {
        {panelToggleControls}
      </WorkspaceTitlebarControls>
    );
@@ -1145,7 +1145,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
      >
        {embedded ? null : (
          <DeviceSetupDialogHost
-@@ -3728,7 +4043,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3737,7 +4052,7 @@ export default function ChatView(props: ChatViewProps) {
        {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
        <div
          className={cn(
@@ -1154,7 +1154,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
            rightPanelMaximized ? "w-0 flex-none" : "flex-1",
          )}
          data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
-@@ -3736,6 +4051,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3745,6 +4060,8 @@ export default function ChatView(props: ChatViewProps) {
          style={
            {
              "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -1163,7 +1163,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
            } as CSSProperties
          }
          inert={rightPanelMaximized}
-@@ -3745,6 +4062,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3754,6 +4071,7 @@ export default function ChatView(props: ChatViewProps) {
            <header
              ref={threadPanelPopoverAnchorRef}
              data-chat-header
@@ -1171,7 +1171,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
              className={cn(
                "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
                isElectron
-@@ -3756,6 +4074,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3765,6 +4083,7 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
                COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
@@ -1179,7 +1179,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
              )}
            >
              {isElectron && rightPanelControlsAtRoot ? (
-@@ -3766,26 +4085,23 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3775,26 +4094,23 @@ export default function ChatView(props: ChatViewProps) {
              ) : null}
              {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
              {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
@@ -1220,7 +1220,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
            <ThreadFindCanvas
              findOptions={{
                skills: timelineSkills,
-@@ -4305,13 +4621,10 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4314,13 +4630,10 @@ export default function ChatView(props: ChatViewProps) {
              {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser && !embedded ? (
                <PreviewSessionSync threadRef={activeThreadRef} />
              ) : null}
@@ -1238,7 +1238,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
  
              {embedded ? null : (
                <>
-@@ -4408,32 +4721,129 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4417,32 +4730,129 @@ export default function ChatView(props: ChatViewProps) {
          </div>
  
          {embedded ? null : (
@@ -1383,7 +1383,7 @@ index 69748fb95ba3e8ccffbfb74d7c68db44e5298167..2f78c97cf10981eebdd07aab0270189c
            maximized={rightPanelMaximized}
            layoutControls={
              rightPanelOpen ? (
-@@ -4451,45 +4861,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4460,45 +4870,8 @@ export default function ChatView(props: ChatViewProps) {
            selectionScope={activeThreadKey}
            environmentId={activeThreadRef.environmentId}
            activeSurfaceId={renderedRightPanelSurface?.id ?? null}
@@ -4695,7 +4695,7 @@ index c4238dc42b6b20b490baac95d3b2e9e2e446153d..5631b83094c5b45956eaecb9fd0abc05
    });
  }
 diff --git a/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx b/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
-index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a397de4ea 100644
+index 2ac3e6a983c8f57d4dc8d929b11a2b69336c700f..a9a41deb275d026671cecdc1823fd893d1ffcaf2 100644
 --- a/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
 +++ b/apps/web/src/components/pullRequest/ThreadPullRequestsPanel.tsx
 @@ -43,6 +43,7 @@ import {
@@ -4722,7 +4722,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
    speedMode: boolean;
    onUnlink: (link: ThreadPullRequestLink) => void;
    onSetWatching: ((link: ThreadPullRequestLink, watching: boolean) => void) | null;
-@@ -193,7 +196,9 @@ function LinkRowImpl({
+@@ -195,7 +198,9 @@ function LinkRowImpl({
        )}
        <a
          href={link.url}
@@ -4732,8 +4732,8 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
 +        }
          // Outside drops use the URL; the composer uses this context-chip payload.
          onDragStart={
-           snapshot === null
-@@ -378,7 +383,11 @@ function LinkRowImpl({
+           status === null
+@@ -380,7 +385,11 @@ function LinkRowImpl({
                <LinkIcon className="size-3.5" />
                <T>Copy link</T>
              </MenuItem>
@@ -4746,7 +4746,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
                <ArrowUpRightIcon className="size-3.5" />
                <T context="verb, open a link">Open</T>
              </MenuItem>
-@@ -413,7 +422,13 @@ function latestSyncedAt(links: ReadonlyArray<ThreadPullRequestLink>): string | n
+@@ -415,7 +424,13 @@ function latestSyncedAt(links: ReadonlyArray<ThreadPullRequestLink>): string | n
  const lineKey = (line: PullRequestListLine) =>
    `${line.link.host}/${line.link.repository}#${line.link.number}`;
  
@@ -4761,7 +4761,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
    const gt = useGT();
    const configs = useServerConfigs();
    if (configs.get(threadRef.environmentId) === undefined) {
-@@ -424,7 +439,7 @@ export function ThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -426,7 +441,7 @@ export function ThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
        />
      );
    }
@@ -4770,7 +4770,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
  }
  
  const linkedOpenCountAtom = Atom.family((key: string) => {
-@@ -442,7 +457,13 @@ const linkedOpenCountAtom = Atom.family((key: string) => {
+@@ -444,7 +459,13 @@ const linkedOpenCountAtom = Atom.family((key: string) => {
    );
  });
  
@@ -4785,7 +4785,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
    const gt = useGT();
    const thread = useThreadShell(threadRef);
    const issues = thread?.issues ?? [];
-@@ -541,6 +562,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -543,6 +564,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
  
    // Legend rows update only for data/extraData changes; include all external inputs.
    const rowInputs = {
@@ -4793,7 +4793,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
      speedMode,
      references,
      supportsWatch,
-@@ -591,6 +613,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -593,6 +615,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
                      threadRef={threadRef}
                      compact={false}
                      mountScope="linked-items"
@@ -4801,7 +4801,7 @@ index 1e56d198e83fd936a5fdec356b6b588ee0ea19ab..30ba902bfe0b22c5730c912d3ec05c5a
                    />
                  </section>
                  {linkCount > 0 ? (
-@@ -606,6 +629,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
+@@ -608,6 +631,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
                line={line}
                threadRef={threadRef}
                reference={references.get(line.link) ?? null}
@@ -4932,7 +4932,7 @@ index 0f7c0e05a8871b3775785e70f7ae5bf9b37c0b12..ffeccc43552ed0fa56b8325d054f76fd
        diffColorScheme: DEFAULT_UNIFIED_SETTINGS.diffColorScheme,
        chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
 diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
-index 98e7e615c2de084fedf186b82decbee9885e345e..3edd7e886301a3f3d8ddbd45f7d1aed25325c66d 100644
+index fa34aaf2d279934602d18e5d24d9b0dd95e114fa..16fd5934171880f4270d8c7553b94c1321978d01 100644
 --- a/apps/web/src/components/settings/settingsSearch.ts
 +++ b/apps/web/src/components/settings/settingsSearch.ts
 @@ -355,6 +355,12 @@ export const SETTINGS_SEARCH_ITEMS = [
@@ -5113,10 +5113,10 @@ index 14a57bb70a771e9501d8261dbae1fe34ac41ee97..e380eb1714a2b478bafcfc212da5fddd
  
    return {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 89c8f46b225837a708a8d1d8149306ddffcae68a..0d3ef0c5a5d5491237010f91835098ddef367f55 100644
+index 6f53c3aebca780162e772912746f9e08ca6a48b9..1b8e0ef10717a82af9f700f3fd1cbefc33a6f348 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22374,5 +22374,20 @@
+@@ -22528,5 +22528,20 @@
    "aba29e77e52bca46": "Löschen",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5139,10 +5139,10 @@ index 89c8f46b225837a708a8d1d8149306ddffcae68a..0d3ef0c5a5d5491237010f91835098dd
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index df0890d7ac0ed406fd81593bf31cb9cbf1eb8e2d..bb008caa234187e847787ece45a844fa1450c0ee 100644
+index fd6d1d49b62365a230b9a0fb67bfe0ad7fd4e73f..472f3c2865d823dcb4e962f7c5a34f75e67b3763 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -22016,5 +22016,20 @@
+@@ -22169,5 +22169,20 @@
    "aba29e77e52bca46": "Delete",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5165,10 +5165,10 @@ index df0890d7ac0ed406fd81593bf31cb9cbf1eb8e2d..bb008caa234187e847787ece45a844fa
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 53f1b588165030c844bdee93761531f4dd79ee35..417a615f418aa0ece4cac1fa040387023cf3c37c 100644
+index 334c1ca13ddc39d32bf302d1e34b97aa5339243d..d1a0c2d756bbaa75ded260c9cb1ac4e713a264b4 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22306,5 +22306,20 @@
+@@ -22461,5 +22461,20 @@
    "aba29e77e52bca46": "Eliminar",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5191,10 +5191,10 @@ index 53f1b588165030c844bdee93761531f4dd79ee35..417a615f418aa0ece4cac1fa04038702
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 8e386c4190ec65c176575128ac00542a9e4e64d7..99b5fa1f9aed46600ca75c2593df581750944a2f 100644
+index ed6b0bb089bee4ab7a3210a4a9b33921f6a15290..09e9bec7c672248cb5721d0721f8b2c92fcd8d7e 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22415,5 +22415,20 @@
+@@ -22572,5 +22572,20 @@
    "aba29e77e52bca46": "Supprimer",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5217,10 +5217,10 @@ index 8e386c4190ec65c176575128ac00542a9e4e64d7..99b5fa1f9aed46600ca75c2593df5817
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 55c84fdbe595effd1e0d8a3c71091ce3089f26ca..74836cf457f81af36d4fe52efc1e706e5f4c1d99 100644
+index 267a6af223f852ce103e3df1df7b28fe22eb8ec0..6a9b187954c5b2ab43e48196e315a5fbc69b9e02 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21351,5 +21351,20 @@
+@@ -21464,5 +21464,20 @@
    "aba29e77e52bca46": "削除",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5243,10 +5243,10 @@ index 55c84fdbe595effd1e0d8a3c71091ce3089f26ca..74836cf457f81af36d4fe52efc1e706e
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index f5042240a0144c412564be65cda5ba5ee4e04226..701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4 100644
+index 118ede3233d1bace3673bd339ca16725ada877ee..b8a41016540152d0ac7f11116877d99b85d40bcd 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21200,5 +21200,20 @@
+@@ -21313,5 +21313,20 @@
    "aba29e77e52bca46": "삭제",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5269,10 +5269,10 @@ index f5042240a0144c412564be65cda5ba5ee4e04226..701e8d0ffaa0ab806ea4b5ad93c2d37b
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index ab45271ee7b8b4fa3ca5e6a4cbb3a568e1ee6c5c..b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11 100644
+index 1d4e5aca62449905d01f9c96440a4fb92a364b11..df6bb34614c2557f1cb8e6f06993c9878c716284 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -23914,5 +23914,20 @@
+@@ -24078,5 +24078,20 @@
    "aba29e77e52bca46": "Usuń",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5295,10 +5295,10 @@ index ab45271ee7b8b4fa3ca5e6a4cbb3a568e1ee6c5c..b49266ed6b0b805fa4e0a9fbe99825a6
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index f2377d95b00227dc9a5d5945c8f9d6925b355452..809600d5eff035381c0404bf5e400b346c01859d 100644
+index 5d2cb76f4cf2964f34e45a38f82efd2f253f685d..fec0b8e1f91c478503ca05a1f6c05178485c6216 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22320,5 +22320,20 @@
+@@ -22477,5 +22477,20 @@
    "aba29e77e52bca46": "Excluir",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5321,10 +5321,10 @@ index f2377d95b00227dc9a5d5945c8f9d6925b355452..809600d5eff035381c0404bf5e400b34
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 1235827178f6a67e6b6cc49fe73a8d10d08def87..160a0fce730ff64bec10eecc608b58d630d4fd9f 100644
+index 926519d064bd4c0d9c5bf40d67aa383c5faa8dab..753e9a483344cc1a5e8dbd0e55b38d668aa37c23 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23791,5 +23791,20 @@
+@@ -23914,5 +23914,20 @@
    "aba29e77e52bca46": "Удалить",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5347,10 +5347,10 @@ index 1235827178f6a67e6b6cc49fe73a8d10d08def87..160a0fce730ff64bec10eecc608b58d6
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index c5b39abfe4dc17ec8db044e42226dec20bc4ec07..23203d1f5f477e711759093cd144c0e002c176d8 100644
+index dd9d4d3fa452d734f324e264802cf5886185899d..af84e7fa6a6ec74f3da56445384afa2ea5278aeb 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22170,5 +22170,20 @@
+@@ -22300,5 +22300,20 @@
    "aba29e77e52bca46": "Ta bort",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -5373,10 +5373,10 @@ index c5b39abfe4dc17ec8db044e42226dec20bc4ec07..23203d1f5f477e711759093cd144c0e0
 +  "85c83084dfb74ef0": "browser terminal diff main view side panel"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 3caf4906b5e962ad2821cdac44efd3684fb4c217..9491513964f25c6d1cfa55ac389a546c568ab812 100644
+index 7482b6534d5e2dfdf593482912be292f9ff5b7d4..305da789e0e457d8b000ce38c320681b71c3c312 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20821,5 +20821,20 @@
+@@ -20937,5 +20937,20 @@
    "aba29e77e52bca46": "删除",
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
@@ -6336,7 +6336,7 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..0c0f4f67c27c6527f13809b9467915a1
      const store = useRightPanelStore.getState();
      const unhost = hostRightPanel(refB, refA);
 diff --git a/apps/web/src/rightPanelStore.ts b/apps/web/src/rightPanelStore.ts
-index 46a6d94bbc078b16d065ceccb0a056008fa9af7a..f1410667fffb5087495387455b58a6984b24b023 100644
+index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796ebeab366 100644
 --- a/apps/web/src/rightPanelStore.ts
 +++ b/apps/web/src/rightPanelStore.ts
 @@ -9,6 +9,7 @@ import { create } from "zustand";
@@ -7472,7 +7472,7 @@ index 46a6d94bbc078b16d065ceccb0a056008fa9af7a..f1410667fffb5087495387455b58a698
      }
    }
  });
-@@ -1581,7 +1920,7 @@ export function selectActiveRightPanel(
+@@ -1568,7 +1907,7 @@ export function selectActiveRightPanel(
  ): RightPanelKind | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
    if (!state.isOpen) return null;
@@ -7481,7 +7481,7 @@ index 46a6d94bbc078b16d065ceccb0a056008fa9af7a..f1410667fffb5087495387455b58a698
  }
  
  export function selectActiveRightPanelSurface(
-@@ -1598,5 +1937,8 @@ export function selectSelectedRightPanelSurface(
+@@ -1585,5 +1924,8 @@ export function selectSelectedRightPanelSurface(
    ref: ScopedThreadRef | null | undefined,
  ): RightPanelSurface | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
@@ -7718,10 +7718,10 @@ index 855afb74013a532ff6f824c7480ae7775ab68c98..0595f91f12f1f28d226b2942ea700d68
    "workspace.focusPrevious",
    "sidebar.toggle",
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index afeccb00b3da2f1a3ad578a16164eb73191277c9..391543e40698be2a26b484c72d4b3fbecc1cc4db 100644
+index 271d60efe1bcd6be58340c66fabc30a8580fef74..cc153939c22649f4d51b3666a7c84c1d73476f48 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -547,6 +547,9 @@ export const ClientSettingsSchema = Schema.Struct({
+@@ -549,6 +549,9 @@ export const ClientSettingsSchema = Schema.Struct({
    followUpBehavior: Schema.Literals(["queue", "steer"]).pipe(
      Schema.withDecodingDefault(Effect.succeed("steer")),
    ),
@@ -7731,7 +7731,7 @@ index afeccb00b3da2f1a3ad578a16164eb73191277c9..391543e40698be2a26b484c72d4b3fbe
    sideThreadOpenTarget: SideThreadOpenTarget.pipe(
      Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDE_THREAD_OPEN_TARGET)),
    ),
-@@ -2218,6 +2221,7 @@ export const ClientSettingsPatch = Schema.Struct({
+@@ -2227,6 +2230,7 @@ export const ClientSettingsPatch = Schema.Struct({
    composerRichTextEnabled: Schema.optionalKey(Schema.Boolean),
    sendShortcut: Schema.optionalKey(Schema.Literals(["enter", "mod-enter-multiline", "mod-enter"])),
    followUpBehavior: Schema.optionalKey(Schema.Literals(["queue", "steer"])),
