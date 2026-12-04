@@ -1,30 +1,23 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 
 import { type LinkedThreadSurface, linkedThreadRouteParams } from "../linkedThreadSurface";
 import { type ThreadSurface, useRightPanelStore } from "../rightPanelStore";
-import { buildThreadRouteParams } from "../threadRoutes";
 
-/**
- * Moves a side thread's tab from `panelRef`'s panel to the main screen. The tab closes, without
- * the cleanup Close does, so the way back does not show the thread beside itself.
- */
+/** Moves a local side thread to the main tab strip, or opens a linked thread in its route. */
 export function useOpenSurfaceInMainView(panelRef: ScopedThreadRef | null) {
   const navigate = useNavigate();
   return (surface: ThreadSurface | LinkedThreadSurface) => {
     if (panelRef === null) return;
-    useRightPanelStore.getState().closeSurface(panelRef, surface.id);
-    if (surface.kind === "linked-thread") {
-      void navigate({
-        to: "/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId",
-        params: linkedThreadRouteParams(surface),
-      });
+    const store = useRightPanelStore.getState();
+    if (surface.kind === "thread") {
+      store.moveSurfaceToPane(panelRef, surface.id, "main");
       return;
     }
+    store.closeSurface(panelRef, surface.id);
     void navigate({
-      to: "/$environmentId/$threadId",
-      params: buildThreadRouteParams(scopeThreadRef(panelRef.environmentId, surface.threadId)),
+      to: "/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId",
+      params: linkedThreadRouteParams(surface),
     });
   };
 }
