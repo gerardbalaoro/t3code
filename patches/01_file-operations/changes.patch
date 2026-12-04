@@ -1400,7 +1400,7 @@ index f30fdf99bf054013af4d7829014dba201e731c9a..6aa7cac45e70d4885b5a23cdfba5c36e
              if (
                event.defaultPrevented ||
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020d73b8068 100644
+index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc520428e57e50 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
 @@ -167,6 +167,7 @@ interface FilePreviewPanelProps {
@@ -1411,7 +1411,7 @@ index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020
    onNavigateFolder: (relativePath: string, folderTrail: string, keepSource: boolean) => void;
    /** Retained descendant breadcrumb path after navigating up; see navigateFolder. */
    folderTrail: string | undefined;
-@@ -1297,6 +1298,7 @@ function FilePreviewPanelContent({
+@@ -1299,6 +1300,7 @@ function FilePreviewPanelContent({
    revealLine,
    revealRequestId,
    onOpenFile,
@@ -1419,7 +1419,7 @@ index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020
    onNavigateFolder,
    folderTrail,
    onPendingChange,
-@@ -2014,6 +2016,8 @@ function FilePreviewPanelContent({
+@@ -2021,6 +2023,8 @@ function FilePreviewPanelContent({
                    setRenderMarkdownPreferred(true);
                    onOpenFile(path);
                  }}
@@ -1429,15 +1429,15 @@ index 5b3310d0386c88a2e55de4457d272f0a4be8e22e..5299f2a80fa3585c7bb37d8e71a6a020
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 9c17e6283e59db95f19ec98ef2b83e137de515ae..1e97fc2d7141969a0e5cdee183e76f2440b55e26 100644
+index 71ccb248688d4ef30d4db2237c6dddb73fe3271e..89c8f46b225837a708a8d1d8149306ddffcae68a 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22318,5 +22318,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -22342,5 +22342,37 @@
+   "08ec49219b8af68b": "Zum Auflisten dieses Disk-Images werden mehr als 128 MB Daten benötigt.",
+   "4759a926847895e6": "Dieses Disk-Image enthält mehr als 100.000 Einträge.",
+   "329513aa4f6f5551": "Dieses Disk-Image verwendet ein Komprimierungsformat, das nicht in der Vorschau angezeigt werden kann. Unterstützt werden zlib- und ADC-Images.",
+-  "9f09c8b236bb151d": "Diese Datei ist komprimiert gespeichert und kann nicht in der Vorschau angezeigt werden."
++  "9f09c8b236bb151d": "Diese Datei ist komprimiert gespeichert und kann nicht in der Vorschau angezeigt werden.",
 +  "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Neuer Ordner",
@@ -1472,15 +1472,15 @@ index 9c17e6283e59db95f19ec98ef2b83e137de515ae..1e97fc2d7141969a0e5cdee183e76f24
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index be12d13a14cd766f04b9ff887fbc588f75c93c42..addc9951a99181b21b4821a9394bfe46371235e7 100644
+index 8a21f01390ddb90970e61fe7bd565b160fbb798b..df0890d7ac0ed406fd81593bf31cb9cbf1eb8e2d 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -21960,5 +21960,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -21984,5 +21984,37 @@
+   "08ec49219b8af68b": "Listing this disk image needs more than 128 MB of data.",
+   "4759a926847895e6": "This disk image contains more than 100,000 entries.",
+   "329513aa4f6f5551": "This disk image uses a compression format that cannot be previewed. Zlib and ADC images are supported.",
+-  "9f09c8b236bb151d": "This file is stored compressed and cannot be previewed."
++  "9f09c8b236bb151d": "This file is stored compressed and cannot be previewed.",
 +  "f59693ffa2e05532": "Could not create folder. Try again.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "New folder",
@@ -1515,15 +1515,15 @@ index be12d13a14cd766f04b9ff887fbc588f75c93c42..addc9951a99181b21b4821a9394bfe46
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 60b896ac20a926daa007f2bf54cec49cfc6e4b7c..035a15a81435e7ab6e25531c5a851cd2750cf466 100644
+index ef214d194892a7099ff4e31bc32ac58248a2a141..53f1b588165030c844bdee93761531f4dd79ee35 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22250,5 +22250,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -22274,5 +22274,37 @@
+   "08ec49219b8af68b": "Para listar esta imagen de disco se necesitan más de 128 MB de datos.",
+   "4759a926847895e6": "Esta imagen de disco contiene más de 100.000 entradas.",
+   "329513aa4f6f5551": "Esta imagen de disco usa un formato de compresión que no se puede previsualizar. Se admiten imágenes zlib y ADC.",
+-  "9f09c8b236bb151d": "Este archivo está almacenado comprimido y no se puede previsualizar."
++  "9f09c8b236bb151d": "Este archivo está almacenado comprimido y no se puede previsualizar.",
 +  "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nueva carpeta",
@@ -1558,15 +1558,15 @@ index 60b896ac20a926daa007f2bf54cec49cfc6e4b7c..035a15a81435e7ab6e25531c5a851cd2
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 0d7f82a82c2bf787fa2063c8c30537bc6a45ec82..91b8355375a6247a6dc7bb5743210d51e3075456 100644
+index 6b4d86bc1aa7a5d7e95c3ecdeba23c6366fbb96b..8e386c4190ec65c176575128ac00542a9e4e64d7 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22359,5 +22359,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -22383,5 +22383,37 @@
+   "08ec49219b8af68b": "Lister cette image disque nécessite plus de 128 Mo de données.",
+   "4759a926847895e6": "Cette image disque contient plus de 100 000 entrées.",
+   "329513aa4f6f5551": "Cette image disque utilise un format de compression impossible à prévisualiser. Les images zlib et ADC sont prises en charge.",
+-  "9f09c8b236bb151d": "Ce fichier est stocké compressé et ne peut pas être prévisualisé."
++  "9f09c8b236bb151d": "Ce fichier est stocké compressé et ne peut pas être prévisualisé.",
 +  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nouveau dossier",
@@ -1601,15 +1601,15 @@ index 0d7f82a82c2bf787fa2063c8c30537bc6a45ec82..91b8355375a6247a6dc7bb5743210d51
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index f53cd355073271113963de87b1840b8772518613..eff85c2fa86ed0fecf245f61cb1c0317b6085d4e 100644
+index 6a19cf5b0779c59ac9c7d4e0c04d3be45bf20ff1..55c84fdbe595effd1e0d8a3c71091ce3089f26ca 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21297,5 +21297,37 @@
-     },
-     " ",
-     "に更新"
--  ]
-+  ],
+@@ -21319,5 +21319,37 @@
+   "08ec49219b8af68b": "このディスクイメージの一覧表示には 128 MB を超えるデータが必要です。",
+   "4759a926847895e6": "このディスクイメージには 100,000 件を超える項目があります。",
+   "329513aa4f6f5551": "このディスクイメージはプレビューできない圧縮形式を使用しています。zlib と ADC のイメージに対応しています。",
+-  "9f09c8b236bb151d": "このファイルは圧縮されて保存されているため、プレビューできません。"
++  "9f09c8b236bb151d": "このファイルは圧縮されて保存されているため、プレビューできません。",
 +  "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新しいフォルダー",
@@ -1644,15 +1644,15 @@ index f53cd355073271113963de87b1840b8772518613..eff85c2fa86ed0fecf245f61cb1c0317
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index b02aba87da0aa0a4919384ae2009546eb84170d3..ab1addbd6b439fb5abc824d81149c032e7fd59ea 100644
+index 84e4af3e074127e7d64805ed2140443645c9e83e..f5042240a0144c412564be65cda5ba5ee4e04226 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21146,5 +21146,37 @@
-       }
-     },
-     "(으)로 업데이트"
--  ]
-+  ],
+@@ -21168,5 +21168,37 @@
+   "08ec49219b8af68b": "이 디스크 이미지의 목록을 표시하려면 128MB가 넘는 데이터가 필요합니다.",
+   "4759a926847895e6": "이 디스크 이미지에는 100,000개가 넘는 항목이 있습니다.",
+   "329513aa4f6f5551": "이 디스크 이미지는 미리 볼 수 없는 압축 형식을 사용합니다. zlib 및 ADC 이미지를 지원합니다.",
+-  "9f09c8b236bb151d": "이 파일은 압축된 상태로 저장되어 있어 미리 볼 수 없습니다."
++  "9f09c8b236bb151d": "이 파일은 압축된 상태로 저장되어 있어 미리 볼 수 없습니다.",
 +  "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "새 폴더",
@@ -1687,15 +1687,15 @@ index b02aba87da0aa0a4919384ae2009546eb84170d3..ab1addbd6b439fb5abc824d81149c032
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 0b0469b8aef6c2dcadd1bd65e123dc02bf3adf50..04d296249da6aaaf8ca10c09d666de964462f785 100644
+index 981751e0e063b8057aaf1c7c4ca88379ef984bb2..ab45271ee7b8b4fa3ca5e6a4cbb3a568e1ee6c5c 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -23858,5 +23858,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -23882,5 +23882,37 @@
+   "08ec49219b8af68b": "Wyświetlenie zawartości tego obrazu dysku wymaga ponad 128 MB danych.",
+   "4759a926847895e6": "Ten obraz dysku zawiera ponad 100 000 pozycji.",
+   "329513aa4f6f5551": "Ten obraz dysku używa formatu kompresji, którego nie można wyświetlić w podglądzie. Obsługiwane są obrazy zlib i ADC.",
+-  "9f09c8b236bb151d": "Ten plik jest zapisany w postaci skompresowanej i nie można go wyświetlić w podglądzie."
++  "9f09c8b236bb151d": "Ten plik jest zapisany w postaci skompresowanej i nie można go wyświetlić w podglądzie.",
 +  "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
 +  "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "052cfecdebf6081d": "Nowy folder",
@@ -1730,15 +1730,15 @@ index 0b0469b8aef6c2dcadd1bd65e123dc02bf3adf50..04d296249da6aaaf8ca10c09d666de96
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 7366d7b66da69f274d1cb4c9961d59f5b8089566..7da430db6bdcb6509d735209127899c38bdfa530 100644
+index bc4cc7b969b02722e74235de91f9e4a0cdd3fb40..f2377d95b00227dc9a5d5945c8f9d6925b355452 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22264,5 +22264,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -22288,5 +22288,37 @@
+   "08ec49219b8af68b": "Listar esta imagem de disco exige mais de 128 MB de dados.",
+   "4759a926847895e6": "Esta imagem de disco contém mais de 100.000 itens.",
+   "329513aa4f6f5551": "Esta imagem de disco usa um formato de compressão que não pode ser pré-visualizado. Imagens zlib e ADC são compatíveis.",
+-  "9f09c8b236bb151d": "Este arquivo está armazenado compactado e não pode ser pré-visualizado."
++  "9f09c8b236bb151d": "Este arquivo está armazenado compactado e não pode ser pré-visualizado.",
 +  "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nova pasta",
@@ -1773,15 +1773,15 @@ index 7366d7b66da69f274d1cb4c9961d59f5b8089566..7da430db6bdcb6509d735209127899c3
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 26c6a071f18cac19ba76bf1e76ec231155392773..238ce547b2dd037ba91c0cf8a63a02b71a275a21 100644
+index dec03803c9a505d4b86dc0d59fd02ee467d62da7..1235827178f6a67e6b6cc49fe73a8d10d08def87 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23735,5 +23735,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -23759,5 +23759,37 @@
+   "08ec49219b8af68b": "Для вывода содержимого этого образа диска нужно более 128 МБ данных.",
+   "4759a926847895e6": "Этот образ диска содержит более 100 000 элементов.",
+   "329513aa4f6f5551": "Этот образ диска использует формат сжатия, который нельзя просмотреть. Поддерживаются образы zlib и ADC.",
+-  "9f09c8b236bb151d": "Этот файл хранится в сжатом виде, и его нельзя просмотреть."
++  "9f09c8b236bb151d": "Этот файл хранится в сжатом виде, и его нельзя просмотреть.",
 +  "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Новая папка",
@@ -1816,15 +1816,15 @@ index 26c6a071f18cac19ba76bf1e76ec231155392773..238ce547b2dd037ba91c0cf8a63a02b7
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 70bf133bcc613fda31cc02ed151b5e5b41fc72f7..94cf42eef5e06148cacf14a5e60c6e0d93e1c0cf 100644
+index deed5376466a8c9a5073561fa7ffe31a97fbe1bf..c5b39abfe4dc17ec8db044e42226dec20bc4ec07 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22114,5 +22114,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -22138,5 +22138,37 @@
+   "08ec49219b8af68b": "Att lista den här skivavbilden kräver mer än 128 MB data.",
+   "4759a926847895e6": "Den här skivavbilden innehåller fler än 100 000 poster.",
+   "329513aa4f6f5551": "Den här skivavbilden använder ett komprimeringsformat som inte kan förhandsvisas. Zlib- och ADC-avbilder stöds.",
+-  "9f09c8b236bb151d": "Den här filen är lagrad komprimerad och kan inte förhandsvisas."
++  "9f09c8b236bb151d": "Den här filen är lagrad komprimerad och kan inte förhandsvisas.",
 +  "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Ny mapp",
@@ -1859,15 +1859,15 @@ index 70bf133bcc613fda31cc02ed151b5e5b41fc72f7..94cf42eef5e06148cacf14a5e60c6e0d
 +  "dda0b75fc5854fda": "Delete"
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index bab45b2e6cae758e2095bb894339e8d512179da3..7c3428c8a7ca2191d5349dd2920019ba4ab732a0 100644
+index 8f4588465362cede26d207dee9affa8ce6a46cf6..3caf4906b5e962ad2821cdac44efd3684fb4c217 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20767,5 +20767,37 @@
-         "v": "v"
-       }
-     }
--  ]
-+  ],
+@@ -20789,5 +20789,37 @@
+   "08ec49219b8af68b": "列出此磁盘映像需要超过 128 MB 的数据。",
+   "4759a926847895e6": "此磁盘映像包含超过 100,000 个条目。",
+   "329513aa4f6f5551": "此磁盘映像使用了无法预览的压缩格式。支持 zlib 和 ADC 映像。",
+-  "9f09c8b236bb151d": "此文件以压缩形式存储，无法预览。"
++  "9f09c8b236bb151d": "此文件以压缩形式存储，无法预览。",
 +  "f59693ffa2e05532": "无法创建文件夹。请重试。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新建文件夹",

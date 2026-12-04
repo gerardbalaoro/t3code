@@ -38864,7 +38864,7 @@ index 8dff1156da63d07ac6e42238cbbc41729b4885d6..89dc13f9df9ea516420c3289f3bded22
        <Image assetName="T3Mark" modifiers={[resizable()]} />
      </HStack>
 diff --git a/apps/server/package.json b/apps/server/package.json
-index 5568db5dc8647d76089aa72b645ab3973aa2f3ff..ab9422258277c9c330861d26a7128e4ae9f52dca 100644
+index ed06eed4c448c6d17ab4479b41bee9aef6a97ed9..f455579c4957d08b16f6156ffb6179e74090bc27 100644
 --- a/apps/server/package.json
 +++ b/apps/server/package.json
 @@ -8,7 +8,7 @@
@@ -38877,13 +38877,13 @@ index 5568db5dc8647d76089aa72b645ab3973aa2f3ff..ab9422258277c9c330861d26a7128e4a
    "files": [
      "dist"
 diff --git a/apps/server/scripts/cli.ts b/apps/server/scripts/cli.ts
-index c4fa5013579e88c64ff73b75a4465851115a47ee..e619798d13960eec57d101f907a0a21a63d8c2dd 100644
+index f8533b343f53ef4f48edd8cc2699604a75718def..b25282c4bea0d81f30ced9d848fe324360aca5b2 100644
 --- a/apps/server/scripts/cli.ts
 +++ b/apps/server/scripts/cli.ts
-@@ -170,13 +170,13 @@ const buildExeCmd = Command.make(
+@@ -171,13 +171,13 @@ const buildExeCmd = Command.make(
          yield* injectLinuxArm64Sea({
            bundlePath: bootstrapPath,
-           cliAssetPath: cliMainPath,
+           cliAssetDir,
 -          outputPath: path.join(serverDir, "dist-exe/t3"),
 +          outputPath: path.join(serverDir, "dist-exe/gcode"),
            nodeVersion: rootPackageJson.engines.node,
@@ -44103,10 +44103,10 @@ index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7
  ## Paths
  
 diff --git a/apps/server/vite.config.ts b/apps/server/vite.config.ts
-index f8969481c3b200a37768b65e97909b0480e60782..189d997dbf3184e6a1e01174b2c2a6fee7cba4e0 100644
+index 9686d19ee63ffc6b2296040821170210b5c63a19..730bc8958cc2197f2be68701d267edcd91de116c 100644
 --- a/apps/server/vite.config.ts
 +++ b/apps/server/vite.config.ts
-@@ -35,7 +35,7 @@ if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
+@@ -36,7 +36,7 @@ if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
  }
  
  // tsdown SEA needs one chunk (sourcemaps count) and Node >=25.7, so package separately.
@@ -44115,7 +44115,7 @@ index f8969481c3b200a37768b65e97909b0480e60782..189d997dbf3184e6a1e01174b2c2a6fe
  // TEMPORARY one-time Node fix. Remove when fixed: https://github.com/nodejs/node/issues/67048
  // "bootstrap" stops at bin.mjs for scripts/cli.ts to inject (linux-arm64).
  const packMode = process.env.T3CODE_PACK_EXE;
-@@ -124,7 +124,7 @@ export default mergeConfig(
+@@ -125,7 +125,7 @@ export default mergeConfig(
        ...(packMode === "1"
          ? {
              exe: {
@@ -44124,7 +44124,7 @@ index f8969481c3b200a37768b65e97909b0480e60782..189d997dbf3184e6a1e01174b2c2a6fe
                outDir: "dist-exe",
                ...(packExecutableTargets ? { targets: packExecutableTargets } : {}),
                // Node SEA useCodeCache breaks import(), which the server needs.
-@@ -150,6 +150,7 @@ export default mergeConfig(
+@@ -151,6 +151,7 @@ export default mergeConfig(
          js: "#!/usr/bin/env node\n",
        },
        define: {
@@ -78273,10 +78273,10 @@ index 2eb82d42aa338017a627f6908c0c1bd1b507b91b..5ec7288803a251fed21911509e488ee2
        }
      />
 diff --git a/apps/web/src/components/settings/KeybindingsSettings.tsx b/apps/web/src/components/settings/KeybindingsSettings.tsx
-index eda05dbd12182ddc2300da58ad4fbc313aa66325..3592dd6ea788815ec5187df5d3bac55b98e83e7f 100644
+index d8cfe321d7e483037ad1f7ae60f92bf73aa7ef8f..dfdf73790a4976ed2b4ae44e3c19e72908ac0833 100644
 --- a/apps/web/src/components/settings/KeybindingsSettings.tsx
 +++ b/apps/web/src/components/settings/KeybindingsSettings.tsx
-@@ -266,7 +266,7 @@ function UnknownWhenVariableWarning({
+@@ -267,7 +267,7 @@ function UnknownWhenVariableWarning({
    return (
      <WarningTooltipIcon label={label} focusable={focusable} className="size-4.5">
        <T>
@@ -78543,7 +78543,7 @@ index e368ad39b86cce97d616b8140b37ecd0b67445fc..8d1b21070ad743aa10099db46f31d193
    }
    if (!provider.installed) {
 diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
-index cb37ad7989009d57adb33732948251c343f39aaf..71de9569118bd638e4dc4ab023c12f0d721624bc 100644
+index 3edd7e886301a3f3d8ddbd45f7d1aed25325c66d..deb51b8cb4f45a56224ec326dc31365c54dab995 100644
 --- a/apps/web/src/components/settings/settingsSearch.ts
 +++ b/apps/web/src/components/settings/settingsSearch.ts
 @@ -1007,14 +1007,14 @@ export const SETTINGS_SEARCH_ITEMS = [
@@ -78581,7 +78581,7 @@ index cb37ad7989009d57adb33732948251c343f39aaf..71de9569118bd638e4dc4ab023c12f0d
      to: "/settings/diffs",
      searchTerms: [
        `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,
-@@ -1746,7 +1746,7 @@ export function settingsForThisPlatform(
+@@ -1748,7 +1748,7 @@ export function settingsForThisPlatform(
    return items.filter(
      (item) =>
        (isElectron || item.desktopOnly !== true) &&
@@ -78801,7 +78801,7 @@ index 7f0498fb4f68f85cb05b9e09a7025c8a11967f2e..646564a99e8e4650f91859dc10514b6d
  
    return async (environmentId: EnvironmentId) => {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b394e4fb7 100644
+index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d96a89107c 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
 @@ -6120,13 +6120,6 @@
@@ -79391,7 +79391,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "85ed7d87f9d82e97": "Wird separat auf dem Host gespeichert.",
    "05100e67460b0231": "Pfad zur Binärdatei des Pi-Coding-Agenten.",
    "0cd1d572e8d4d0de": "Zusätzliche CLI-Argumente, die beim Sitzungsstart an pi --mode rpc übergeben werden.",
-@@ -18220,7 +17993,6 @@
+@@ -18222,7 +17995,6 @@
    "2cab47bc07d1607d": "Webhooks werden nicht mehr zurückgehalten",
    "f871334ad1caf132": "T3 Connect hält Webhook-Anfragen bis zu 24 Stunden zurück, solange diese Umgebung offline ist.",
    "286fdd2dd3d73246": "Anfragen an eine Offline-Umgebung schlagen jetzt fehl. Bereits zurückgehaltene Anfragen werden trotzdem zugestellt.",
@@ -79399,7 +79399,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "4f96b56e5ee2e4dc": "Diese Umgebung wurde aus T3 Connect entfernt. Schalte es ein, um sie erneut zu verknüpfen.",
    "ab9e1df2e5b6ad0b": "T3 Connect ist aktiv, aber andere Geräte erreichen diese Umgebung nicht.",
    "62af7bbbac72b205": "T3 Connect ist aktiv. Die Erreichbarkeit wurde noch nicht geprüft.",
-@@ -18811,9 +18583,6 @@
+@@ -18813,9 +18585,6 @@
    ],
    "f21837892a7c1322": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
    "4caaafb5bd6e5556": "Rechtliches",
@@ -79409,7 +79409,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "e39a57514be028e9": "Review",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19165,7 +18934,6 @@
+@@ -19167,7 +18936,6 @@
    "7c4ba57761477cff": "Textaufnahme aus Apps konnte nicht erlaubt werden",
    "f39eb68f8fe1edc6": "Dieses Tastenkürzel konnte nicht geprüft werden.",
    "33de3826e1268c6a": "Drücke dein Tastenkürzel. Esc bricht ab.",
@@ -79417,7 +79417,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "eb34ce091b425e55": "Tastenkürzel wird geprüft…",
    "8babdbdd84de9c84": "Bereit zum Speichern.",
    "3f6cbae9912730a2": "Versuch ein Tastenkürzel wie Ctrl+Shift+2.",
-@@ -20078,7 +19846,6 @@
+@@ -20080,7 +19848,6 @@
    "2d5c2ae988aab0e2": "Diese Design-Datei ist ungültig.",
    "e0dba26c06830eb7": "Dateien auswählen",
    "7a0519cb192a9918": "Wird gelesen…",
@@ -79425,7 +79425,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "d9b33fc9ec6e71e5": "Design hinzufügen",
    "bd980445dcea2bc1": "oder eine Datei importieren",
    "00980f2deaad3a4c": "Design-JSON",
-@@ -20268,7 +20035,6 @@
+@@ -20270,7 +20037,6 @@
    ],
    "203b0c7de6b8a59b": ["Zu ", ["label"], " wechseln?"],
    "b12bea69716ccd10": "Updates dieser App sind hier deaktiviert, daher musst du sie selbst neu installieren, um zu wechseln.",
@@ -79433,7 +79433,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "af1ffbe630449b72": ["Zu ", ["label"], " wechseln"],
    "3f2a49a89d19f97d": [
      "Zu ",
-@@ -20523,7 +20289,6 @@
+@@ -20525,7 +20291,6 @@
    "d0e96f3fe761fab8": "Eigener API-Endpunkt",
    "8666717172688da8": "Anbieterstatus wird geprüft",
    "e855a298a345f695": "Warte darauf, dass der Server Installations- und Authentifizierungsdetails meldet.",
@@ -79441,7 +79441,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "0e32cc7d63961210": "Nicht gefunden",
    "f07b905ec4f8c3cb": "CLI nicht im PATH gefunden.",
    "08edaeb8f59af541": ["Nicht authentifiziert · ", ["method"]],
-@@ -20729,13 +20494,10 @@
+@@ -20731,13 +20496,10 @@
    "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
    "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
    "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
@@ -79455,7 +79455,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "0c46d104588a93ed": "telemetrie analyse nutzungsdaten tracking rechtliches deaktivieren",
    "4a235d1b7925d25e": "OTel OTLP telemetrie export endpunkte logs traces metriken Grafana",
    "ed563ada609c0b4a": "logs traces prozesse ressourcenverlauf fehler spans cpu speicher",
-@@ -20897,7 +20659,6 @@
+@@ -20899,7 +20661,6 @@
    "5d79960ab601b701": "Tastenkürzel wählen",
    "2fbd421139ce3c29": "Zurück",
    "c4828c33d09ed09c": "Vorwärts",
@@ -79463,7 +79463,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Nutzung",
    "aba2fe3ecdb4e1ed": [
-@@ -20917,7 +20678,6 @@
+@@ -20919,7 +20680,6 @@
    "559c03ba240f117f": "Der Server dieses Computers ist noch nicht verbunden",
    "4f9941ad8ed5c541": "Versuch es erneut, wenn er verbunden ist.",
    "9a31dcf7a4717ebd": ["„", ["name"], "“ konnte nicht hinzugefügt werden"],
@@ -79471,7 +79471,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "975137f883225ea8": "Nur Ordner können als Projekte hinzugefügt werden",
    "b1334089f58d4000": "Lege Dateien auf einem Thread ab, um sie anzuhängen.",
    "ba96aa0a018ba351": "Ordner ablegen, um Projekte hinzuzufügen",
-@@ -20935,11 +20695,6 @@
+@@ -20937,11 +20697,6 @@
    "20de429f218cecde": [["name"], " ist überlastet"],
    "cc68f10e6c5a1150": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt, und reagieren eventuell nicht mehr. Den größten Agent zu stoppen hilft den übrigen.",
    "86bfd4007360f1b2": "Agents schlagen fehl, sobald die Festplatte voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
@@ -79483,7 +79483,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "79c1175191d93fb9": "Die Arbeit wartet die meiste Zeit auf eine freie CPU, daher laufen Agents und Builds langsam.",
    "a6932d527b6e3772": "Die Arbeit wartet die meiste Zeit auf Lese- und Schreibzugriffe der Festplatte, daher laufen Agents langsam.",
    "3bcac46e6636e88c": [
-@@ -21472,13 +21227,6 @@
+@@ -21474,13 +21229,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nach ", ["minutes"], " Minuten nicht zurück"],
    "2d7f09fb99b5c4a9": "Update wurde nicht angewendet",
@@ -79497,7 +79497,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "9e415f0ae5ad30e1": "Anbieter-Update unterbrochen",
    "aed147971ae54e39": "Kopieren fehlgeschlagen",
    "6f1987ad33d55517": ["Sättigung und Helligkeit von ", ["label"]],
-@@ -21505,13 +21253,11 @@
+@@ -21507,13 +21255,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", Schritt ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", Schritt ", ["number"]],
    "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
@@ -79511,7 +79511,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
    "dd05e52097323d6a": "Liest den Sitzungsverlauf.",
    "7c9ec5cf59c9dbda": "Über dem Tempo: Verbrauch schneller als das Zeitfenster vergeht",
    "5c8b7faca2aff2b3": "Im Tempo des Zeitfensters",
-@@ -22379,5 +22125,198 @@
+@@ -22389,5 +22135,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -79712,7 +79712,7 @@ index b48f9bb3b09dc3363554103bab8549385442784d..55accdabf01afd4adcf94239a4b4fd5b
 +  "6df104e7c86210ec": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du G Code gegeben hast."
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cfc53ecbaf 100644
+index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845f2a66cf0 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
 @@ -5937,13 +5937,6 @@
@@ -80302,7 +80302,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "85ed7d87f9d82e97": "Stored separately on the host.",
    "05100e67460b0231": "Path to the Pi coding agent binary.",
    "0cd1d572e8d4d0de": "Additional CLI arguments passed to pi --mode rpc on session start.",
-@@ -17942,7 +17715,6 @@
+@@ -17944,7 +17717,6 @@
    "2cab47bc07d1607d": "Webhooks no longer held",
    "f871334ad1caf132": "T3 Connect keeps webhook requests for up to 24 hours while this environment is offline.",
    "286fdd2dd3d73246": "Requests to an offline environment now fail. Anything already held is still delivered.",
@@ -80310,7 +80310,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "4f96b56e5ee2e4dc": "This environment was removed from T3 Connect. Turn it on to link it again.",
    "ab9e1df2e5b6ad0b": "T3 Connect is on, but other devices cannot reach this environment.",
    "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
-@@ -18534,9 +18306,6 @@
+@@ -18536,9 +18308,6 @@
    ],
    "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
    "4caaafb5bd6e5556": "Legal",
@@ -80320,7 +80320,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "e39a57514be028e9": "Review",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -18884,7 +18653,6 @@
+@@ -18886,7 +18655,6 @@
    "7c4ba57761477cff": "Couldn't allow app text capture",
    "f39eb68f8fe1edc6": "Could not check this shortcut.",
    "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
@@ -80328,7 +80328,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "eb34ce091b425e55": "Checking shortcut…",
    "8babdbdd84de9c84": "Ready to save.",
    "3f6cbae9912730a2": "Try a shortcut such as Ctrl+Shift+2.",
-@@ -19773,7 +19541,6 @@
+@@ -19775,7 +19543,6 @@
    "2d5c2ae988aab0e2": "That theme file is invalid.",
    "e0dba26c06830eb7": "Choose files",
    "7a0519cb192a9918": "Reading…",
@@ -80336,7 +80336,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "d9b33fc9ec6e71e5": "Add a theme",
    "bd980445dcea2bc1": "or import a file",
    "00980f2deaad3a4c": "Theme JSON",
-@@ -19957,7 +19724,6 @@
+@@ -19959,7 +19726,6 @@
    "f33eefd0ed491c5f": ["This app downloaded ", ["downloaded"], ", not ", ["version"], " or newer."],
    "203b0c7de6b8a59b": ["Switch to ", ["label"], "?"],
    "b12bea69716ccd10": "This app's updates are off here, so reinstall it yourself to switch.",
@@ -80344,7 +80344,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "af1ffbe630449b72": ["Switch to ", ["label"]],
    "3f2a49a89d19f97d": [
      "Switch to ",
-@@ -20197,7 +19963,6 @@
+@@ -20199,7 +19965,6 @@
    "d0e96f3fe761fab8": "Custom API endpoint",
    "8666717172688da8": "Checking provider status",
    "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
@@ -80352,7 +80352,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "0e32cc7d63961210": "Not found",
    "f07b905ec4f8c3cb": "CLI not detected on PATH.",
    "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
-@@ -20403,13 +20168,10 @@
+@@ -20405,13 +20170,10 @@
    "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
    "4a586e2689f2d497": "about check for updates download install upgrade release",
    "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
@@ -80366,7 +80366,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
    "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
    "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
-@@ -20557,7 +20319,6 @@
+@@ -20559,7 +20321,6 @@
    "5d79960ab601b701": "Choose shortcut",
    "2fbd421139ce3c29": "Go back",
    "c4828c33d09ed09c": "Go forward",
@@ -80374,7 +80374,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Usage",
    "aba2fe3ecdb4e1ed": [
-@@ -20577,7 +20338,6 @@
+@@ -20579,7 +20340,6 @@
    "559c03ba240f117f": "This computer's server is not connected yet",
    "4f9941ad8ed5c541": "Try again when it connects.",
    "9a31dcf7a4717ebd": ["Could not add \"", ["name"], "\""],
@@ -80382,7 +80382,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "975137f883225ea8": "Only folders can be added as projects",
    "b1334089f58d4000": "Drop files on a thread to attach them.",
    "ba96aa0a018ba351": "Drop folders to add projects",
-@@ -20595,10 +20355,6 @@
+@@ -20597,10 +20357,6 @@
    "20de429f218cecde": [["name"], " is overloaded"],
    "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
    "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
@@ -80393,7 +80393,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
    "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
    "3bcac46e6636e88c": [
-@@ -21119,13 +20875,6 @@
+@@ -21121,13 +20877,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Not back after ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "Update did not apply",
@@ -80407,7 +80407,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "9e415f0ae5ad30e1": "Provider update interrupted",
    "aed147971ae54e39": "Failed to copy",
    "6f1987ad33d55517": [["label"], " saturation and brightness"],
-@@ -21152,13 +20901,11 @@
+@@ -21154,13 +20903,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", step ", ["number"]],
    "8d802467f2a7f93b": "Show agent usage?",
@@ -80421,7 +80421,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
    "dd05e52097323d6a": "Reads its session history.",
    "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
    "5c8b7faca2aff2b3": "On pace with the window",
-@@ -22021,5 +21768,192 @@
+@@ -22031,5 +21778,192 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -80616,7 +80616,7 @@ index 944583925982d81833ee1e0365558c41aaa7f2bc..0e521dc40092fb72f573f184643a15cf
 +  "6df104e7c86210ec": "Asks Grok Build for your account's usage, using the API key you gave G Code."
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea500bd8126c 100644
+index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735edebf9d12 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
 @@ -6057,13 +6057,6 @@
@@ -81201,7 +81201,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "85ed7d87f9d82e97": "Se guarda por separado en el host.",
    "05100e67460b0231": "Ruta al binario del agente de programación Pi.",
    "0cd1d572e8d4d0de": "Argumentos de CLI adicionales que se pasan a pi --mode rpc al iniciar la sesión.",
-@@ -18160,7 +17938,6 @@
+@@ -18162,7 +17940,6 @@
    "2cab47bc07d1607d": "Los webhooks ya no se retienen",
    "f871334ad1caf132": "T3 Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
    "286fdd2dd3d73246": "Las solicitudes a un entorno sin conexión ahora fallan. Lo que ya esté retenido se sigue entregando.",
@@ -81209,7 +81209,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "4f96b56e5ee2e4dc": "Este entorno se quitó de T3 Connect. Actívalo para volver a vincularlo.",
    "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
    "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
-@@ -18752,9 +18529,6 @@
+@@ -18754,9 +18531,6 @@
    ],
    "f21837892a7c1322": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
    "4caaafb5bd6e5556": "Legal",
@@ -81219,7 +81219,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "e39a57514be028e9": "Revisar",
    "7c0512387c3a42ea": "Estable",
    "3476687eaa175b32": "Nightly",
-@@ -19102,7 +18876,6 @@
+@@ -19104,7 +18878,6 @@
    "7c4ba57761477cff": "No se pudo permitir la captura de texto de apps",
    "f39eb68f8fe1edc6": "No se pudo comprobar este atajo.",
    "33de3826e1268c6a": "Pulsa tu atajo. Esc cancela.",
@@ -81227,7 +81227,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "eb34ce091b425e55": "Comprobando el atajo…",
    "8babdbdd84de9c84": "Listo para guardar.",
    "3f6cbae9912730a2": "Prueba un atajo como Ctrl+Shift+2.",
-@@ -20001,7 +19774,6 @@
+@@ -20003,7 +19776,6 @@
    "2d5c2ae988aab0e2": "Ese archivo de tema no es válido.",
    "e0dba26c06830eb7": "Elegir archivos",
    "7a0519cb192a9918": "Leyendo…",
@@ -81235,7 +81235,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "d9b33fc9ec6e71e5": "Añadir un tema",
    "bd980445dcea2bc1": "o importa un archivo",
    "00980f2deaad3a4c": "JSON del tema",
-@@ -20191,7 +19963,6 @@
+@@ -20193,7 +19965,6 @@
    ],
    "203b0c7de6b8a59b": ["¿Cambiar a ", ["label"], "?"],
    "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
@@ -81243,7 +81243,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "af1ffbe630449b72": ["Cambiar a ", ["label"]],
    "3f2a49a89d19f97d": [
      "Cambiar a ",
-@@ -20441,7 +20212,6 @@
+@@ -20443,7 +20214,6 @@
    "d0e96f3fe761fab8": "Endpoint de API personalizado",
    "8666717172688da8": "Comprobando el estado del proveedor",
    "e855a298a345f695": "Esperando a que el servidor informe de los detalles de instalación y autenticación.",
@@ -81251,7 +81251,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "0e32cc7d63961210": "No encontrado",
    "f07b905ec4f8c3cb": "No se detectó la CLI en el PATH.",
    "08edaeb8f59af541": ["No autenticado · ", ["method"]],
-@@ -20647,13 +20417,10 @@
+@@ -20649,13 +20419,10 @@
    "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
    "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
    "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
@@ -81265,7 +81265,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
    "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
    "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
-@@ -20815,7 +20582,6 @@
+@@ -20817,7 +20584,6 @@
    "5d79960ab601b701": "Elegir atajo",
    "2fbd421139ce3c29": "Atrás",
    "c4828c33d09ed09c": "Adelante",
@@ -81273,7 +81273,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Uso",
    "aba2fe3ecdb4e1ed": [
-@@ -20835,7 +20601,6 @@
+@@ -20837,7 +20603,6 @@
    "559c03ba240f117f": "El servidor de este equipo aún no está conectado",
    "4f9941ad8ed5c541": "Inténtalo de nuevo cuando se conecte.",
    "9a31dcf7a4717ebd": ["No se pudo añadir \"", ["name"], "\""],
@@ -81281,7 +81281,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "975137f883225ea8": "Solo se pueden añadir carpetas como proyectos",
    "b1334089f58d4000": "Suelta archivos en un hilo para adjuntarlos.",
    "ba96aa0a018ba351": "Suelta carpetas para añadir proyectos",
-@@ -20853,11 +20618,6 @@
+@@ -20855,11 +20620,6 @@
    "20de429f218cecde": [["name"], " está sobrecargado"],
    "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
    "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
@@ -81293,7 +81293,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "79c1175191d93fb9": "El trabajo espera una CPU libre la mayor parte del tiempo, así que los agentes y las compilaciones van lentos.",
    "a6932d527b6e3772": "El trabajo espera la mayor parte del tiempo a lecturas y escrituras del disco, así que los agentes van lentos.",
    "3bcac46e6636e88c": [
-@@ -21384,13 +21144,6 @@
+@@ -21386,13 +21146,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["No ha vuelto tras ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "No se aplicó la actualización",
@@ -81307,7 +81307,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
    "aed147971ae54e39": "No se pudo copiar",
    "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
-@@ -21417,13 +21170,11 @@
+@@ -21419,13 +21172,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", paso ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", paso ", ["number"]],
    "8d802467f2a7f93b": "¿Mostrar el uso de los agentes?",
@@ -81321,7 +81321,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
    "dd05e52097323d6a": "Lee su historial de sesiones.",
    "7c9ec5cf59c9dbda": "Por encima del ritmo: gastas más rápido de lo que avanza la ventana",
    "5c8b7faca2aff2b3": "Al ritmo de la ventana",
-@@ -22311,5 +22062,194 @@
+@@ -22321,5 +22072,194 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -81518,7 +81518,7 @@ index 5535977914f2722faabbcddf27ffbd1818a30ee1..bbd06d9e159cd6f0ce97637fea6eea50
 +  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code."
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae136c0f52 100644
+index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7c0404613 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
 @@ -6092,13 +6092,6 @@
@@ -82108,7 +82108,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "85ed7d87f9d82e97": "Stocké séparément sur l’hôte.",
    "05100e67460b0231": "Chemin du binaire de l’agent de code Pi.",
    "0cd1d572e8d4d0de": "Arguments CLI supplémentaires passés à pi --mode rpc au démarrage de la session.",
-@@ -18260,7 +18033,6 @@
+@@ -18262,7 +18035,6 @@
    "2cab47bc07d1607d": "Webhooks plus conservés",
    "f871334ad1caf132": "T3 Connect conserve les requêtes webhook jusqu’à 24 heures pendant que cet environnement est hors ligne.",
    "286fdd2dd3d73246": "Les requêtes vers un environnement hors ligne échouent désormais. Ce qui est déjà conservé est quand même livré.",
@@ -82116,7 +82116,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "4f96b56e5ee2e4dc": "Cet environnement a été retiré de T3 Connect. Activez-le pour l’associer à nouveau.",
    "ab9e1df2e5b6ad0b": "T3 Connect est activé, mais les autres appareils ne peuvent pas joindre cet environnement.",
    "62af7bbbac72b205": "T3 Connect est activé. L’accessibilité n’a pas encore été vérifiée.",
-@@ -18852,9 +18624,6 @@
+@@ -18854,9 +18626,6 @@
    ],
    "f21837892a7c1322": "Voyez vos agents, importez des projets et configurez votre téléphone.",
    "4caaafb5bd6e5556": "Mentions légales",
@@ -82126,7 +82126,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "e39a57514be028e9": "Consulter",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19202,7 +18971,6 @@
+@@ -19204,7 +18973,6 @@
    "7c4ba57761477cff": "Impossible d’autoriser la capture du texte des apps",
    "f39eb68f8fe1edc6": "Impossible de vérifier ce raccourci.",
    "33de3826e1268c6a": "Appuyez sur votre raccourci. Esc pour annuler.",
@@ -82134,7 +82134,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "eb34ce091b425e55": "Vérification du raccourci…",
    "8babdbdd84de9c84": "Prêt à enregistrer.",
    "3f6cbae9912730a2": "Essayez un raccourci comme Ctrl+Shift+2.",
-@@ -20108,7 +19876,6 @@
+@@ -20110,7 +19878,6 @@
    "2d5c2ae988aab0e2": "Ce fichier de thème n’est pas valide.",
    "e0dba26c06830eb7": "Choisir des fichiers",
    "7a0519cb192a9918": "Lecture…",
@@ -82142,7 +82142,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "d9b33fc9ec6e71e5": "Ajouter un thème",
    "bd980445dcea2bc1": "ou importer un fichier",
    "00980f2deaad3a4c": "JSON du thème",
-@@ -20314,7 +20081,6 @@
+@@ -20316,7 +20083,6 @@
    ],
    "203b0c7de6b8a59b": ["Passer à ", ["label"], " ?"],
    "b12bea69716ccd10": "Les mises à jour de cette app sont désactivées ici, réinstallez-la vous-même pour changer.",
@@ -82150,7 +82150,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "af1ffbe630449b72": ["Passer à ", ["label"]],
    "3f2a49a89d19f97d": [
      "Passer à ",
-@@ -20567,7 +20333,6 @@
+@@ -20569,7 +20335,6 @@
    "d0e96f3fe761fab8": "API personnalisée",
    "8666717172688da8": "Vérification du statut du fournisseur",
    "e855a298a345f695": "En attente des détails d’installation et d’authentification du serveur.",
@@ -82158,7 +82158,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "0e32cc7d63961210": "Introuvable",
    "f07b905ec4f8c3cb": "CLI non détectée dans le PATH.",
    "08edaeb8f59af541": ["Non authentifié · ", ["method"]],
-@@ -20777,13 +20542,10 @@
+@@ -20779,13 +20544,10 @@
    "d503b7b5c884e329": "titres de fils générés prompt style personnalisé nommage renommer régénérer",
    "4a586e2689f2d497": "à propos rechercher des mises à jour télécharger installer mettre à niveau version",
    "44d8a71d6a8af6ff": "canal de publication stable latest nightly préversion",
@@ -82172,7 +82172,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "0c46d104588a93ed": "télémétrie analytique données d’utilisation suivi mentions légales refuser",
    "4a235d1b7925d25e": "OTel OTLP télémétrie export points de terminaison journaux traces métriques Grafana",
    "ed563ada609c0b4a": "journaux traces processus historique des ressources échecs spans cpu mémoire",
-@@ -20935,7 +20697,6 @@
+@@ -20937,7 +20699,6 @@
    "5d79960ab601b701": "Choisir un raccourci",
    "2fbd421139ce3c29": "Revenir en arrière",
    "c4828c33d09ed09c": "Avancer",
@@ -82180,7 +82180,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "b1b6544a2908aef6": "Tickets",
    "883cb1fd1467ce6f": "Utilisation",
    "aba2fe3ecdb4e1ed": [
-@@ -20955,7 +20716,6 @@
+@@ -20957,7 +20718,6 @@
    "559c03ba240f117f": "Le serveur de cet ordinateur n’est pas encore connecté",
    "4f9941ad8ed5c541": "Réessayez quand il sera connecté.",
    "9a31dcf7a4717ebd": ["Impossible d’ajouter « ", ["name"], " »"],
@@ -82188,7 +82188,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "975137f883225ea8": "Seuls des dossiers peuvent être ajoutés comme projets",
    "b1334089f58d4000": "Déposez des fichiers sur un fil pour les joindre.",
    "ba96aa0a018ba351": "Déposez des dossiers pour ajouter des projets",
-@@ -20973,11 +20733,6 @@
+@@ -20975,11 +20735,6 @@
    "20de429f218cecde": [["name"], " est surchargé"],
    "cc68f10e6c5a1150": "Les agents attendent sans cesse que le système libère de la mémoire, ils peuvent donc cesser de répondre. Arrêter le plus gros agent aide les autres.",
    "86bfd4007360f1b2": "Les agents échouent une fois le disque plein. Supprimez les worktrees dont vous n’avez plus besoin.",
@@ -82200,7 +82200,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "79c1175191d93fb9": "Le travail attend un processeur libre la plupart du temps, les agents et les builds sont donc lents.",
    "a6932d527b6e3772": "Le travail attend la plupart du temps des lectures et écritures disque, les agents sont donc lents.",
    "3bcac46e6636e88c": [
-@@ -21505,13 +21260,6 @@
+@@ -21507,13 +21262,6 @@
    "ef55990f7990c126": [["machine"], " : ", ["failure"]],
    "a7be9c004ebea0fa": ["Pas revenu après ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "La mise à jour ne s’est pas appliquée",
@@ -82214,7 +82214,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "9e415f0ae5ad30e1": "Mise à jour du fournisseur interrompue",
    "aed147971ae54e39": "Échec de la copie",
    "6f1987ad33d55517": ["Saturation et luminosité de ", ["label"]],
-@@ -21538,13 +21286,11 @@
+@@ -21540,13 +21288,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", étape ", ["number"]],
    "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
@@ -82228,7 +82228,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
    "dd05e52097323d6a": "Lit son historique de sessions.",
    "7c9ec5cf59c9dbda": "En avance : consommation plus rapide que l’écoulement de la fenêtre",
    "5c8b7faca2aff2b3": "Au rythme de la fenêtre",
-@@ -22420,5 +22166,199 @@
+@@ -22430,5 +22176,199 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -82430,7 +82430,7 @@ index ac0a4700802c09c07a732ce16524980f078db6d5..e74b85ef3b054d2b96e65464018899ae
 +  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf8987607fc0dfa 100644
+index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c876adef17 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
 @@ -5735,13 +5735,6 @@
@@ -83012,7 +83012,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "85ed7d87f9d82e97": "ホストに別途保存されます。",
    "05100e67460b0231": "Pi コーディングエージェントのバイナリのパスです。",
    "0cd1d572e8d4d0de": "セッション開始時に pi --mode rpc に渡す追加の CLI 引数です。",
-@@ -17329,7 +17110,6 @@
+@@ -17331,7 +17112,6 @@
    "2cab47bc07d1607d": "Webhook を保持しなくなりました",
    "f871334ad1caf132": "この環境がオフラインの間、T3 Connect は Webhook のリクエストを最大 24 時間保持します。",
    "286fdd2dd3d73246": "オフラインの環境へのリクエストは失敗するようになりました。すでに保持されているものは引き続き配信されます。",
@@ -83020,7 +83020,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "4f96b56e5ee2e4dc": "この環境は T3 Connect から削除されました。再度リンクするにはオンにしてください。",
    "ab9e1df2e5b6ad0b": "T3 Connect はオンですが、他のデバイスからこの環境に到達できません。",
    "62af7bbbac72b205": "T3 Connect はオンです。到達可能性はまだ確認されていません。",
-@@ -17912,9 +17692,6 @@
+@@ -17914,9 +17694,6 @@
    ],
    "f21837892a7c1322": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
    "4caaafb5bd6e5556": "法的情報",
@@ -83030,7 +83030,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "e39a57514be028e9": "レビュー",
    "7c0512387c3a42ea": "安定版",
    "3476687eaa175b32": "Nightly",
-@@ -18266,7 +18043,6 @@
+@@ -18268,7 +18045,6 @@
    "7c4ba57761477cff": "アプリのテキストのキャプチャを許可できませんでした",
    "f39eb68f8fe1edc6": "このショートカットを確認できませんでした。",
    "33de3826e1268c6a": "ショートカットを押してください。Esc でキャンセルします。",
@@ -83038,7 +83038,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "eb34ce091b425e55": "ショートカットを確認しています…",
    "8babdbdd84de9c84": "保存できます。",
    "3f6cbae9912730a2": "Ctrl+Shift+2 などのショートカットを試してください。",
-@@ -19144,7 +18920,6 @@
+@@ -19146,7 +18922,6 @@
    "2d5c2ae988aab0e2": "そのテーマファイルは無効です。",
    "e0dba26c06830eb7": "ファイルを選択",
    "7a0519cb192a9918": "読み込んでいます…",
@@ -83046,7 +83046,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "d9b33fc9ec6e71e5": "テーマを追加",
    "bd980445dcea2bc1": "またはファイルをインポート",
    "00980f2deaad3a4c": "テーマの JSON",
-@@ -19346,7 +19121,6 @@
+@@ -19348,7 +19123,6 @@
    ],
    "203b0c7de6b8a59b": [["label"], " に切り替えますか？"],
    "b12bea69716ccd10": "ここではこのアプリの更新がオフになっているため、切り替えるには自分で再インストールしてください。",
@@ -83054,7 +83054,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "af1ffbe630449b72": [["label"], " に切り替え"],
    "3f2a49a89d19f97d": [
      {
-@@ -19598,7 +19372,6 @@
+@@ -19600,7 +19374,6 @@
    "d0e96f3fe761fab8": "カスタム API エンドポイント",
    "8666717172688da8": "プロバイダーのステータスを確認しています",
    "e855a298a345f695": "サーバーからインストールと認証の詳細が報告されるのを待っています。",
@@ -83062,7 +83062,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "0e32cc7d63961210": "見つかりません",
    "f07b905ec4f8c3cb": "PATH に CLI が見つかりません。",
    "08edaeb8f59af541": ["未認証 · ", ["method"]],
-@@ -19804,13 +19577,10 @@
+@@ -19806,13 +19579,10 @@
    "d503b7b5c884e329": "生成 スレッドタイトル プロンプト カスタム スタイル 命名 名前の変更 再生成 titles",
    "4a586e2689f2d497": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
    "44d8a71d6a8af6ff": "リリース チャンネル stable latest nightly プレリリース channel",
@@ -83076,7 +83076,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "0c46d104588a93ed": "テレメトリー 分析 使用状況データ トラッキング 法的事項 オプトアウト telemetry",
    "4a235d1b7925d25e": "OTel OTLP テレメトリー エクスポート エンドポイント ログ トレース メトリクス Grafana",
    "ed563ada609c0b4a": "ログ トレース プロセス リソース履歴 失敗 スパン CPU メモリ diagnostics",
-@@ -19965,7 +19735,6 @@
+@@ -19967,7 +19737,6 @@
    "5d79960ab601b701": "ショートカットを選択",
    "2fbd421139ce3c29": "戻る",
    "c4828c33d09ed09c": "進む",
@@ -83084,7 +83084,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "b1b6544a2908aef6": "Issue",
    "883cb1fd1467ce6f": "使用量",
    "aba2fe3ecdb4e1ed": [
-@@ -19984,7 +19753,6 @@
+@@ -19986,7 +19755,6 @@
    "559c03ba240f117f": "このコンピューターのサーバーはまだ接続されていません",
    "4f9941ad8ed5c541": "接続されたらもう一度お試しください。",
    "9a31dcf7a4717ebd": ["「", ["name"], "」を追加できませんでした"],
@@ -83092,7 +83092,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "975137f883225ea8": "プロジェクトとして追加できるのはフォルダーのみです",
    "b1334089f58d4000": "スレッドにファイルをドロップすると添付できます。",
    "ba96aa0a018ba351": "フォルダーをドロップしてプロジェクトを追加",
-@@ -20002,11 +19770,6 @@
+@@ -20004,11 +19772,6 @@
    "20de429f218cecde": [["name"], " が過負荷です"],
    "cc68f10e6c5a1150": "システムがメモリを解放する間、エージェントが待たされ続けるため、応答しなくなる可能性があります。最も大きいエージェントを停止すると、他のエージェントが楽になります。",
    "86bfd4007360f1b2": "ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
@@ -83104,7 +83104,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
    "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
    "3bcac46e6636e88c": [["count"], " コア"],
-@@ -20497,13 +20260,6 @@
+@@ -20499,13 +20262,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分経っても復帰しません"],
    "2d7f09fb99b5c4a9": "更新は適用されませんでした",
@@ -83118,7 +83118,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
    "aed147971ae54e39": "コピーできませんでした",
    "6f1987ad33d55517": [["label"], " の彩度と明度"],
-@@ -20530,13 +20286,11 @@
+@@ -20532,13 +20288,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "、ステップ ", ["number"], "、", ["summary"]],
    "714f828e9d55616b": [["step"], "、ステップ ", ["number"]],
    "8d802467f2a7f93b": "エージェントの使用状況を表示しますか？",
@@ -83132,7 +83132,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
    "dd05e52097323d6a": "セッション履歴を読み取ります。",
    "7c9ec5cf59c9dbda": "ペース超過: 期間の経過より速く消費しています",
    "5c8b7faca2aff2b3": "期間に対して適正なペース",
-@@ -21356,5 +21110,198 @@
+@@ -21366,5 +21120,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -83333,7 +83333,7 @@ index 1f28fe1e95be3c20d8813d7023a71f1a5dd8d6b6..571a78cc20c7171b4457bd34ecf89876
 +  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df510046bf 100644
+index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711f4731bb2 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
 @@ -5624,13 +5624,6 @@
@@ -83916,7 +83916,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "85ed7d87f9d82e97": "호스트에 따로 저장됩니다.",
    "05100e67460b0231": "Pi 코딩 에이전트 바이너리 경로입니다.",
    "0cd1d572e8d4d0de": "세션 시작 시 pi --mode rpc에 전달할 추가 CLI 인수입니다.",
-@@ -17223,7 +17003,6 @@
+@@ -17225,7 +17005,6 @@
    "2cab47bc07d1607d": "웹후크를 더 이상 보관하지 않음",
    "f871334ad1caf132": "T3 Connect는 이 환경이 오프라인인 동안 최대 24시간까지 웹후크 요청을 보관합니다.",
    "286fdd2dd3d73246": "이제 오프라인 환경으로 가는 요청은 실패합니다. 이미 보관된 요청은 계속 전달됩니다.",
@@ -83924,7 +83924,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "4f96b56e5ee2e4dc": "이 환경은 T3 Connect에서 제거되었습니다. 다시 연결하려면 켜세요.",
    "ab9e1df2e5b6ad0b": "T3 Connect가 켜져 있지만 다른 기기에서 이 환경에 연결할 수 없습니다.",
    "62af7bbbac72b205": "T3 Connect가 켜져 있습니다. 연결 가능 여부는 아직 확인하지 않았습니다.",
-@@ -17806,9 +17585,6 @@
+@@ -17808,9 +17587,6 @@
    ],
    "f21837892a7c1322": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
    "4caaafb5bd6e5556": "법적 고지",
@@ -83934,7 +83934,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "e39a57514be028e9": "검토",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -18156,7 +17932,6 @@
+@@ -18158,7 +17934,6 @@
    "7c4ba57761477cff": "앱 텍스트 캡처를 허용할 수 없습니다",
    "f39eb68f8fe1edc6": "이 단축키를 확인할 수 없습니다.",
    "33de3826e1268c6a": "단축키를 누르세요. Esc로 취소합니다.",
@@ -83942,7 +83942,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "eb34ce091b425e55": "단축키 확인 중…",
    "8babdbdd84de9c84": "저장할 준비가 되었습니다.",
    "3f6cbae9912730a2": "Ctrl+Shift+2 같은 단축키를 사용해 보세요.",
-@@ -19029,7 +18804,6 @@
+@@ -19031,7 +18806,6 @@
    "2d5c2ae988aab0e2": "테마 파일이 잘못되었습니다.",
    "e0dba26c06830eb7": "파일 선택",
    "7a0519cb192a9918": "읽는 중…",
@@ -83950,7 +83950,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "d9b33fc9ec6e71e5": "테마 추가",
    "bd980445dcea2bc1": "또는 파일 가져오기",
    "00980f2deaad3a4c": "테마 JSON",
-@@ -19221,7 +18995,6 @@
+@@ -19223,7 +18997,6 @@
    ],
    "203b0c7de6b8a59b": [["label"], "(으)로 전환할까요?"],
    "b12bea69716ccd10": "여기에서는 이 앱의 업데이트가 꺼져 있으므로 전환하려면 직접 다시 설치하세요.",
@@ -83958,7 +83958,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "af1ffbe630449b72": [["label"], "(으)로 전환"],
    "3f2a49a89d19f97d": [
      {
-@@ -19467,7 +19240,6 @@
+@@ -19469,7 +19242,6 @@
    "d0e96f3fe761fab8": "사용자 지정 엔드포인트",
    "8666717172688da8": "제공자 상태 확인 중",
    "e855a298a345f695": "서버가 설치 및 인증 정보를 보고하기를 기다리는 중입니다.",
@@ -83966,7 +83966,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "0e32cc7d63961210": "찾을 수 없음",
    "f07b905ec4f8c3cb": "PATH에서 CLI를 찾을 수 없습니다.",
    "08edaeb8f59af541": ["인증되지 않음 · ", ["method"]],
-@@ -19673,13 +19445,10 @@
+@@ -19675,13 +19447,10 @@
    "d503b7b5c884e329": "생성된 스레드 제목 프롬프트 사용자 지정 스타일 이름 지정 이름 바꾸기 다시 생성",
    "4a586e2689f2d497": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
    "44d8a71d6a8af6ff": "릴리스 채널 안정 latest nightly 사전 릴리스",
@@ -83980,7 +83980,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "0c46d104588a93ed": "원격 분석 분석 사용 데이터 추적 법적 옵트아웃",
    "4a235d1b7925d25e": "OTel OTLP 원격 분석 내보내기 엔드포인트 로그 추적 메트릭 Grafana",
    "ed563ada609c0b4a": "로그 추적 프로세스 리소스 기록 실패 스팬 cpu 메모리",
-@@ -19820,7 +19589,6 @@
+@@ -19822,7 +19591,6 @@
    "5d79960ab601b701": "단축키 선택",
    "2fbd421139ce3c29": "뒤로",
    "c4828c33d09ed09c": "앞으로",
@@ -83988,7 +83988,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "b1b6544a2908aef6": "이슈",
    "883cb1fd1467ce6f": "사용량",
    "aba2fe3ecdb4e1ed": [
-@@ -19839,7 +19607,6 @@
+@@ -19841,7 +19609,6 @@
    "559c03ba240f117f": "이 컴퓨터의 서버가 아직 연결되지 않았습니다",
    "4f9941ad8ed5c541": "연결되면 다시 시도하세요.",
    "9a31dcf7a4717ebd": ["\"", ["name"], "\"을(를) 추가할 수 없습니다"],
@@ -83996,7 +83996,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "975137f883225ea8": "폴더만 프로젝트로 추가할 수 있습니다",
    "b1334089f58d4000": "파일을 첨부하려면 스레드에 끌어다 놓으세요.",
    "ba96aa0a018ba351": "프로젝트를 추가하려면 폴더를 끌어다 놓으세요",
-@@ -19857,11 +19624,6 @@
+@@ -19859,11 +19626,6 @@
    "20de429f218cecde": [["name"], " 과부하"],
    "cc68f10e6c5a1150": "시스템이 메모리를 확보하는 동안 에이전트가 계속 기다리므로 응답하지 않을 수 있습니다. 가장 큰 에이전트를 중지하면 나머지에 도움이 됩니다.",
    "86bfd4007360f1b2": "디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요.",
@@ -84008,7 +84008,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "79c1175191d93fb9": "작업이 대부분의 시간 동안 여유 CPU를 기다리고 있어 에이전트와 빌드가 느리게 실행됩니다.",
    "a6932d527b6e3772": "작업이 대부분의 시간 동안 디스크 읽기와 쓰기를 기다리고 있어 에이전트가 느리게 실행됩니다.",
    "3bcac46e6636e88c": [["count"], "코어"],
-@@ -20352,13 +20114,6 @@
+@@ -20354,13 +20116,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], "분이 지나도 돌아오지 않음"],
    "2d7f09fb99b5c4a9": "업데이트가 적용되지 않았습니다",
@@ -84022,7 +84022,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "9e415f0ae5ad30e1": "제공자 업데이트가 중단되었습니다",
    "aed147971ae54e39": "복사하지 못했습니다",
    "6f1987ad33d55517": [["label"], " 채도 및 밝기"],
-@@ -20385,13 +20140,11 @@
+@@ -20387,13 +20142,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", ", ["number"], "단계, ", ["summary"]],
    "714f828e9d55616b": [["step"], ", ", ["number"], "단계"],
    "8d802467f2a7f93b": "에이전트 사용량을 표시할까요?",
@@ -84036,7 +84036,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
    "dd05e52097323d6a": "세션 기록을 읽습니다.",
    "7c9ec5cf59c9dbda": "속도 초과: 기간이 지나는 것보다 빠르게 사용 중",
    "5c8b7faca2aff2b3": "기간에 맞는 속도",
-@@ -21205,5 +20958,193 @@
+@@ -21215,5 +20968,193 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -84232,7 +84232,7 @@ index 78b028a1d603286a3183cc9b9fc43f78b1e8da4c..09b0ae8ecf83bf5c614244e22bdd43df
 +  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다."
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cfac031a5f 100644
+index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5fcbfb1372 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
 @@ -6761,13 +6761,6 @@
@@ -84822,7 +84822,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "85ed7d87f9d82e97": "Przechowywane osobno na hoście.",
    "05100e67460b0231": "Ścieżka do pliku binarnego agenta kodującego Pi.",
    "0cd1d572e8d4d0de": "Dodatkowe argumenty CLI przekazywane do pi --mode rpc przy starcie sesji.",
-@@ -19570,7 +19343,6 @@
+@@ -19572,7 +19345,6 @@
    "2cab47bc07d1607d": "Webhooki już niewstrzymywane",
    "f871334ad1caf132": "T3 Connect przechowuje żądania webhooków do 24 godzin, gdy to środowisko jest offline.",
    "286fdd2dd3d73246": "Żądania do środowiska offline kończą się teraz niepowodzeniem. Wszystko, co już wstrzymano, zostanie dostarczone.",
@@ -84830,7 +84830,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "4f96b56e5ee2e4dc": "To środowisko zostało usunięte z T3 Connect. Włącz je, aby powiązać ponownie.",
    "ab9e1df2e5b6ad0b": "T3 Connect jest włączone, ale inne urządzenia nie mogą uzyskać dostępu do tego środowiska.",
    "62af7bbbac72b205": "T3 Connect jest włączone. Dostępność nie została jeszcze sprawdzona.",
-@@ -20174,9 +19946,6 @@
+@@ -20176,9 +19948,6 @@
    ],
    "f21837892a7c1322": "Zobacz swoje agenty, zaimportuj projekty i skonfiguruj telefon.",
    "4caaafb5bd6e5556": "Informacje prawne",
@@ -84840,7 +84840,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "e39a57514be028e9": "Przegląd",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -20525,7 +20294,6 @@
+@@ -20527,7 +20296,6 @@
    "7c4ba57761477cff": "Nie udało się zezwolić na przechwytywanie tekstu aplikacji",
    "f39eb68f8fe1edc6": "Nie udało się sprawdzić tego skrótu.",
    "33de3826e1268c6a": "Naciśnij swój skrót. Esc anuluje.",
@@ -84848,7 +84848,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "eb34ce091b425e55": "Sprawdzanie skrótu…",
    "8babdbdd84de9c84": "Gotowe do zapisania.",
    "3f6cbae9912730a2": "Wypróbuj skrót, np. Ctrl+Shift+2.",
-@@ -21473,7 +21241,6 @@
+@@ -21475,7 +21243,6 @@
    "2d5c2ae988aab0e2": "Ten plik motywu jest nieprawidłowy.",
    "e0dba26c06830eb7": "Wybierz pliki",
    "7a0519cb192a9918": "Czytanie…",
@@ -84856,7 +84856,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "d9b33fc9ec6e71e5": "Dodaj motyw",
    "bd980445dcea2bc1": "albo zaimportuj plik",
    "00980f2deaad3a4c": "JSON motywu",
-@@ -21671,7 +21438,6 @@
+@@ -21673,7 +21440,6 @@
    ],
    "203b0c7de6b8a59b": ["Przełączyć na ", ["label"], "?"],
    "b12bea69716ccd10": "Aktualizacje tej aplikacji są tu wyłączone, więc przeinstaluj ją sam, aby przełączyć.",
@@ -84864,7 +84864,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "af1ffbe630449b72": ["Przełącz na ", ["label"]],
    "3f2a49a89d19f97d": [
      "Przełącz na ",
-@@ -21932,7 +21698,6 @@
+@@ -21934,7 +21700,6 @@
    "d0e96f3fe761fab8": "Niestandardowy punkt końcowy API",
    "8666717172688da8": "Sprawdzanie statusu dostawcy",
    "e855a298a345f695": "Oczekiwanie, aż serwer zgłosi szczegóły instalacji i uwierzytelnienia.",
@@ -84872,7 +84872,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "0e32cc7d63961210": "Nie znaleziono",
    "f07b905ec4f8c3cb": "Nie wykryto CLI w PATH.",
    "08edaeb8f59af541": ["Brak uwierzytelnienia · ", ["method"]],
-@@ -22138,13 +21903,10 @@
+@@ -22140,13 +21905,10 @@
    "d503b7b5c884e329": "generowane tytuły wątków prompt własny styl nazewnictwo zmień nazwę wygeneruj ponownie",
    "4a586e2689f2d497": "o programie sprawdź aktualizacje pobierz zainstaluj uaktualnij wydanie",
    "44d8a71d6a8af6ff": "kanał wydań stable najnowszy nightly przedpremierowy",
@@ -84886,7 +84886,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "0c46d104588a93ed": "telemetria analityka dane użycia śledzenie kwestie prawne rezygnacja",
    "4a235d1b7925d25e": "OTel OTLP telemetria eksport punkty końcowe logi trace'y metryki Grafana",
    "ed563ada609c0b4a": "logi trace'y procesy historia zasobów awarie spany cpu pamięć",
-@@ -22316,7 +22078,6 @@
+@@ -22318,7 +22080,6 @@
    "5d79960ab601b701": "Wybierz skrót",
    "2fbd421139ce3c29": "Wstecz",
    "c4828c33d09ed09c": "Do przodu",
@@ -84894,7 +84894,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "b1b6544a2908aef6": "Zgłoszenia",
    "883cb1fd1467ce6f": "Użycie",
    "aba2fe3ecdb4e1ed": [
-@@ -22338,7 +22099,6 @@
+@@ -22340,7 +22101,6 @@
    "559c03ba240f117f": "Serwer tego komputera nie jest jeszcze połączony",
    "4f9941ad8ed5c541": "Spróbuj ponownie, kiedy się połączy.",
    "9a31dcf7a4717ebd": ["Nie udało się dodać „", ["name"], "”"],
@@ -84902,7 +84902,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "975137f883225ea8": "Tylko foldery można dodawać jako projekty",
    "b1334089f58d4000": "Upuść pliki na wątek, aby je załączyć.",
    "ba96aa0a018ba351": "Upuść foldery, aby dodać projekty",
-@@ -22396,11 +22156,6 @@
+@@ -22398,11 +22158,6 @@
    "20de429f218cecde": [["name"], " jest przeciążona"],
    "cc68f10e6c5a1150": "Agenci ciągle czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego agenta pomoże pozostałym.",
    "86bfd4007360f1b2": "Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.",
@@ -84914,7 +84914,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
    "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
    "3bcac46e6636e88c": [
-@@ -23000,13 +22755,6 @@
+@@ -23002,13 +22757,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nie wróciła po ", ["minutes"], " minutach"],
    "2d7f09fb99b5c4a9": "Aktualizacja nie została zastosowana",
@@ -84928,7 +84928,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "9e415f0ae5ad30e1": "Aktualizacja dostawcy przerwana",
    "aed147971ae54e39": "Nie udało się skopiować",
    "6f1987ad33d55517": ["Nasycenie i jasność: ", ["label"]],
-@@ -23033,13 +22781,11 @@
+@@ -23035,13 +22783,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", krok ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", krok ", ["number"]],
    "8d802467f2a7f93b": "Pokazać użycie agentów?",
@@ -84942,7 +84942,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
    "dd05e52097323d6a": "Odczytuje historię sesji.",
    "7c9ec5cf59c9dbda": "Przed tempem: zużywanie szybciej niż mija okno",
    "5c8b7faca2aff2b3": "W tempie okna",
-@@ -23919,5 +23665,198 @@
+@@ -23929,5 +23675,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -85143,7 +85143,7 @@ index 9508759eacf115b81189a01c99513345d75619f8..65925292fa0a10cce6a931ba2e5885cf
 +  "6df104e7c86210ec": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w G Code."
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f88dffd811 100644
+index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7e805faf1 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
 @@ -6057,13 +6057,6 @@
@@ -85737,7 +85737,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "85ed7d87f9d82e97": "Armazenado separadamente no host.",
    "05100e67460b0231": "Caminho do binário do agente de código Pi.",
    "0cd1d572e8d4d0de": "Argumentos de CLI adicionais passados ao pi --mode rpc no início da sessão.",
-@@ -18190,7 +17959,6 @@
+@@ -18192,7 +17961,6 @@
    "2cab47bc07d1607d": "Webhooks não são mais retidos",
    "f871334ad1caf132": "O T3 Connect guarda as requisições de webhook por até 24 horas enquanto este ambiente está offline.",
    "286fdd2dd3d73246": "As requisições a um ambiente offline agora falham. O que já foi retido ainda é entregue.",
@@ -85745,7 +85745,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "4f96b56e5ee2e4dc": "Este ambiente foi removido do T3 Connect. Ative-o para vinculá-lo novamente.",
    "ab9e1df2e5b6ad0b": "O T3 Connect está ativado, mas outros dispositivos não conseguem acessar este ambiente.",
    "62af7bbbac72b205": "O T3 Connect está ativado. A acessibilidade ainda não foi verificada.",
-@@ -18782,9 +18550,6 @@
+@@ -18784,9 +18552,6 @@
    ],
    "f21837892a7c1322": "Veja seus agentes, importe projetos e configure seu celular.",
    "4caaafb5bd6e5556": "Jurídico",
@@ -85755,7 +85755,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "e39a57514be028e9": "Revisar",
    "7c0512387c3a42ea": "Estável",
    "3476687eaa175b32": "Nightly",
-@@ -19132,7 +18897,6 @@
+@@ -19134,7 +18899,6 @@
    "7c4ba57761477cff": "Não foi possível permitir a captura de texto do app",
    "f39eb68f8fe1edc6": "Não foi possível verificar este atalho.",
    "33de3826e1268c6a": "Pressione seu atalho. Esc cancela.",
@@ -85763,7 +85763,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "eb34ce091b425e55": "Verificando atalho…",
    "8babdbdd84de9c84": "Pronto para salvar.",
    "3f6cbae9912730a2": "Tente um atalho como Ctrl+Shift+2.",
-@@ -20034,7 +19798,6 @@
+@@ -20036,7 +19800,6 @@
    "2d5c2ae988aab0e2": "Esse arquivo de tema é inválido.",
    "e0dba26c06830eb7": "Escolher arquivos",
    "7a0519cb192a9918": "Lendo…",
@@ -85771,7 +85771,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "d9b33fc9ec6e71e5": "Adicionar um tema",
    "bd980445dcea2bc1": "ou importe um arquivo",
    "00980f2deaad3a4c": "JSON do tema",
-@@ -20224,7 +19987,6 @@
+@@ -20226,7 +19989,6 @@
    ],
    "203b0c7de6b8a59b": ["Mudar para ", ["label"], "?"],
    "b12bea69716ccd10": "As atualizações deste app estão desativadas aqui, então reinstale-o você mesmo para mudar.",
@@ -85779,7 +85779,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "af1ffbe630449b72": ["Mudar para ", ["label"]],
    "3f2a49a89d19f97d": [
      "Mudar para ",
-@@ -20479,7 +20241,6 @@
+@@ -20481,7 +20243,6 @@
    "d0e96f3fe761fab8": "Endpoint de API personalizado",
    "8666717172688da8": "Verificando o status do provedor",
    "e855a298a345f695": "Aguardando o servidor informar os detalhes de instalação e autenticação.",
@@ -85787,7 +85787,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "0e32cc7d63961210": "Não encontrado",
    "f07b905ec4f8c3cb": "CLI não detectado no PATH.",
    "08edaeb8f59af541": ["Não autenticado · ", ["method"]],
-@@ -20685,13 +20446,10 @@
+@@ -20687,13 +20448,10 @@
    "d503b7b5c884e329": "títulos gerados de threads prompt estilo personalizado nomenclatura renomear gerar novamente",
    "4a586e2689f2d497": "sobre verificar atualizações baixar instalar atualizar versão",
    "44d8a71d6a8af6ff": "canal de versões estável latest nightly pré-lançamento",
@@ -85801,7 +85801,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "0c46d104588a93ed": "telemetria analytics dados de uso rastreamento legal desativar",
    "4a235d1b7925d25e": "OTel OTLP telemetria exportar endpoints logs traces métricas Grafana",
    "ed563ada609c0b4a": "logs traces processos histórico de recursos falhas spans cpu memória",
-@@ -20843,7 +20601,6 @@
+@@ -20845,7 +20603,6 @@
    "5d79960ab601b701": "Escolher atalho",
    "2fbd421139ce3c29": "Voltar",
    "c4828c33d09ed09c": "Avançar",
@@ -85809,7 +85809,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Uso",
    "aba2fe3ecdb4e1ed": [
-@@ -20863,7 +20620,6 @@
+@@ -20865,7 +20622,6 @@
    "559c03ba240f117f": "O servidor deste computador ainda não está conectado",
    "4f9941ad8ed5c541": "Tente novamente quando ele se conectar.",
    "9a31dcf7a4717ebd": ["Não foi possível adicionar \"", ["name"], "\""],
@@ -85817,7 +85817,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "975137f883225ea8": "Só pastas podem ser adicionadas como projetos",
    "b1334089f58d4000": "Solte arquivos em uma thread para anexá-los.",
    "ba96aa0a018ba351": "Solte pastas para adicionar projetos",
-@@ -20881,11 +20637,6 @@
+@@ -20883,11 +20639,6 @@
    "20de429f218cecde": [["name"], " está sobrecarregado"],
    "cc68f10e6c5a1150": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
    "86bfd4007360f1b2": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
@@ -85829,7 +85829,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
    "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
    "3bcac46e6636e88c": [
-@@ -21414,13 +21165,6 @@
+@@ -21416,13 +21167,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Não voltou após ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "A atualização não foi aplicada",
@@ -85843,7 +85843,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "9e415f0ae5ad30e1": "Atualização do provedor interrompida",
    "aed147971ae54e39": "Falha ao copiar",
    "6f1987ad33d55517": ["Saturação e brilho de ", ["label"]],
-@@ -21447,13 +21191,11 @@
+@@ -21449,13 +21193,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
    "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
@@ -85857,7 +85857,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
    "dd05e52097323d6a": "Lê o histórico de sessões.",
    "7c9ec5cf59c9dbda": "Acima do ritmo: consumindo mais rápido do que a janela passa",
    "5c8b7faca2aff2b3": "No ritmo da janela",
-@@ -22325,5 +22067,203 @@
+@@ -22335,5 +22077,203 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -86063,7 +86063,7 @@ index fcdc2205abf59ce631ffea967f7384d987e40c4f..d7c726ed0e20be44a6b71faca4b6e5f8
 +  "6df104e7c86210ec": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849fa1a2da6 100644
+index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830ff94cfed 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
 @@ -6698,13 +6698,6 @@
@@ -86656,7 +86656,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "85ed7d87f9d82e97": "Хранится на хосте отдельно.",
    "05100e67460b0231": "Путь к исполняемому файлу агента Pi.",
    "0cd1d572e8d4d0de": "Дополнительные аргументы CLI, передаваемые pi --mode rpc при запуске сеанса.",
-@@ -19429,7 +19199,6 @@
+@@ -19431,7 +19201,6 @@
    "2cab47bc07d1607d": "Вебхуки больше не удерживаются",
    "f871334ad1caf132": "T3 Connect хранит запросы вебхуков до 24 часов, пока это окружение офлайн.",
    "286fdd2dd3d73246": "Запросы к офлайн-окружению теперь завершаются ошибкой. Уже удержанные запросы всё равно будут доставлены.",
@@ -86664,7 +86664,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "4f96b56e5ee2e4dc": "Это окружение удалено из T3 Connect. Включите его, чтобы привязать снова.",
    "ab9e1df2e5b6ad0b": "T3 Connect включён, но другие устройства не могут достучаться до этого окружения.",
    "62af7bbbac72b205": "T3 Connect включён. Доступность ещё не проверена.",
-@@ -20033,9 +19802,6 @@
+@@ -20035,9 +19804,6 @@
    ],
    "f21837892a7c1322": "Смотрите своих агентов, импортируйте проекты и настройте телефон.",
    "4caaafb5bd6e5556": "Правовая информация",
@@ -86674,7 +86674,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "e39a57514be028e9": "Ревью",
    "7c0512387c3a42ea": "Стабильный",
    "3476687eaa175b32": "Nightly",
-@@ -20383,7 +20149,6 @@
+@@ -20385,7 +20151,6 @@
    "7c4ba57761477cff": "Не удалось разрешить захват текста приложения",
    "f39eb68f8fe1edc6": "Не удалось проверить это сочетание.",
    "33de3826e1268c6a": "Нажмите сочетание клавиш. Esc — отмена.",
@@ -86682,7 +86682,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "eb34ce091b425e55": "Проверка сочетания…",
    "8babdbdd84de9c84": "Готово к сохранению.",
    "3f6cbae9912730a2": "Попробуйте сочетание вроде Ctrl+Shift+2.",
-@@ -21337,7 +21102,6 @@
+@@ -21339,7 +21104,6 @@
    "2d5c2ae988aab0e2": "Недопустимый файл темы.",
    "e0dba26c06830eb7": "Выбрать файлы",
    "7a0519cb192a9918": "Чтение…",
@@ -86690,7 +86690,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "d9b33fc9ec6e71e5": "Добавить тему",
    "bd980445dcea2bc1": "или импортируйте файл",
    "00980f2deaad3a4c": "JSON темы",
-@@ -21540,7 +21304,6 @@
+@@ -21542,7 +21306,6 @@
    ],
    "203b0c7de6b8a59b": ["Переключиться на ", ["label"], "?"],
    "b12bea69716ccd10": "Обновления этого приложения здесь отключены, поэтому для переключения переустановите его самостоятельно.",
@@ -86698,7 +86698,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "af1ffbe630449b72": ["Переключиться на ", ["label"]],
    "3f2a49a89d19f97d": [
      "Переключиться на ",
-@@ -21795,7 +21558,6 @@
+@@ -21797,7 +21560,6 @@
    "d0e96f3fe761fab8": "Свой эндпоинт API",
    "8666717172688da8": "Проверка статуса провайдера",
    "e855a298a345f695": "Ожидание сведений об установке и аутентификации от сервера.",
@@ -86706,7 +86706,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "0e32cc7d63961210": "Не найден",
    "f07b905ec4f8c3cb": "CLI не найден в PATH.",
    "08edaeb8f59af541": ["Не аутентифицирован · ", ["method"]],
-@@ -22001,13 +21763,10 @@
+@@ -22003,13 +21765,10 @@
    "d503b7b5c884e329": "генерируемые заголовки тредов промпт свой стиль именование переименовать сгенерировать заново",
    "4a586e2689f2d497": "о приложении проверить обновления скачать установить обновить релиз",
    "44d8a71d6a8af6ff": "канал выпусков стабильный latest nightly предварительный",
@@ -86720,7 +86720,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "0c46d104588a93ed": "телеметрия аналитика данные об использовании отслеживание юридическое отказ",
    "4a235d1b7925d25e": "OTel OTLP телеметрия экспорт конечные точки логи трассировки метрики Grafana",
    "ed563ada609c0b4a": "логи трассировки процессы история ресурсов сбои спаны cpu память",
-@@ -22175,7 +21934,6 @@
+@@ -22177,7 +21936,6 @@
    "5d79960ab601b701": "Выбрать сочетание",
    "2fbd421139ce3c29": "Назад",
    "c4828c33d09ed09c": "Вперёд",
@@ -86728,7 +86728,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Использование",
    "aba2fe3ecdb4e1ed": [
-@@ -22197,7 +21955,6 @@
+@@ -22199,7 +21957,6 @@
    "559c03ba240f117f": "Сервер этого компьютера ещё не подключён",
    "4f9941ad8ed5c541": "Попробуйте снова после подключения.",
    "9a31dcf7a4717ebd": ["Не удалось добавить «", ["name"], "»"],
@@ -86736,7 +86736,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "975137f883225ea8": "Проектами могут быть только папки",
    "b1334089f58d4000": "Перетащите файлы на тред, чтобы прикрепить их.",
    "ba96aa0a018ba351": "Перетащите папки, чтобы добавить проекты",
-@@ -22255,11 +22012,6 @@
+@@ -22257,11 +22014,6 @@
    "20de429f218cecde": [["name"], " перегружен"],
    "cc68f10e6c5a1150": "Агенты постоянно ждут, пока система освобождает память, и могут перестать отвечать. Остановка самого крупного агента поможет остальным.",
    "86bfd4007360f1b2": "Когда диск заполнится, агенты начнут завершаться с ошибкой. Удалите ненужные рабочие деревья.",
@@ -86748,7 +86748,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "79c1175191d93fb9": "Большую часть времени работа ждёт свободного процессора, поэтому агенты и сборки работают медленно.",
    "a6932d527b6e3772": "Большую часть времени работа ждёт чтения и записи на диск, поэтому агенты работают медленно.",
    "3bcac46e6636e88c": [
-@@ -22861,13 +22613,6 @@
+@@ -22863,13 +22615,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Не вернулся через ", ["minutes"], " мин"],
    "2d7f09fb99b5c4a9": "Обновление не применилось",
@@ -86762,7 +86762,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "9e415f0ae5ad30e1": "Обновление провайдера прервано",
    "aed147971ae54e39": "Не удалось скопировать",
    "6f1987ad33d55517": ["Насыщенность и яркость ", ["label"]],
-@@ -22894,13 +22639,11 @@
+@@ -22896,13 +22641,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", шаг ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", шаг ", ["number"]],
    "8d802467f2a7f93b": "Показывать использование агентов?",
@@ -86776,7 +86776,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
    "dd05e52097323d6a": "Читает историю сеансов.",
    "7c9ec5cf59c9dbda": "Опережение: расход быстрее, чем идёт окно",
    "5c8b7faca2aff2b3": "В темпе окна",
-@@ -23796,5 +23539,202 @@
+@@ -23806,5 +23549,202 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -86981,7 +86981,7 @@ index 87632649be8140b565441efb9692c3044855e167..66e42148f40d39fb2e1ae42b62612849
 +  "6df104e7c86210ec": "Запрашивает у Grok Build использование вашего аккаунта с API-ключом, который вы указали в G Code."
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf20c71fbd9 100644
+index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4b4250380 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
 @@ -6010,13 +6010,6 @@
@@ -87566,7 +87566,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "85ed7d87f9d82e97": "Lagras separat på värden.",
    "05100e67460b0231": "Sökväg till binären för kodagenten Pi.",
    "0cd1d572e8d4d0de": "Extra CLI-argument som skickas till pi --mode rpc när sessionen startar.",
-@@ -18070,7 +17848,6 @@
+@@ -18072,7 +17850,6 @@
    "2cab47bc07d1607d": "Webhooks hålls inte längre kvar",
    "f871334ad1caf132": "T3 Connect behåller webhook-begäranden i upp till 24 timmar medan miljön är offline.",
    "286fdd2dd3d73246": "Begäranden till en miljö som är offline misslyckas nu. Det som redan hålls kvar levereras ändå.",
@@ -87574,7 +87574,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "4f96b56e5ee2e4dc": "Miljön togs bort från T3 Connect. Slå på den för att länka den igen.",
    "ab9e1df2e5b6ad0b": "T3 Connect är på, men andra enheter kan inte nå den här miljön.",
    "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
-@@ -18662,9 +18439,6 @@
+@@ -18664,9 +18441,6 @@
    ],
    "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
    "4caaafb5bd6e5556": "Juridiskt",
@@ -87584,7 +87584,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "e39a57514be028e9": "Granska",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19012,7 +18786,6 @@
+@@ -19014,7 +18788,6 @@
    "7c4ba57761477cff": "Kunde inte tillåta fångst av apptext",
    "f39eb68f8fe1edc6": "Kunde inte kontrollera kortkommandot.",
    "33de3826e1268c6a": "Tryck på ditt kortkommando. Esc avbryter.",
@@ -87592,7 +87592,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "eb34ce091b425e55": "Kontrollerar kortkommandot…",
    "8babdbdd84de9c84": "Redo att spara.",
    "3f6cbae9912730a2": "Prova ett kortkommando som Ctrl+Shift+2.",
-@@ -19915,7 +19688,6 @@
+@@ -19917,7 +19690,6 @@
    "2d5c2ae988aab0e2": "Temafilen är ogiltig.",
    "e0dba26c06830eb7": "Välj filer",
    "7a0519cb192a9918": "Läser…",
@@ -87600,7 +87600,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "d9b33fc9ec6e71e5": "Lägg till ett tema",
    "bd980445dcea2bc1": "eller importera en fil",
    "00980f2deaad3a4c": "Tema-JSON",
-@@ -20115,7 +19887,6 @@
+@@ -20117,7 +19889,6 @@
    ],
    "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
    "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
@@ -87608,7 +87608,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "af1ffbe630449b72": ["Byt till ", ["label"]],
    "3f2a49a89d19f97d": [
      "Byt till ",
-@@ -20361,7 +20132,6 @@
+@@ -20363,7 +20134,6 @@
    "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
    "8666717172688da8": "Kontrollerar leverantörsstatus",
    "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
@@ -87616,7 +87616,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "0e32cc7d63961210": "Hittades inte",
    "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
    "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
-@@ -20567,13 +20337,10 @@
+@@ -20569,13 +20339,10 @@
    "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
    "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
    "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
@@ -87630,7 +87630,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
    "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
    "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
-@@ -20727,7 +20494,6 @@
+@@ -20729,7 +20496,6 @@
    "5d79960ab601b701": "Välj kortkommando",
    "2fbd421139ce3c29": "Gå tillbaka",
    "c4828c33d09ed09c": "Gå framåt",
@@ -87638,7 +87638,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "b1b6544a2908aef6": "Ärenden",
    "883cb1fd1467ce6f": "Användning",
    "aba2fe3ecdb4e1ed": [
-@@ -20747,7 +20513,6 @@
+@@ -20749,7 +20515,6 @@
    "559c03ba240f117f": "Datorns server är inte ansluten än",
    "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
    "9a31dcf7a4717ebd": ["Kunde inte lägga till ”", ["name"], "”"],
@@ -87646,7 +87646,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "975137f883225ea8": "Endast mappar kan läggas till som projekt",
    "b1334089f58d4000": "Släpp filer på en tråd för att bifoga dem.",
    "ba96aa0a018ba351": "Släpp mappar för att lägga till projekt",
-@@ -20765,10 +20530,6 @@
+@@ -20767,10 +20532,6 @@
    "20de429f218cecde": [["name"], " är överbelastad"],
    "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
    "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
@@ -87657,7 +87657,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
    "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
    "3bcac46e6636e88c": [
-@@ -21290,13 +21051,6 @@
+@@ -21292,13 +21053,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
    "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
@@ -87671,7 +87671,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
    "aed147971ae54e39": "Kunde inte kopiera",
    "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
-@@ -21323,13 +21077,11 @@
+@@ -21325,13 +21079,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", steg ", ["number"]],
    "8d802467f2a7f93b": "Visa agenternas användning?",
@@ -87685,7 +87685,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
    "dd05e52097323d6a": "Läser sessionshistoriken.",
    "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
    "5c8b7faca2aff2b3": "I takt med fönstret",
-@@ -22175,5 +21927,193 @@
+@@ -22185,5 +21937,193 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -87881,7 +87881,7 @@ index 3f78ef601e84297a908ba4ffe96b7ba3106d9c8d..6545f784d17f143d2b7a14a3d886faf2
 +  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code."
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be4f03f2b2 100644
+index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb59468463e163032 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
 @@ -5460,7 +5460,6 @@
@@ -88460,7 +88460,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "85ed7d87f9d82e97": "单独存储在主机上。",
    "05100e67460b0231": "Pi 编码智能体可执行文件的路径。",
    "0cd1d572e8d4d0de": "启动智能体会话时传给 pi --mode rpc 的额外 CLI 参数。",
-@@ -16919,7 +16703,6 @@
+@@ -16921,7 +16705,6 @@
    "2cab47bc07d1607d": "已停止保留 webhook 请求",
    "f871334ad1caf132": "此环境离线时，T3 Connect 最多保留 webhook 请求 24 小时。",
    "286fdd2dd3d73246": "现在，发往离线环境的请求会失败。之前保留的请求仍会投递。",
@@ -88468,7 +88468,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "4f96b56e5ee2e4dc": "此环境已从 T3 Connect 移除。开启后可重新关联。",
    "ab9e1df2e5b6ad0b": "T3 Connect 已开启，但其他设备无法访问此环境。",
    "62af7bbbac72b205": "T3 Connect 已开启，尚未检查能否访问。",
-@@ -17494,9 +17277,6 @@
+@@ -17496,9 +17279,6 @@
    "515276a96c03e6f4": ["此环境由 ", ["organization"], " 管理，部分设置和功能遵循其策略。"],
    "f21837892a7c1322": "查看你的智能体、导入项目并设置手机。",
    "4caaafb5bd6e5556": "法律信息",
@@ -88478,7 +88478,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "e39a57514be028e9": "查看",
    "7c0512387c3a42ea": "稳定版",
    "3476687eaa175b32": "Nightly 版",
-@@ -17849,7 +17629,6 @@
+@@ -17851,7 +17631,6 @@
    "7c4ba57761477cff": "无法允许获取应用文本",
    "f39eb68f8fe1edc6": "无法检查此快捷键。",
    "33de3826e1268c6a": "请按下快捷键，按 Esc 取消。",
@@ -88486,7 +88486,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "eb34ce091b425e55": "正在检查快捷键…",
    "8babdbdd84de9c84": "可以保存。",
    "3f6cbae9912730a2": "请尝试 Ctrl+Shift+2 等快捷键。",
-@@ -18706,7 +18485,6 @@
+@@ -18708,7 +18487,6 @@
    "2d5c2ae988aab0e2": "主题文件无效。",
    "e0dba26c06830eb7": "选择文件",
    "7a0519cb192a9918": "正在读取…",
@@ -88494,7 +88494,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "d9b33fc9ec6e71e5": "添加主题",
    "bd980445dcea2bc1": "或导入文件",
    "00980f2deaad3a4c": "主题 JSON",
-@@ -18891,7 +18669,6 @@
+@@ -18893,7 +18671,6 @@
    ],
    "203b0c7de6b8a59b": ["切换到 ", ["label"], "？"],
    "b12bea69716ccd10": "此应用已停用更新，请手动重新安装以切换通道。",
@@ -88502,7 +88502,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "af1ffbe630449b72": ["切换到 ", ["label"]],
    "3f2a49a89d19f97d": [
      "切换到 ",
-@@ -19130,7 +18907,6 @@
+@@ -19132,7 +18909,6 @@
    "d0e96f3fe761fab8": "自定义 API 端点",
    "8666717172688da8": "正在检查提供方状态",
    "e855a298a345f695": "正在等待服务器返回安装和认证信息。",
@@ -88510,7 +88510,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "0e32cc7d63961210": "未找到",
    "f07b905ec4f8c3cb": "未在 PATH 中找到 CLI。",
    "08edaeb8f59af541": ["未认证 · ", ["method"]],
-@@ -19336,13 +19112,10 @@
+@@ -19338,13 +19114,10 @@
    "d503b7b5c884e329": "生成 会话标题 提示词 自定义 风格 命名 重命名 重新生成",
    "4a586e2689f2d497": "关于 检查更新 下载 安装 升级 发布",
    "44d8a71d6a8af6ff": "发布渠道 稳定版 latest nightly 预发布",
@@ -88524,7 +88524,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "0c46d104588a93ed": "遥测 分析 用量数据 跟踪 法律 退出",
    "4a235d1b7925d25e": "OTel OTLP 遥测 导出 端点 日志 追踪 指标 Grafana",
    "ed563ada609c0b4a": "日志 追踪 进程 资源历史 失败 span cpu 内存",
-@@ -19473,7 +19246,6 @@
+@@ -19475,7 +19248,6 @@
    "5d79960ab601b701": "选择快捷键",
    "2fbd421139ce3c29": "后退",
    "c4828c33d09ed09c": "前进",
@@ -88532,7 +88532,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "b1b6544a2908aef6": "issue",
    "883cb1fd1467ce6f": "用量",
    "aba2fe3ecdb4e1ed": [
-@@ -19492,7 +19264,6 @@
+@@ -19494,7 +19266,6 @@
    "559c03ba240f117f": "尚未连接本机的服务器",
    "4f9941ad8ed5c541": "请在连接后重试。",
    "9a31dcf7a4717ebd": ["无法添加“", ["name"], "”"],
@@ -88540,7 +88540,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "975137f883225ea8": "只能将文件夹添加为项目",
    "b1334089f58d4000": "将文件拖入会话即可添加附件。",
    "ba96aa0a018ba351": "拖入文件夹以添加项目",
-@@ -19510,11 +19281,6 @@
+@@ -19512,11 +19283,6 @@
    "20de429f218cecde": [["name"], " 负载过高"],
    "cc68f10e6c5a1150": "系统释放内存时智能体会反复等待，因此可能停止响应。停止占用最多的智能体可以帮助其余智能体。",
    "86bfd4007360f1b2": "磁盘满后智能体会失败。请删除不再需要的工作树。",
@@ -88552,7 +88552,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "79c1175191d93fb9": "大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。",
    "a6932d527b6e3772": "大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。",
    "3bcac46e6636e88c": [["count"], " 个核心"],
-@@ -19987,13 +19753,6 @@
+@@ -19989,13 +19755,6 @@
    "ef55990f7990c126": [["machine"], "：", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分钟后仍未恢复"],
    "2d7f09fb99b5c4a9": "更新未生效",
@@ -88566,7 +88566,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "9e415f0ae5ad30e1": "提供方更新已中断",
    "aed147971ae54e39": "复制失败",
    "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
-@@ -20020,13 +19779,11 @@
+@@ -20022,13 +19781,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "，第 ", ["number"], " 步，", ["summary"]],
    "714f828e9d55616b": [["step"], "，第 ", ["number"], " 步"],
    "8d802467f2a7f93b": "显示智能体用量吗？",
@@ -88580,7 +88580,7 @@ index a7036a299244004796ea8200b2a87698c3e73026..47c26060baef21391942b65c5ac3f7be
    "dd05e52097323d6a": "读取其会话历史。",
    "7c9ec5cf59c9dbda": "消耗偏快：用量消耗进度超过本周期的时间进度",
    "5c8b7faca2aff2b3": "与时间进度一致",
-@@ -20826,5 +20583,177 @@
+@@ -20836,5 +20593,177 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
