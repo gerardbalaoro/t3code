@@ -1229,10 +1229,10 @@ index e84dea47208e950afef1beb2a83077acaa850fb8..3d6e8406da39a4c682a7edb44278eea3
          ),
        catch: (cause) =>
 diff --git a/apps/desktop/src/app/DesktopCliCommand.test.ts b/apps/desktop/src/app/DesktopCliCommand.test.ts
-index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a09ade4fba 100644
+index 4a19cd191f87ab92855f118e1987952b4eaee47d..fab08e5a962cebf8ac3bc95fdaa4e9649bad91d3 100644
 --- a/apps/desktop/src/app/DesktopCliCommand.test.ts
 +++ b/apps/desktop/src/app/DesktopCliCommand.test.ts
-@@ -105,7 +105,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -115,7 +115,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        const path = yield* Path.Path;
        const home = yield* fs.makeTempDirectoryScoped();
        const command = yield* commandIn({ home, env });
@@ -1241,7 +1241,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
  
        expect(yield* command.state).toEqual({
          supported: true,
-@@ -117,9 +117,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -127,9 +127,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        expect((yield* command.state).installedPath).toBe(link);
        const installed = yield* command.install;
        expect(installed.installedPath).toBe(link);
@@ -1253,7 +1253,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        expect((yield* command.install).installedPath).toBe(link);
  
        // Add to PATH appends one line, once, and keeps a final line with no newline intact.
-@@ -133,12 +133,12 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -143,12 +143,12 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        yield* Effect.all([command.addToPath, command.addToPath], { concurrency: "unbounded" });
        expect((yield* command.addToPath).pathSetup).toEqual({ file: "~/.zshrc", added: true });
        expect(yield* fs.readFileString(zshrc)).toBe(
@@ -1268,7 +1268,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        // Removed stays removed: first launch never installs again.
        yield* command.installOnFirstLaunch;
        expect(yield* fs.exists(link)).toBe(false);
-@@ -149,18 +149,18 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -159,18 +159,18 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        yield* later.install;
        yield* later.uninstall;
        yield* later.installOnFirstLaunch;
@@ -1290,7 +1290,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
          expect(yield* fs.exists(upgradedLink)).toBe(false);
          expect((yield* upgraded.install).installedPath).toBe(upgradedLink);
        }
-@@ -174,32 +174,32 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -184,32 +184,32 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        const path = yield* Path.Path;
        const home = yield* fs.makeTempDirectoryScoped();
        const command = yield* commandIn({ home, env });
@@ -1330,7 +1330,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        yield* fs.writeFileString(launcher, "npm's t3\n");
        env.PATH = path.dirname(launcher);
        expect(yield* command.state).toMatchObject({ onPath: false, shadowedBy: launcher });
-@@ -221,7 +221,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -231,7 +231,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        const after = yield* commandIn({ home, baseDir: path.join(home, "new-t3"), env });
        // A first launch leaves another home's command alone; only Install takes it over.
        yield* after.installOnFirstLaunch;
@@ -1339,7 +1339,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        // On PATH, it runs the other home's launcher. Settings offers Install (not Remove, and not
        // "another t3 runs first"), which updates that link in place.
        env.PATH = path.dirname(link!);
-@@ -235,33 +235,33 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -245,33 +245,33 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        // Behind another t3 the install fails, and the old link still works.
        const shadow = path.join(home, "shadow");
        yield* fs.makeDirectory(shadow);
@@ -1385,7 +1385,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        expect(yield* fs.readFileString(path.join(home, "bin", "t3.staging"))).toBe("mine");
      }),
    );
-@@ -274,26 +274,26 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -284,26 +284,26 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        const home = yield* fs.makeTempDirectoryScoped();
        const shadow = path.join(home, "shadow");
        yield* fs.makeDirectory(shadow);
@@ -1418,7 +1418,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        expect(behind.pathSetup).toBeUndefined();
        // Off PATH behind theirs, adding the folder would still put ours first.
        env.PATH = shadow;
-@@ -301,16 +301,16 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -311,16 +311,16 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        yield* Effect.flip(command.addToPath);
        expect(yield* fs.exists(path.join(home, ".zshrc"))).toBe(false);
        env.PATH = [shadow, `${path.join(home, ".local", "bin")}/`].join(":");
@@ -1438,7 +1438,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        });
        expect(installed.shadowedBy).toBeUndefined();
      }),
-@@ -327,25 +327,25 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -337,25 +337,25 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
          const folder = path.join(home, "folder");
          const plain = path.join(home, "plain");
          const shadow = path.join(home, "shadow");
@@ -1471,7 +1471,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
          });
        }),
    );
-@@ -356,7 +356,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -366,7 +366,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        const fs = yield* FileSystem.FileSystem;
        const path = yield* Path.Path;
        const home = yield* fs.makeTempDirectoryScoped();
@@ -1480,7 +1480,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        env.PATH = [path.dirname(launcher), path.join(home, ".local", "bin")].join(":");
  
        const command = yield* commandIn({ home, env });
-@@ -365,7 +365,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -375,7 +375,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        expect(yield* fs.exists(launcher)).toBe(true);
        expect(installed).toMatchObject({
          onPath: true,
@@ -1489,7 +1489,7 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        });
        expect(installed.shadowedBy).toBeUndefined();
        expect(yield* command.state).toEqual(installed);
-@@ -395,7 +395,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -405,7 +405,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        registry.failReads = false;
        const launcherDir = DesktopCliShim.launcherPath(
          environmentFor(yield* Path.Path, { home, baseDir: `${home}/.t3`, platform: "win32" }),
@@ -1498,9 +1498,9 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        yield* command.install;
        expect(registry.path).toBe(`${userPath};${launcherDir}`);
        yield* command.uninstall;
-@@ -436,11 +436,14 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
+@@ -492,11 +492,14 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
        yield* command.uninstall;
-       expect(registry.path).toBe(userPath);
+       expect(registry).toMatchObject({ path: userPath, writes: 0 });
  
 -      // A fresh install beside a standalone t3.cmd (from `t3 install`), even off PATH, leaves
 +      // A fresh install beside a standalone gcode.cmd (from `t3 install`), even off PATH, leaves
@@ -1516,10 +1516,10 @@ index 67395f081852cf724dab3019ff8186c0128ea8e3..028606bab9a2f27d2875789eb2c7e3a0
        yield* (yield* commandIn({ home: besideHome, platform: "win32" }, beside.spawner))
          .installOnFirstLaunch;
 diff --git a/apps/desktop/src/app/DesktopCliCommand.ts b/apps/desktop/src/app/DesktopCliCommand.ts
-index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06dc03063c 100644
+index b2eec08d5a22ade5a6488ba2fc804bff1632e497..3260608e9568c290361a2d38d792b4e8c22b3c4d 100644
 --- a/apps/desktop/src/app/DesktopCliCommand.ts
 +++ b/apps/desktop/src/app/DesktopCliCommand.ts
-@@ -94,7 +94,7 @@ export const make = Effect.gen(function* () {
+@@ -96,7 +96,7 @@ export const make = Effect.gen(function* () {
    const fail = (message: string) => new DesktopCliCommandError({ message });
    const exists = (target: string) => fs.exists(target).pipe(Effect.orElseSucceed(() => false));
    // Read before this launch writes either one: an app that ran before left its launcher or
@@ -1528,7 +1528,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
    const freshInstall =
      !(yield* exists(launcher)) && !(yield* exists(environment.desktopSettingsPath));
    const writableDirectory = (directory: string) =>
-@@ -106,7 +106,7 @@ export const make = Effect.gen(function* () {
+@@ -108,7 +108,7 @@ export const make = Effect.gen(function* () {
    const isOurLink = Effect.fn("DesktopCliCommand.isOurLink")(
      function* (link: string) {
        yield* fs.readLink(link);
@@ -1537,7 +1537,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        const info = yield* fs.stat(link);
        if (info.type !== "File" || Number(info.size) > 16_384) return false;
        const content = yield* fs.readFileString(link);
-@@ -172,7 +172,7 @@ export const make = Effect.gen(function* () {
+@@ -174,7 +174,7 @@ export const make = Effect.gen(function* () {
  
    const firstOnPath = Effect.gen(function* () {
      for (const directory of pathEntries(env.PATH, ":")) {
@@ -1546,7 +1546,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        if (yield* isExecutableFile(candidate)) return Option.some(candidate);
      }
      return Option.none<string>();
-@@ -201,7 +201,7 @@ export const make = Effect.gen(function* () {
+@@ -203,7 +203,7 @@ export const make = Effect.gen(function* () {
          : Option.none<string>();
      }
      for (const directory of knownLocations(environment.homeDirectory, environment.platform)) {
@@ -1555,7 +1555,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        if (yield* isOurLink(link)) return Option.some(link);
      }
      return Option.none<string>();
-@@ -253,8 +253,8 @@ export const make = Effect.gen(function* () {
+@@ -255,8 +255,8 @@ export const make = Effect.gen(function* () {
      const onPath = windows
        ? Option.isSome(installed)
        : Option.isSome(first) && (yield* runsOurLauncher(first.value));
@@ -1566,7 +1566,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
      const setup =
        onPath ||
        Option.isSome(shadowedBy) ||
-@@ -286,20 +286,20 @@ export const make = Effect.gen(function* () {
+@@ -288,20 +288,20 @@ export const make = Effect.gen(function* () {
      Effect.provideService(FileSystem.FileSystem, fs),
      Effect.flatMap(
        Option.match({
@@ -1590,16 +1590,25 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
          );
        }
        const entries = pathEntries(yield* readUserPath, ";");
-@@ -307,7 +307,7 @@ export const make = Effect.gen(function* () {
-         yield* writeUserPath([...entries, binDirectory].join(";"));
+@@ -311,7 +311,7 @@ export const make = Effect.gen(function* () {
+           .writeFileString(pendingPathMarker, `${binDirectory}\n`)
+           .pipe(
+             Effect.mapError(() =>
+-              fail("Could not record t3 on your PATH, so it was left unchanged."),
++              fail("Could not record gcode on your PATH, so it was left unchanged."),
+             ),
+           );
+         // PowerShell can fail after setting PATH (e.g. on the change notification), so the pending
+@@ -334,7 +334,7 @@ export const make = Effect.gen(function* () {
+       if (!present || (!(yield* exists(ownedPathMarker)) && (yield* exists(pendingPathMarker)))) {
          yield* fs
            .writeFileString(ownedPathMarker, `${binDirectory}\n`)
 -          .pipe(Effect.mapError(() => fail("Added t3 to your PATH but could not record it.")));
 +          .pipe(Effect.mapError(() => fail("Added gcode to your PATH but could not record it.")));
+         yield* fs.remove(pendingPathMarker).pipe(Effect.ignore);
        }
        return yield* state;
-     }
-@@ -321,10 +321,10 @@ export const make = Effect.gen(function* () {
+@@ -349,10 +349,10 @@ export const make = Effect.gen(function* () {
      // Our own link into another T3 home runs first too; it is the one this install updates.
      if (Option.isSome(shadowedBy) && shadowedBy.value !== replaced) {
        return yield* fail(
@@ -1612,7 +1621,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
      // removed only once a new link exists elsewhere.
      const onPath = pathEntries(env.PATH, ":").map((entry) => entry.replace(/\/+$/, ""));
      for (const directory of new Set([
-@@ -332,7 +332,7 @@ export const make = Effect.gen(function* () {
+@@ -360,7 +360,7 @@ export const make = Effect.gen(function* () {
        ...candidates.filter((candidate) => onPath.includes(candidate)),
        ...candidates.filter((candidate) => !onPath.includes(candidate)),
      ])) {
@@ -1621,7 +1630,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        const created = (yield* exists(directory))
          ? yield* writableDirectory(directory)
          : yield* fs.makeDirectory(directory, { recursive: true }).pipe(
-@@ -365,7 +365,7 @@ export const make = Effect.gen(function* () {
+@@ -393,7 +393,7 @@ export const make = Effect.gen(function* () {
        return yield* state;
      }
      return yield* fail(
@@ -1630,7 +1639,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
      );
    }).pipe(Effect.withSpan("desktop.cliCommand.install"));
  
-@@ -382,7 +382,7 @@ export const make = Effect.gen(function* () {
+@@ -411,7 +411,7 @@ export const make = Effect.gen(function* () {
        return yield* state;
      }
      for (const directory of knownLocations(environment.homeDirectory, environment.platform)) {
@@ -1639,7 +1648,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        if (yield* isOurLink(link)) {
          yield* fs.remove(link).pipe(Effect.mapError(() => fail(`Could not remove ${link}.`)));
        }
-@@ -395,22 +395,22 @@ export const make = Effect.gen(function* () {
+@@ -424,22 +424,22 @@ export const make = Effect.gen(function* () {
    const addToPath: DesktopCliCommand["Service"]["addToPath"] = Effect.gen(function* () {
      const installed = yield* installedAt;
      if (Option.isNone(installed) || !(yield* leadsHere(installed.value))) {
@@ -1667,7 +1676,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
        );
      }
      return yield* state;
-@@ -422,32 +422,34 @@ export const make = Effect.gen(function* () {
+@@ -451,32 +451,34 @@ export const make = Effect.gen(function* () {
        // Mark first so a failed or removed install is never retried behind the user's back.
        yield* fs.writeFileString(firstLaunchMarker, "");
        if (!freshInstall) {
@@ -1709,7 +1718,7 @@ index b5306a6bb5a82cf0a767c77c71c78a6cc6c83179..2eee57f8d43903551f6b743af2ffff06
          installedPath: installed.installedPath,
          onPath: installed.onPath,
        });
-@@ -455,7 +457,7 @@ export const make = Effect.gen(function* () {
+@@ -484,7 +486,7 @@ export const make = Effect.gen(function* () {
    ).pipe(
      // Our own messages are short and name only paths; anything else is logged as a category.
      Effect.catch((error) =>
@@ -5089,10 +5098,10 @@ index 757db8316c6b31458fda60eef864d631c9213a47..384468b0376e25602dd9b4ee79ca939a
          ),
      }),
 diff --git a/apps/desktop/src/updates/DesktopUpdates.test.ts b/apps/desktop/src/updates/DesktopUpdates.test.ts
-index 96a9eb5a747534b24c03cecdd13091c25a28025d..0c16b56bb877a1e9707f2900303f44ef34e10d8f 100644
+index 4b0362af22157017eda3d2e52e90619169929e2c..7e4199f0ae4cc87a797689e99fcbddacd64d81c9 100644
 --- a/apps/desktop/src/updates/DesktopUpdates.test.ts
 +++ b/apps/desktop/src/updates/DesktopUpdates.test.ts
-@@ -817,7 +817,7 @@ describe("DesktopUpdates", () => {
+@@ -846,7 +846,7 @@ describe("DesktopUpdates", () => {
  
          assert.isTrue((yield* updates.install).accepted);
          assert.deepEqual(markersAtStop, [
@@ -5102,10 +5111,10 @@ index 96a9eb5a747534b24c03cecdd13091c25a28025d..0c16b56bb877a1e9707f2900303f44ef
          // SSH launchers wait on this until the replacement backend publishes its runtime.
          assert.deepEqual(JSON.parse(inProgressAtStop ?? "null"), {
 diff --git a/apps/desktop/src/updates/DesktopUpdates.ts b/apps/desktop/src/updates/DesktopUpdates.ts
-index 7ddb9a0ed05872f3fc50705cbf4f0e2bda787680..fda461ba30ed397fa7a08adaee47b04b0fc17816 100644
+index 5482c2bbaccc6000ce88f0a4b8462911ae14917b..495569b1eeff9182e7880a9d03396aa644c58e06 100644
 --- a/apps/desktop/src/updates/DesktopUpdates.ts
 +++ b/apps/desktop/src/updates/DesktopUpdates.ts
-@@ -772,7 +772,7 @@ export const make = Effect.gen(function* () {
+@@ -793,7 +793,7 @@ export const make = Effect.gen(function* () {
      );
    });
  
@@ -5114,7 +5123,7 @@ index 7ddb9a0ed05872f3fc50705cbf4f0e2bda787680..fda461ba30ed397fa7a08adaee47b04b
    const updateRestartMarkerPath = environment.path.join(
      updateRestartMarkerDir,
      DESKTOP_UPDATE_RESTART_MARKER_FILE,
-@@ -1444,7 +1444,7 @@ export const make = Effect.gen(function* () {
+@@ -1465,7 +1465,7 @@ export const make = Effect.gen(function* () {
        if (Option.isSome(channelBlockedReason(nextChannel))) {
          return yield* new DesktopUpdateChannelManagedError({
            channel: nextChannel,
@@ -77435,10 +77444,10 @@ index 5a2de9a55f05236223563cd6a4e4e1ffdb6cd7a4..bd2f7e145d89fb20780f0f50e1f39708
              : m(msg("The relay client is still unavailable after installation.")),
        });
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 2f78c97cf10981eebdd07aab0270189c43c48e6e..dd544a2b2577837df8186dba605aaef7924fcf65 100644
+index 3761e18ab2e2d32c669bead5bbe4f166a9512a8f..5174f7923a261758e21f78788aadb563e8945cae 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
-@@ -3379,7 +3379,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3388,7 +3388,7 @@ export default function ChatView(props: ChatViewProps) {
          : serverConfig === null
            ? gt`Side chats are not ready yet. Try again in a moment.`
            : serverConfig.environment.capabilities.sideChats !== true
@@ -77498,10 +77507,10 @@ index 0000000000000000000000000000000000000000..d4bfbb33f3e81c2b33ded1c3543e59aa
 +  );
 +}
 diff --git a/apps/web/src/components/GitHubStarPrompt.tsx b/apps/web/src/components/GitHubStarPrompt.tsx
-index 097289d9829ced2511319968e22f5258ce63970e..5c1c6c97753444d82de7a5f560dab1c4d59cb211 100644
+index 7c2f05cd0fc41d0cbca4e6d3385651604d6d8258..6a4bc40628ca9b41fb7856a528d725697d7f88aa 100644
 --- a/apps/web/src/components/GitHubStarPrompt.tsx
 +++ b/apps/web/src/components/GitHubStarPrompt.tsx
-@@ -45,7 +45,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
+@@ -181,7 +181,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
        toastManager.update(id, {
          type: "success",
          title: m(msg("Thanks for the star!")),
@@ -77510,7 +77519,7 @@ index 097289d9829ced2511319968e22f5258ce63970e..5c1c6c97753444d82de7a5f560dab1c4
          timeout: 5_000,
          actionProps: undefined,
          data: {},
-@@ -61,7 +61,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
+@@ -198,7 +198,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
      });
    };
    const id = toastManager.add({
@@ -77518,7 +77527,7 @@ index 097289d9829ced2511319968e22f5258ce63970e..5c1c6c97753444d82de7a5f560dab1c4
 +    title: m(msg("Enjoying G Code?")),
      description: m(msg("Give us a star on GitHub to let us know!")),
      timeout: 0,
-     onClose: dismiss,
+     onClose: () => {
 diff --git a/apps/web/src/components/ServerUpdateAction.tsx b/apps/web/src/components/ServerUpdateAction.tsx
 index 77477a9f7f626b628a0813c5980dc0322cd83a72..0c95344c89aef3abe90e373077127d0868b7c02d 100644
 --- a/apps/web/src/components/ServerUpdateAction.tsx
@@ -78543,10 +78552,10 @@ index e368ad39b86cce97d616b8140b37ecd0b67445fc..8d1b21070ad743aa10099db46f31d193
    }
    if (!provider.installed) {
 diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
-index 3edd7e886301a3f3d8ddbd45f7d1aed25325c66d..deb51b8cb4f45a56224ec326dc31365c54dab995 100644
+index 16fd5934171880f4270d8c7553b94c1321978d01..1a266ba22585409b69dc9a11450fd4eefe242ae6 100644
 --- a/apps/web/src/components/settings/settingsSearch.ts
 +++ b/apps/web/src/components/settings/settingsSearch.ts
-@@ -1007,14 +1007,14 @@ export const SETTINGS_SEARCH_ITEMS = [
+@@ -1010,14 +1010,14 @@ export const SETTINGS_SEARCH_ITEMS = [
    },
    {
      id: "cli-command",
@@ -78563,7 +78572,7 @@ index 3edd7e886301a3f3d8ddbd45f7d1aed25325c66d..deb51b8cb4f45a56224ec326dc31365c
      to: "/settings/about",
      searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
    },
-@@ -1027,7 +1027,7 @@ export const SETTINGS_SEARCH_ITEMS = [
+@@ -1030,7 +1030,7 @@ export const SETTINGS_SEARCH_ITEMS = [
    },
    {
      id: "privacy-policy",
@@ -78572,7 +78581,7 @@ index 3edd7e886301a3f3d8ddbd45f7d1aed25325c66d..deb51b8cb4f45a56224ec326dc31365c
      to: "/settings/about",
      searchTerms: [msg("telemetry analytics usage data tracking legal opt out")],
    },
-@@ -1261,7 +1261,7 @@ export const SETTINGS_SEARCH_ITEMS = [
+@@ -1264,7 +1264,7 @@ export const SETTINGS_SEARCH_ITEMS = [
    },
    {
      id: "pull-request-links-open-in-app",
@@ -78581,7 +78590,7 @@ index 3edd7e886301a3f3d8ddbd45f7d1aed25325c66d..deb51b8cb4f45a56224ec326dc31365c
      to: "/settings/diffs",
      searchTerms: [
        `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,
-@@ -1748,7 +1748,7 @@ export function settingsForThisPlatform(
+@@ -1751,7 +1751,7 @@ export function settingsForThisPlatform(
    return items.filter(
      (item) =>
        (isElectron || item.desktopOnly !== true) &&
@@ -78801,7 +78810,7 @@ index 7f0498fb4f68f85cb05b9e09a7025c8a11967f2e..646564a99e8e4650f91859dc10514b6d
  
    return async (environmentId: EnvironmentId) => {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d96a89107c 100644
+index 1b8e0ef10717a82af9f700f3fd1cbefc33a6f348..41739c25261dffcd4e022807335ae06f828a47de 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
 @@ -6120,13 +6120,6 @@
@@ -79095,7 +79104,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "d15324f768b3e25e": "Das Klonen wurde gestartet, aber das Projekt ist nicht erschienen.",
    "59be9c259fa76f57": [["repository"], " wird geklont"],
    "1fe57bd1a1dcff23": "Öffne diesen Link erneut, wenn das Klonen abgeschlossen ist.",
-@@ -15656,8 +15551,6 @@
+@@ -15692,8 +15587,6 @@
    "cd5e05a529847cb4": "Systemeinstellungen konnten nicht geöffnet werden. Versuche „Erlauben“ erneut.",
    "47fc369e9a4a7dd4": "Festplattenvollzugriff",
    "a7d90441942c4c42": ["Cookies von ", ["browser"], " für diesen Import lesen."],
@@ -79104,7 +79113,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "e4955b221bd7c8ed": "Du hast das Profillimit erreicht. Wähle ein vorhandenes Profil für den Import.",
    "85ad4f28189b521f": "Von",
    "d61bde17529b8cf1": "Nach",
-@@ -15733,22 +15626,6 @@
+@@ -15769,22 +15662,6 @@
      " ist geöffnet, daher können seine Cookies noch nicht gelesen werden. Beende es und fahre dann fort."
    ],
    "33e46d95a6e43975": "Ich habe es beendet",
@@ -79127,7 +79136,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "defcbc970d66a405": [
      "Aus ",
      {
-@@ -15804,7 +15681,6 @@
+@@ -15840,7 +15717,6 @@
    "23c1cb8450787fa4": "Änderungen werden vorbereitet…",
    "e5303c69b96c06dc": "Änderungen prüfen",
    "c2ab637b0bf64772": "Verbindung mit deinem Desktop…",
@@ -79135,7 +79144,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "85474a0da7454f91": "Verwende die Tastenkürzel-Einstellungsdatei deines Desktops. Ein eigenes --config oder NIRI_CONFIG kann ihren Ort ändern.",
    "b62fb1454a000d47": "Verwende die Tastenkürzel-Einstellungsdatei deines Desktops. Unter Omarchy verwende deine eigene Bindings-Datei, nicht die Standarddatei.",
    "1fea9b88e86bfcea": ["Sicherung: ", ["path"]],
-@@ -15818,10 +15694,8 @@
+@@ -15854,10 +15730,8 @@
    "256a718904049152": "Tastenkürzel",
    "8e69f303e7e62311": "Drücke dein Tastenkürzel. Esc bricht ab.",
    "8ab8ef3dc5c9ccbe": "Nur diese Änderungen werden gespeichert. Wir behalten eine Sicherung.",
@@ -79146,7 +79155,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "527020f2ae8b43af": [
      "Verknüpft mit ",
      {
-@@ -15834,15 +15708,6 @@
+@@ -15870,15 +15744,6 @@
    "e1fcc4b74faaae02": "Tastenkürzel entfernen…",
    "efa55bbb1d3aa45e": "Änderungen prüfen",
    "3e02b74615e20d82": "Manuelle Einrichtung",
@@ -79162,7 +79171,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "4bf700ad94c0c486": "Ich habe das Tastenkürzel hinzugefügt",
    "cfbbe439fd61d6dd": "Zu verbindendes ChatGPT-Konto",
    "b0f535667fb1e651": "ChatGPT neu verbinden",
-@@ -15865,13 +15730,6 @@
+@@ -15901,13 +15766,6 @@
    ],
    "e2965944edd98775": "t3 konnte nicht installiert werden",
    "53d25c6a8148e181": "t3 konnte nicht entfernt werden",
@@ -79176,7 +79185,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "497204e7b2dfae2d": [
      "Installiert unter ",
      ["path"],
-@@ -15885,13 +15743,6 @@
+@@ -15921,13 +15779,6 @@
      " zu PATH hinzugefügt. Öffne ein neues Terminal, um es zu verwenden."
    ],
    "0f4950bf5da43e32": ["Installiert unter ", ["path"], ", das noch nicht in deinem PATH ist."],
@@ -79190,7 +79199,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "73076e4b1abe7154": "OpenRouter-Modell",
    "3dd684fce2f7fd48": "Transkriptionsmodelle durchsuchen",
    "d6a83a50104ff552": "Diese Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
-@@ -15997,10 +15848,7 @@
+@@ -16033,10 +15884,7 @@
    "73e395d4cb08ad28": "Codex wird installiert.",
    "2d911c334e9f2a0d": "Codex wird geprüft.",
    "cbbe7293960a5d6f": ["Verwendet dein installiertes Codex · v", ["version"], "."],
@@ -79201,7 +79210,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "66f98835467ce801": "Anmeldung wird abgeschlossen...",
    "222f13f4adfb81ed": ["Fahre bei OpenAI als ", ["email"], " fort."],
    "ba40572040ee5f0f": "Schließe die Anmeldung in deinem Browser ab.",
-@@ -16020,7 +15868,6 @@
+@@ -16056,7 +15904,6 @@
    "9556324c52e143d4": "Codex-Einrichtung",
    "564d9e9e3de4ea8d": "Der Einrichtungsstatus von Codex konnte nicht gelesen werden. Verbinde dich neu und versuche es erneut.",
    "9a12ec418f919ea5": "Programmpfad",
@@ -79209,7 +79218,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "5154ad8f04662671": "Codex-Programmpfad",
    "3dade534f028d632": "Laufzeitpfad konnte nicht gelesen werden",
    "9fe8ab688d5a67b8": "CODEX_HOME-Pfad",
-@@ -16046,7 +15893,6 @@
+@@ -16082,7 +15929,6 @@
    "71adc93e24141120": "Wird geprüft...",
    "adb02e7b08c65a4a": "Mit ChatGPT fortfahren",
    "ad6392ce4488c5dc": "Vorhandene CLI verwenden",
@@ -79217,7 +79226,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "90f46dbf8782cfde": "Verbinden",
    "2c2103f711ffceb5": "Anmeldung im Browser versuchen",
    "f2400365e53495c3": "Andere Verbindungswege",
-@@ -16189,7 +16035,6 @@
+@@ -16225,7 +16071,6 @@
    "4b3ae2362abf9fda": "WSL-Backend",
    "40054beb65cb31c5": "(Standard)",
    "d239ed7c6e542da6": "Nur WSL",
@@ -79225,7 +79234,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "ba3bf51fa2a6ae22": "Nur WSL ausführen",
    "6a8d63ab52d247dd": "Tailscale Serve verwenden, um dieses Backend über eine MagicDNS-HTTPS-URL freizugeben.",
    "98d6a6eacdf5ff2b": "Tailscale HTTPS aktivieren",
-@@ -16216,8 +16061,6 @@
+@@ -16252,8 +16097,6 @@
    "a353886ba6693ab7": "Autorisierte Clients",
    "320abbac2c297ca3": "Netzwerkzugriff aktivieren?",
    "e3f8e8aa11137a18": "Netzwerkzugriff deaktivieren?",
@@ -79234,7 +79243,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "cbe80eca0e698d0a": "Neu starten und aktivieren",
    "2628614d596fcd69": "Neu starten und deaktivieren",
    "a2d5eb6f5a1d67ea": "WSL deaktivieren und zu Windows zurückwechseln?",
-@@ -16226,12 +16069,7 @@
+@@ -16262,12 +16105,7 @@
    "25514bc3306419ab": "WSL-Backend starten",
    "05274816cd0b8669": "Nur das WSL-Backend ausführen?",
    "c3e67c8230a47a12": "Windows-Backend wieder aktivieren?",
@@ -79247,7 +79256,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "033c5775e5fb5b00": "Nur WSL verwenden",
    "c920939b5c6dd8af": "Beide Backends ausführen",
    "81c78109f4ae0e38": "Zu Windows wechseln",
-@@ -16260,10 +16098,8 @@
+@@ -16296,10 +16134,8 @@
    "5efa21c55ba2ac54": "Diese Verbindung kann Zugriffslinks erstellen, aber keine autorisierten Clients anzeigen.",
    "40335d08877bc746": "Wird angewendet…",
    "84fc63fcbcce915e": "Tailscale HTTPS deaktivieren?",
@@ -79258,7 +79267,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "2a0148ea9068a814": "HTTPS-Port",
    "7f4f2ba57d3d1c76": "Gib einen Port von 1 bis 65535 ein.",
    "82af9c66caf2f40c": "HTTPS-Endpunkt",
-@@ -16295,13 +16131,7 @@
+@@ -16331,13 +16167,7 @@
    "60edca873aeab5aa": "Diese Datenbanken belegen noch Speicher, der durch die Verlaufsbereinigung frei wurde. Führe den Befehl auf jedem Rechner aus, um ihn zurückzugewinnen. Dabei wird der Hintergrunddienst neu gestartet. Beende zuerst die Desktop-App, falls sie die Umgebung hostet.",
    "63e94f9165c2d8be": [["amount"], " auf ", ["environment"]],
    "5e566004b35a229c": [["amount"], " auf ", ["environment"], " wird zurückgewonnen"],
@@ -79272,7 +79281,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "127d03b4d22e1c7e": ["Der letzte Versuch ist fehlgeschlagen: ", ["reason"]],
    "2b083cdcf213ce2f": "Zurückgewinnen",
    "32441d85d8403ba4": "Befehl kopieren",
-@@ -16317,19 +16147,6 @@
+@@ -16353,19 +16183,6 @@
      },
      " zurückgewinnen?"
    ],
@@ -79292,7 +79301,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "c56b618d212bf018": "Neu starten und zurückgewinnen",
    "2f712bd044f73b7d": "Umgebungen werden geprüft…",
    "3da1c6c4ef6f1238": [["failed"], " von ", ["total"], " fehlgeschlagen"],
-@@ -16929,9 +16746,6 @@
+@@ -16965,9 +16782,6 @@
    "82af8a0e0d14fc69": "Benutzerdefinierte Such-URL",
    "31d7676b713825e4": "Setze %s an die Stelle der Suchbegriffe.",
    "a34a786b38317a5a": "Gib eine http- oder https-URL mit %s ein. Bis dahin wird DuckDuckGo verwendet.",
@@ -79302,7 +79311,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "62017ef7b25bf4cd": "Geräteeinstellungen nicht in allen Umgebungen gespeichert",
    "1fa14cc049b3d8bc": [["environments"], " konnte nicht aktualisiert werden."],
    "b54d5742ca89d371": "Aktualisieren",
-@@ -17152,7 +16966,6 @@
+@@ -17188,7 +17002,6 @@
    "0d1271defa812dae": "keybindings.json öffnen",
    "ba861fd9cbf4595e": "Verbinde eine Umgebung, um Tastenkürzel zu ändern.",
    "d2579ef5c9a5da83": "Diese Verbindung kann Tastenkürzel anzeigen, aber nicht ändern.",
@@ -79310,7 +79319,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "be1f3ea0fa490562": "Wenn beide Bedingungen zutreffen können, gewinnt die zuletzt passende Zuweisung.",
    "bc73d7a0c9ccc021": "Korrigiere den Ausdruck oben, um visuell weiterzubearbeiten.",
    "7189314b73d9fe61": "Nicht zugewiesen",
-@@ -17164,8 +16977,6 @@
+@@ -17200,8 +17013,6 @@
    "67b629d0f2dcabdb": "Wenn ich darum bitte",
    "7649181bd2173f19": "Automatisch",
    "a0027242afc82925": "Agenten senden kein Feedback an das T3-Team.",
@@ -79319,7 +79328,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
    "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
-@@ -17207,24 +17018,6 @@
+@@ -17243,24 +17054,6 @@
      },
      ". Solange es aus ist, startet nichts Neues über eine Verknüpfung; laufende Aufgaben werden beendet."
    ],
@@ -79344,7 +79353,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "3836976622328d61": "Was Agenten von hier dort tun dürfen",
    "b20c269e7ad96f42": "Ein Agent bekommt dort nie mehr Zugriff als sein eigener Modus hier. Unterhalb von Vollzugriff kann er nur Threads ändern, die diese Verknüpfung gestartet hat, nicht die eigenen Threads, Projekte oder Einstellungen dieses Rechners.",
    "3aea27773d2ebc38": "Andere Adresse…",
-@@ -17361,13 +17154,10 @@
+@@ -17397,13 +17190,10 @@
    "0437f14dc850d81d": ["Lastpräferenz für ", ["environment"]],
    "a49a651079f9664d": "Neue Threads in gemeinsamen Projekten starten auf dem Rechner mit der meisten freien CPU und dem meisten freien Speicher, gewichtet nach der Präferenz jedes Rechners.",
    "eee9cceb562f819c": "Diese Einstellung konnte nicht geändert werden.",
@@ -79358,7 +79367,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "ad4c0dc7cb149010": "Neu starten und ausschalten",
    "6cf55bab5d92fa90": "Neu starten und einschalten",
    "cf6dd5eb5d624b4b": "Mikrofone, bevorzugte zuerst",
-@@ -17395,24 +17185,8 @@
+@@ -17431,24 +17221,8 @@
    "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
    "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
    "5e863511e8af63b1": "iPhone und iPad",
@@ -79383,7 +79392,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "8f3543ce0f2efc8f": "Benachrichtigungen erfordern einen unterstützten Browser über HTTPS oder die Desktop-App. Nur Ton ist weiterhin verfügbar.",
    "ef17f1556922239b": "Benachrichtigungen sind in diesem Browser nicht verfügbar. Nur Ton ist weiterhin verfügbar.",
    "9ee6f063bf6f5ed6": "Erlaube Benachrichtigungen in deinen Browser- oder Systemeinstellungen und wähle diese Option dann erneut. Nur Ton ist weiterhin verfügbar.",
-@@ -17873,7 +17647,6 @@
+@@ -17909,7 +17683,6 @@
    "49c842ce00271970": "Pfad zur Kiro-CLI-Binärdatei.",
    "8c50f508a32ef536": "Pfad zur Muse-Code-Binärdatei in dieser Umgebung. Melde dich auf diesem Host mit muse login an.",
    "55c5e772a15a272b": "Pfad zur OpenCode-Binärdatei.",
@@ -79391,7 +79400,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "85ed7d87f9d82e97": "Wird separat auf dem Host gespeichert.",
    "05100e67460b0231": "Pfad zur Binärdatei des Pi-Coding-Agenten.",
    "0cd1d572e8d4d0de": "Zusätzliche CLI-Argumente, die beim Sitzungsstart an pi --mode rpc übergeben werden.",
-@@ -18222,7 +17995,6 @@
+@@ -18258,7 +18031,6 @@
    "2cab47bc07d1607d": "Webhooks werden nicht mehr zurückgehalten",
    "f871334ad1caf132": "T3 Connect hält Webhook-Anfragen bis zu 24 Stunden zurück, solange diese Umgebung offline ist.",
    "286fdd2dd3d73246": "Anfragen an eine Offline-Umgebung schlagen jetzt fehl. Bereits zurückgehaltene Anfragen werden trotzdem zugestellt.",
@@ -79399,7 +79408,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "4f96b56e5ee2e4dc": "Diese Umgebung wurde aus T3 Connect entfernt. Schalte es ein, um sie erneut zu verknüpfen.",
    "ab9e1df2e5b6ad0b": "T3 Connect ist aktiv, aber andere Geräte erreichen diese Umgebung nicht.",
    "62af7bbbac72b205": "T3 Connect ist aktiv. Die Erreichbarkeit wurde noch nicht geprüft.",
-@@ -18813,9 +18585,6 @@
+@@ -18849,9 +18621,6 @@
    ],
    "f21837892a7c1322": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
    "4caaafb5bd6e5556": "Rechtliches",
@@ -79409,7 +79418,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "e39a57514be028e9": "Review",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19167,7 +18936,6 @@
+@@ -19203,7 +18972,6 @@
    "7c4ba57761477cff": "Textaufnahme aus Apps konnte nicht erlaubt werden",
    "f39eb68f8fe1edc6": "Dieses Tastenkürzel konnte nicht geprüft werden.",
    "33de3826e1268c6a": "Drücke dein Tastenkürzel. Esc bricht ab.",
@@ -79417,7 +79426,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "eb34ce091b425e55": "Tastenkürzel wird geprüft…",
    "8babdbdd84de9c84": "Bereit zum Speichern.",
    "3f6cbae9912730a2": "Versuch ein Tastenkürzel wie Ctrl+Shift+2.",
-@@ -20080,7 +19848,6 @@
+@@ -20116,7 +19884,6 @@
    "2d5c2ae988aab0e2": "Diese Design-Datei ist ungültig.",
    "e0dba26c06830eb7": "Dateien auswählen",
    "7a0519cb192a9918": "Wird gelesen…",
@@ -79425,7 +79434,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "d9b33fc9ec6e71e5": "Design hinzufügen",
    "bd980445dcea2bc1": "oder eine Datei importieren",
    "00980f2deaad3a4c": "Design-JSON",
-@@ -20270,7 +20037,6 @@
+@@ -20306,7 +20073,6 @@
    ],
    "203b0c7de6b8a59b": ["Zu ", ["label"], " wechseln?"],
    "b12bea69716ccd10": "Updates dieser App sind hier deaktiviert, daher musst du sie selbst neu installieren, um zu wechseln.",
@@ -79433,7 +79442,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "af1ffbe630449b72": ["Zu ", ["label"], " wechseln"],
    "3f2a49a89d19f97d": [
      "Zu ",
-@@ -20525,7 +20291,6 @@
+@@ -20568,7 +20334,6 @@
    "d0e96f3fe761fab8": "Eigener API-Endpunkt",
    "8666717172688da8": "Anbieterstatus wird geprüft",
    "e855a298a345f695": "Warte darauf, dass der Server Installations- und Authentifizierungsdetails meldet.",
@@ -79441,7 +79450,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "0e32cc7d63961210": "Nicht gefunden",
    "f07b905ec4f8c3cb": "CLI nicht im PATH gefunden.",
    "08edaeb8f59af541": ["Nicht authentifiziert · ", ["method"]],
-@@ -20731,13 +20496,10 @@
+@@ -20774,13 +20539,10 @@
    "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
    "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
    "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
@@ -79455,7 +79464,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "0c46d104588a93ed": "telemetrie analyse nutzungsdaten tracking rechtliches deaktivieren",
    "4a235d1b7925d25e": "OTel OTLP telemetrie export endpunkte logs traces metriken Grafana",
    "ed563ada609c0b4a": "logs traces prozesse ressourcenverlauf fehler spans cpu speicher",
-@@ -20899,7 +20661,6 @@
+@@ -20942,7 +20704,6 @@
    "5d79960ab601b701": "Tastenkürzel wählen",
    "2fbd421139ce3c29": "Zurück",
    "c4828c33d09ed09c": "Vorwärts",
@@ -79463,7 +79472,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Nutzung",
    "aba2fe3ecdb4e1ed": [
-@@ -20919,7 +20680,6 @@
+@@ -20962,7 +20723,6 @@
    "559c03ba240f117f": "Der Server dieses Computers ist noch nicht verbunden",
    "4f9941ad8ed5c541": "Versuch es erneut, wenn er verbunden ist.",
    "9a31dcf7a4717ebd": ["„", ["name"], "“ konnte nicht hinzugefügt werden"],
@@ -79471,7 +79480,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "975137f883225ea8": "Nur Ordner können als Projekte hinzugefügt werden",
    "b1334089f58d4000": "Lege Dateien auf einem Thread ab, um sie anzuhängen.",
    "ba96aa0a018ba351": "Ordner ablegen, um Projekte hinzuzufügen",
-@@ -20937,11 +20697,6 @@
+@@ -20980,11 +20740,6 @@
    "20de429f218cecde": [["name"], " ist überlastet"],
    "cc68f10e6c5a1150": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt, und reagieren eventuell nicht mehr. Den größten Agent zu stoppen hilft den übrigen.",
    "86bfd4007360f1b2": "Agents schlagen fehl, sobald die Festplatte voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
@@ -79483,7 +79492,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "79c1175191d93fb9": "Die Arbeit wartet die meiste Zeit auf eine freie CPU, daher laufen Agents und Builds langsam.",
    "a6932d527b6e3772": "Die Arbeit wartet die meiste Zeit auf Lese- und Schreibzugriffe der Festplatte, daher laufen Agents langsam.",
    "3bcac46e6636e88c": [
-@@ -21474,13 +21229,6 @@
+@@ -21517,13 +21272,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nach ", ["minutes"], " Minuten nicht zurück"],
    "2d7f09fb99b5c4a9": "Update wurde nicht angewendet",
@@ -79497,7 +79506,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "9e415f0ae5ad30e1": "Anbieter-Update unterbrochen",
    "aed147971ae54e39": "Kopieren fehlgeschlagen",
    "6f1987ad33d55517": ["Sättigung und Helligkeit von ", ["label"]],
-@@ -21507,13 +21255,11 @@
+@@ -21550,13 +21298,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", Schritt ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", Schritt ", ["number"]],
    "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
@@ -79511,7 +79520,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
    "dd05e52097323d6a": "Liest den Sitzungsverlauf.",
    "7c9ec5cf59c9dbda": "Über dem Tempo: Verbrauch schneller als das Zeitfenster vergeht",
    "5c8b7faca2aff2b3": "Im Tempo des Zeitfensters",
-@@ -22389,5 +22135,198 @@
+@@ -22543,5 +22289,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -79712,7 +79721,7 @@ index 0d3ef0c5a5d5491237010f91835098ddef367f55..1e96b8644da2eed75e0188a6da3f71d9
 +  "6df104e7c86210ec": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du G Code gegeben hast."
  }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845f2a66cf0 100644
+index 472f3c2865d823dcb4e962f7c5a34f75e67b3763..021cb363bb165523cff8e57839ca237f73996d9c 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
 @@ -5937,13 +5937,6 @@
@@ -80006,7 +80015,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "d15324f768b3e25e": "The clone started, but its project did not appear.",
    "59be9c259fa76f57": ["Cloning ", ["repository"]],
    "1fe57bd1a1dcff23": "Open this link again when the clone finishes.",
-@@ -15407,8 +15302,6 @@
+@@ -15442,8 +15337,6 @@
    "cd5e05a529847cb4": "Could not open System Settings. Try Allow again.",
    "47fc369e9a4a7dd4": "Full Disk Access",
    "a7d90441942c4c42": ["Read ", ["browser"], "'s cookies for this import."],
@@ -80015,7 +80024,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "e4955b221bd7c8ed": "You've reached the profile limit. Choose an existing profile to import into.",
    "85ad4f28189b521f": "From",
    "d61bde17529b8cf1": "Into",
-@@ -15485,22 +15378,6 @@
+@@ -15520,22 +15413,6 @@
      " is open, so its cookies can’t be read yet. Quit it, then continue."
    ],
    "33e46d95a6e43975": "I’ve quit it",
@@ -80038,7 +80047,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "defcbc970d66a405": [
      "Import from ",
      {
-@@ -15550,7 +15427,6 @@
+@@ -15585,7 +15462,6 @@
    "23c1cb8450787fa4": "Preparing changes…",
    "e5303c69b96c06dc": "Review changes",
    "c2ab637b0bf64772": "Connecting to your desktop…",
@@ -80046,7 +80055,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
    "b62fb1454a000d47": "Use your desktop's shortcut settings file. On Omarchy, use your own bindings file, not its defaults.",
    "1fea9b88e86bfcea": ["Backup: ", ["path"]],
-@@ -15564,10 +15440,8 @@
+@@ -15599,10 +15475,8 @@
    "256a718904049152": "Shortcut",
    "8e69f303e7e62311": "Press your shortcut. Esc cancels.",
    "8ab8ef3dc5c9ccbe": "Only these changes will be saved. We'll keep a backup.",
@@ -80057,7 +80066,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "527020f2ae8b43af": [
      "Linked to ",
      {
-@@ -15580,15 +15454,6 @@
+@@ -15615,15 +15489,6 @@
    "e1fcc4b74faaae02": "Remove shortcut…",
    "efa55bbb1d3aa45e": "Review changes",
    "3e02b74615e20d82": "Manual setup",
@@ -80073,7 +80082,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "4bf700ad94c0c486": "I've added the shortcut",
    "cfbbe439fd61d6dd": "ChatGPT account to connect",
    "b0f535667fb1e651": "Reconnect ChatGPT",
-@@ -15611,13 +15476,6 @@
+@@ -15646,13 +15511,6 @@
    ],
    "e2965944edd98775": "Could not install t3",
    "53d25c6a8148e181": "Could not remove t3",
@@ -80087,7 +80096,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
    "08a21c563e58a6e1": [
      "Installed at ",
-@@ -15627,13 +15485,6 @@
+@@ -15662,13 +15520,6 @@
      ". Open a new terminal to use it."
    ],
    "0f4950bf5da43e32": ["Installed at ", ["path"], ", which is not on your PATH yet."],
@@ -80101,7 +80110,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "73076e4b1abe7154": "OpenRouter model",
    "3dd684fce2f7fd48": "Search transcription models",
    "d6a83a50104ff552": "Couldn’t save this change. Check your connection and try again.",
-@@ -15735,10 +15586,7 @@
+@@ -15770,10 +15621,7 @@
    "73e395d4cb08ad28": "Installing Codex.",
    "2d911c334e9f2a0d": "Checking Codex.",
    "cbbe7293960a5d6f": ["Using your installed Codex · v", ["version"], "."],
@@ -80112,7 +80121,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "66f98835467ce801": "Finishing sign-in...",
    "222f13f4adfb81ed": ["Continue as ", ["email"], " on OpenAI."],
    "ba40572040ee5f0f": "Finish signing in in your browser.",
-@@ -15758,7 +15606,6 @@
+@@ -15793,7 +15641,6 @@
    "9556324c52e143d4": "Codex setup",
    "564d9e9e3de4ea8d": "Could not read Codex setup status. Reconnect and try again.",
    "9a12ec418f919ea5": "Binary path",
@@ -80120,7 +80129,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "5154ad8f04662671": "Codex binary path",
    "3dade534f028d632": "Could not read runtime path",
    "9fe8ab688d5a67b8": "CODEX_HOME path",
-@@ -15784,7 +15631,6 @@
+@@ -15819,7 +15666,6 @@
    "71adc93e24141120": "Checking...",
    "adb02e7b08c65a4a": "Continue with ChatGPT",
    "ad6392ce4488c5dc": "Use existing CLI",
@@ -80128,7 +80137,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "90f46dbf8782cfde": "Connect",
    "2c2103f711ffceb5": "Try sign-in in your browser",
    "f2400365e53495c3": "Other ways to connect",
-@@ -15927,7 +15773,6 @@
+@@ -15962,7 +15808,6 @@
    "4b3ae2362abf9fda": "WSL backend",
    "40054beb65cb31c5": "(default)",
    "d239ed7c6e542da6": "WSL only",
@@ -80136,7 +80145,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "ba3bf51fa2a6ae22": "Run WSL only",
    "6a8d63ab52d247dd": "Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.",
    "98d6a6eacdf5ff2b": "Enable Tailscale HTTPS",
-@@ -15950,8 +15795,6 @@
+@@ -15985,8 +15830,6 @@
    "a353886ba6693ab7": "Authorized clients",
    "320abbac2c297ca3": "Enable network access?",
    "e3f8e8aa11137a18": "Disable network access?",
@@ -80145,7 +80154,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "cbe80eca0e698d0a": "Restart and enable",
    "2628614d596fcd69": "Restart and disable",
    "a2d5eb6f5a1d67ea": "Turn off WSL and switch back to Windows?",
-@@ -15960,12 +15803,7 @@
+@@ -15995,12 +15838,7 @@
    "25514bc3306419ab": "Start the WSL backend",
    "05274816cd0b8669": "Run only the WSL backend?",
    "c3e67c8230a47a12": "Re-enable the Windows backend?",
@@ -80158,7 +80167,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "033c5775e5fb5b00": "Use only WSL",
    "c920939b5c6dd8af": "Run both backends",
    "81c78109f4ae0e38": "Switch to Windows",
-@@ -15994,10 +15832,8 @@
+@@ -16029,10 +15867,8 @@
    "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
    "40335d08877bc746": "Applying…",
    "84fc63fcbcce915e": "Disable Tailscale HTTPS?",
@@ -80169,7 +80178,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "2a0148ea9068a814": "HTTPS port",
    "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
    "82af9c66caf2f40c": "HTTPS endpoint",
-@@ -16029,13 +15865,7 @@
+@@ -16064,13 +15900,7 @@
    "60edca873aeab5aa": "These databases still hold space freed by history cleanup. Run the command on each machine to reclaim it. It restarts the background service. Quit the desktop app first if it hosts the environment.",
    "63e94f9165c2d8be": [["amount"], " on ", ["environment"]],
    "5e566004b35a229c": ["Reclaiming ", ["amount"], " on ", ["environment"]],
@@ -80183,7 +80192,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "127d03b4d22e1c7e": ["The last attempt failed: ", ["reason"]],
    "2b083cdcf213ce2f": "Reclaim",
    "32441d85d8403ba4": "Copy command",
-@@ -16052,19 +15882,6 @@
+@@ -16087,19 +15917,6 @@
      },
      "?"
    ],
@@ -80203,7 +80212,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "c56b618d212bf018": "Restart and reclaim",
    "2f712bd044f73b7d": "Checking environments…",
    "3da1c6c4ef6f1238": [["failed"], " of ", ["total"], " failed"],
-@@ -16650,9 +16467,6 @@
+@@ -16685,9 +16502,6 @@
    "82af8a0e0d14fc69": "Custom search URL",
    "31d7676b713825e4": "Use %s where the search terms go.",
    "a34a786b38317a5a": "Enter an http or https URL containing %s. Searches use DuckDuckGo until then.",
@@ -80213,7 +80222,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "62017ef7b25bf4cd": "Device settings not saved on all environments",
    "1fa14cc049b3d8bc": ["Could not update ", ["environments"], "."],
    "b54d5742ca89d371": "Update",
-@@ -16873,7 +16687,6 @@
+@@ -16908,7 +16722,6 @@
    "0d1271defa812dae": "Open keybindings.json",
    "ba861fd9cbf4595e": "Connect an environment to change keybindings.",
    "d2579ef5c9a5da83": "This connection can view keybindings but cannot change them.",
@@ -80221,7 +80230,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "be1f3ea0fa490562": "The most recent matching binding wins when both conditions can apply.",
    "bc73d7a0c9ccc021": "Fix the expression above to continue editing visually.",
    "7189314b73d9fe61": "Unassigned",
-@@ -16885,8 +16698,6 @@
+@@ -16920,8 +16733,6 @@
    "67b629d0f2dcabdb": "When I ask",
    "7649181bd2173f19": "Automatic",
    "a0027242afc82925": "Agents send no feedback to the T3 team.",
@@ -80230,7 +80239,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
    "ccc1e5c173b087a2": "Boring sidebar (group by project)",
-@@ -16928,24 +16739,6 @@
+@@ -16963,24 +16774,6 @@
      },
      ". While off, nothing new starts over a link; running tasks finish."
    ],
@@ -80255,7 +80264,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "3836976622328d61": "What agents here may do there",
    "b20c269e7ad96f42": "An agent never gets more access there than its own mode here. Below full access, it can change only threads this link started, not that machine's own threads, projects or settings.",
    "3aea27773d2ebc38": "Another address…",
-@@ -17078,13 +16871,10 @@
+@@ -17113,13 +16906,10 @@
    "0437f14dc850d81d": [["environment"], " load preference"],
    "a49a651079f9664d": "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.",
    "eee9cceb562f819c": "Couldn't change this setting.",
@@ -80269,7 +80278,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "ad4c0dc7cb149010": "Restart and turn off",
    "6cf55bab5d92fa90": "Restart and turn on",
    "cf6dd5eb5d624b4b": "Microphones, preferred first",
-@@ -17112,24 +16902,8 @@
+@@ -17147,24 +16937,8 @@
    "7dbd7e8943e8931f": "Opening microphone…",
    "efa31f38b611e912": "Could not play this recording. Try recording again.",
    "5e863511e8af63b1": "iPhone and iPad",
@@ -80294,7 +80303,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "8f3543ce0f2efc8f": "Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.",
    "ef17f1556922239b": "Notifications are unavailable in this browser. Sound only is still available.",
    "9ee6f063bf6f5ed6": "Allow notifications in your browser or system settings, then choose this option again. Sound only is still available.",
-@@ -17580,7 +17354,6 @@
+@@ -17615,7 +17389,6 @@
    "49c842ce00271970": "Path to the Kiro CLI binary.",
    "8c50f508a32ef536": "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
    "55c5e772a15a272b": "Path to the OpenCode binary.",
@@ -80302,7 +80311,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "85ed7d87f9d82e97": "Stored separately on the host.",
    "05100e67460b0231": "Path to the Pi coding agent binary.",
    "0cd1d572e8d4d0de": "Additional CLI arguments passed to pi --mode rpc on session start.",
-@@ -17944,7 +17717,6 @@
+@@ -17979,7 +17752,6 @@
    "2cab47bc07d1607d": "Webhooks no longer held",
    "f871334ad1caf132": "T3 Connect keeps webhook requests for up to 24 hours while this environment is offline.",
    "286fdd2dd3d73246": "Requests to an offline environment now fail. Anything already held is still delivered.",
@@ -80310,7 +80319,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "4f96b56e5ee2e4dc": "This environment was removed from T3 Connect. Turn it on to link it again.",
    "ab9e1df2e5b6ad0b": "T3 Connect is on, but other devices cannot reach this environment.",
    "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
-@@ -18536,9 +18308,6 @@
+@@ -18571,9 +18343,6 @@
    ],
    "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
    "4caaafb5bd6e5556": "Legal",
@@ -80320,7 +80329,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "e39a57514be028e9": "Review",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -18886,7 +18655,6 @@
+@@ -18921,7 +18690,6 @@
    "7c4ba57761477cff": "Couldn't allow app text capture",
    "f39eb68f8fe1edc6": "Could not check this shortcut.",
    "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
@@ -80328,7 +80337,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "eb34ce091b425e55": "Checking shortcut…",
    "8babdbdd84de9c84": "Ready to save.",
    "3f6cbae9912730a2": "Try a shortcut such as Ctrl+Shift+2.",
-@@ -19775,7 +19543,6 @@
+@@ -19810,7 +19578,6 @@
    "2d5c2ae988aab0e2": "That theme file is invalid.",
    "e0dba26c06830eb7": "Choose files",
    "7a0519cb192a9918": "Reading…",
@@ -80336,7 +80345,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "d9b33fc9ec6e71e5": "Add a theme",
    "bd980445dcea2bc1": "or import a file",
    "00980f2deaad3a4c": "Theme JSON",
-@@ -19959,7 +19726,6 @@
+@@ -19994,7 +19761,6 @@
    "f33eefd0ed491c5f": ["This app downloaded ", ["downloaded"], ", not ", ["version"], " or newer."],
    "203b0c7de6b8a59b": ["Switch to ", ["label"], "?"],
    "b12bea69716ccd10": "This app's updates are off here, so reinstall it yourself to switch.",
@@ -80344,7 +80353,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "af1ffbe630449b72": ["Switch to ", ["label"]],
    "3f2a49a89d19f97d": [
      "Switch to ",
-@@ -20199,7 +19965,6 @@
+@@ -20241,7 +20007,6 @@
    "d0e96f3fe761fab8": "Custom API endpoint",
    "8666717172688da8": "Checking provider status",
    "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
@@ -80352,7 +80361,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "0e32cc7d63961210": "Not found",
    "f07b905ec4f8c3cb": "CLI not detected on PATH.",
    "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
-@@ -20405,13 +20170,10 @@
+@@ -20447,13 +20212,10 @@
    "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
    "4a586e2689f2d497": "about check for updates download install upgrade release",
    "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
@@ -80366,7 +80375,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
    "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
    "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
-@@ -20559,7 +20321,6 @@
+@@ -20601,7 +20363,6 @@
    "5d79960ab601b701": "Choose shortcut",
    "2fbd421139ce3c29": "Go back",
    "c4828c33d09ed09c": "Go forward",
@@ -80374,7 +80383,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Usage",
    "aba2fe3ecdb4e1ed": [
-@@ -20579,7 +20340,6 @@
+@@ -20621,7 +20382,6 @@
    "559c03ba240f117f": "This computer's server is not connected yet",
    "4f9941ad8ed5c541": "Try again when it connects.",
    "9a31dcf7a4717ebd": ["Could not add \"", ["name"], "\""],
@@ -80382,7 +80391,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "975137f883225ea8": "Only folders can be added as projects",
    "b1334089f58d4000": "Drop files on a thread to attach them.",
    "ba96aa0a018ba351": "Drop folders to add projects",
-@@ -20597,10 +20357,6 @@
+@@ -20639,10 +20399,6 @@
    "20de429f218cecde": [["name"], " is overloaded"],
    "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
    "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
@@ -80393,7 +80402,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
    "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
    "3bcac46e6636e88c": [
-@@ -21121,13 +20877,6 @@
+@@ -21163,13 +20919,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Not back after ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "Update did not apply",
@@ -80407,7 +80416,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "9e415f0ae5ad30e1": "Provider update interrupted",
    "aed147971ae54e39": "Failed to copy",
    "6f1987ad33d55517": [["label"], " saturation and brightness"],
-@@ -21154,13 +20903,11 @@
+@@ -21196,13 +20945,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", step ", ["number"]],
    "8d802467f2a7f93b": "Show agent usage?",
@@ -80421,7 +80430,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
    "dd05e52097323d6a": "Reads its session history.",
    "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
    "5c8b7faca2aff2b3": "On pace with the window",
-@@ -22031,5 +21778,192 @@
+@@ -22184,5 +21931,192 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -80616,7 +80625,7 @@ index bb008caa234187e847787ece45a844fa1450c0ee..cf1f14808b1a695f8793fe25ddf7a845
 +  "6df104e7c86210ec": "Asks Grok Build for your account's usage, using the API key you gave G Code."
  }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735edebf9d12 100644
+index d1a0c2d756bbaa75ded260c9cb1ac4e713a264b4..d92d5e8b68ddfbcabf007437c4043c1b9ad361a2 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
 @@ -6057,13 +6057,6 @@
@@ -80910,7 +80919,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "d15324f768b3e25e": "La clonación empezó, pero su proyecto no apareció.",
    "59be9c259fa76f57": ["Clonando ", ["repository"]],
    "1fe57bd1a1dcff23": "Vuelve a abrir este enlace cuando termine la clonación.",
-@@ -15593,8 +15488,6 @@
+@@ -15630,8 +15525,6 @@
    "cd5e05a529847cb4": "No se pudo abrir Ajustes del Sistema. Vuelve a intentar Permitir.",
    "47fc369e9a4a7dd4": "Acceso total al disco",
    "a7d90441942c4c42": ["Leer las cookies de ", ["browser"], " para esta importación."],
@@ -80919,7 +80928,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "e4955b221bd7c8ed": "Has alcanzado el límite de perfiles. Elige un perfil existente en el que importar.",
    "85ad4f28189b521f": "De",
    "d61bde17529b8cf1": "A",
-@@ -15671,21 +15564,6 @@
+@@ -15708,21 +15601,6 @@
      " está abierto, así que aún no se pueden leer sus cookies. Ciérralo y continúa."
    ],
    "33e46d95a6e43975": "Ya lo he cerrado",
@@ -80941,7 +80950,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "defcbc970d66a405": [
      "Importar de ",
      {
-@@ -15735,7 +15613,6 @@
+@@ -15772,7 +15650,6 @@
    "23c1cb8450787fa4": "Preparando los cambios…",
    "e5303c69b96c06dc": "Revisar cambios",
    "c2ab637b0bf64772": "Conectando con tu escritorio…",
@@ -80949,7 +80958,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "85474a0da7454f91": "Usa el archivo de ajustes de atajos de tu escritorio. Un --config personalizado o NIRI_CONFIG puede cambiar su ubicación.",
    "b62fb1454a000d47": "Usa el archivo de ajustes de atajos de tu escritorio. En Omarchy, usa tu propio archivo de bindings, no el predeterminado.",
    "1fea9b88e86bfcea": ["Copia de seguridad: ", ["path"]],
-@@ -15749,10 +15626,8 @@
+@@ -15786,10 +15663,8 @@
    "256a718904049152": "Atajo",
    "8e69f303e7e62311": "Pulsa tu atajo. Esc cancela.",
    "8ab8ef3dc5c9ccbe": "Solo se guardarán estos cambios. Guardaremos una copia de seguridad.",
@@ -80960,7 +80969,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "527020f2ae8b43af": [
      "Vinculado a ",
      {
-@@ -15765,15 +15640,6 @@
+@@ -15802,15 +15677,6 @@
    "e1fcc4b74faaae02": "Quitar atajo…",
    "efa55bbb1d3aa45e": "Revisar cambios",
    "3e02b74615e20d82": "Configuración manual",
@@ -80976,7 +80985,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "4bf700ad94c0c486": "Ya he añadido el atajo",
    "cfbbe439fd61d6dd": "Cuenta de ChatGPT que conectar",
    "b0f535667fb1e651": "Volver a conectar ChatGPT",
-@@ -15796,13 +15662,6 @@
+@@ -15833,13 +15699,6 @@
    ],
    "e2965944edd98775": "No se pudo instalar t3",
    "53d25c6a8148e181": "No se pudo quitar t3",
@@ -80990,7 +80999,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
    "08a21c563e58a6e1": [
      "Instalado en ",
-@@ -15812,13 +15671,6 @@
+@@ -15849,13 +15708,6 @@
      ". Abre una terminal nueva para usarlo."
    ],
    "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
@@ -81004,7 +81013,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "73076e4b1abe7154": "Modelo de OpenRouter",
    "3dd684fce2f7fd48": "Buscar modelos de transcripción",
    "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
-@@ -15924,10 +15776,7 @@
+@@ -15961,10 +15813,7 @@
    "73e395d4cb08ad28": "Instalando Codex.",
    "2d911c334e9f2a0d": "Comprobando Codex.",
    "cbbe7293960a5d6f": ["Usando tu Codex instalado · v", ["version"], "."],
@@ -81015,7 +81024,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "66f98835467ce801": "Terminando el inicio de sesión...",
    "222f13f4adfb81ed": ["Continúa como ", ["email"], " en OpenAI."],
    "ba40572040ee5f0f": "Termina de iniciar sesión en tu navegador.",
-@@ -15947,7 +15796,6 @@
+@@ -15984,7 +15833,6 @@
    "9556324c52e143d4": "Configuración de Codex",
    "564d9e9e3de4ea8d": "No se pudo leer el estado de la configuración de Codex. Vuelve a conectar e inténtalo de nuevo.",
    "9a12ec418f919ea5": "Ruta del binario",
@@ -81023,7 +81032,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "5154ad8f04662671": "Ruta del binario de Codex",
    "3dade534f028d632": "No se pudo leer la ruta del runtime",
    "9fe8ab688d5a67b8": "Ruta de CODEX_HOME",
-@@ -15973,7 +15821,6 @@
+@@ -16010,7 +15858,6 @@
    "71adc93e24141120": "Comprobando...",
    "adb02e7b08c65a4a": "Continuar con ChatGPT",
    "ad6392ce4488c5dc": "Usar la CLI existente",
@@ -81031,7 +81040,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "90f46dbf8782cfde": "Conectar",
    "2c2103f711ffceb5": "Prueba a iniciar sesión en tu navegador",
    "f2400365e53495c3": "Otras formas de conectarse",
-@@ -16117,7 +15964,6 @@
+@@ -16154,7 +16001,6 @@
    "4b3ae2362abf9fda": "Backend de WSL",
    "40054beb65cb31c5": "(predeterminada)",
    "d239ed7c6e542da6": "Solo WSL",
@@ -81039,7 +81048,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "ba3bf51fa2a6ae22": "Ejecutar solo WSL",
    "6a8d63ab52d247dd": "Usa Tailscale Serve para exponer este backend mediante una URL HTTPS de MagicDNS.",
    "98d6a6eacdf5ff2b": "Activar HTTPS de Tailscale",
-@@ -16144,8 +15990,6 @@
+@@ -16181,8 +16027,6 @@
    "a353886ba6693ab7": "Clientes autorizados",
    "320abbac2c297ca3": "¿Activar el acceso a la red?",
    "e3f8e8aa11137a18": "¿Desactivar el acceso a la red?",
@@ -81048,7 +81057,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "cbe80eca0e698d0a": "Reiniciar y activar",
    "2628614d596fcd69": "Reiniciar y desactivar",
    "a2d5eb6f5a1d67ea": "¿Desactivar WSL y volver a Windows?",
-@@ -16154,12 +15998,7 @@
+@@ -16191,12 +16035,7 @@
    "25514bc3306419ab": "Iniciar el backend de WSL",
    "05274816cd0b8669": "¿Ejecutar solo el backend de WSL?",
    "c3e67c8230a47a12": "¿Volver a activar el backend de Windows?",
@@ -81061,7 +81070,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "033c5775e5fb5b00": "Usar solo WSL",
    "c920939b5c6dd8af": "Ejecutar ambos backends",
    "81c78109f4ae0e38": "Cambiar a Windows",
-@@ -16188,10 +16027,8 @@
+@@ -16225,10 +16064,8 @@
    "5efa21c55ba2ac54": "Esta conexión puede crear enlaces de acceso, pero no puede ver los clientes autorizados.",
    "40335d08877bc746": "Aplicando…",
    "84fc63fcbcce915e": "¿Desactivar HTTPS de Tailscale?",
@@ -81072,7 +81081,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "2a0148ea9068a814": "Puerto HTTPS",
    "7f4f2ba57d3d1c76": "Introduce un puerto del 1 al 65535.",
    "82af9c66caf2f40c": "Endpoint HTTPS",
-@@ -16223,9 +16060,7 @@
+@@ -16260,9 +16097,7 @@
    "60edca873aeab5aa": "Estas bases de datos aún ocupan el espacio liberado al limpiar el historial. Ejecuta el comando en cada máquina para recuperarlo. Reinicia el servicio en segundo plano. Si la app de escritorio aloja el entorno, ciérrala primero.",
    "63e94f9165c2d8be": [["amount"], " en ", ["environment"]],
    "5e566004b35a229c": ["Recuperando ", ["amount"], " en ", ["environment"]],
@@ -81082,7 +81091,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "127d03b4d22e1c7e": ["El último intento falló: ", ["reason"]],
    "2b083cdcf213ce2f": "Recuperar",
    "32441d85d8403ba4": "Copiar comando",
-@@ -16242,19 +16077,6 @@
+@@ -16279,19 +16114,6 @@
      },
      "?"
    ],
@@ -81102,7 +81111,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "c56b618d212bf018": "Reiniciar y recuperar",
    "2f712bd044f73b7d": "Comprobando entornos…",
    "3da1c6c4ef6f1238": [["failed"], " de ", ["total"], " fallaron"],
-@@ -16844,9 +16666,6 @@
+@@ -16881,9 +16703,6 @@
    "82af8a0e0d14fc69": "URL de búsqueda personalizada",
    "31d7676b713825e4": "Usa %s donde van los términos de búsqueda.",
    "a34a786b38317a5a": "Introduce una URL http o https que contenga %s. Hasta entonces, las búsquedas usan DuckDuckGo.",
@@ -81112,7 +81121,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "62017ef7b25bf4cd": "Los ajustes de dispositivos no se guardaron en todos los entornos",
    "1fa14cc049b3d8bc": ["No se pudo actualizar ", ["environments"], "."],
    "b54d5742ca89d371": "Actualizar",
-@@ -17067,7 +16886,6 @@
+@@ -17104,7 +16923,6 @@
    "0d1271defa812dae": "Abrir keybindings.json",
    "ba861fd9cbf4595e": "Conecta un entorno para cambiar los atajos de teclado.",
    "d2579ef5c9a5da83": "Esta conexión puede ver los atajos de teclado, pero no cambiarlos.",
@@ -81120,7 +81129,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "be1f3ea0fa490562": "Si ambas condiciones pueden aplicarse, gana el atajo coincidente más reciente.",
    "bc73d7a0c9ccc021": "Corrige la expresión de arriba para seguir editando visualmente.",
    "7189314b73d9fe61": "Sin asignar",
-@@ -17079,8 +16897,6 @@
+@@ -17116,8 +16934,6 @@
    "67b629d0f2dcabdb": "Cuando lo pida",
    "7649181bd2173f19": "Automático",
    "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
@@ -81129,7 +81138,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
    "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
-@@ -17122,24 +16938,6 @@
+@@ -17159,24 +16975,6 @@
      },
      ". Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan."
    ],
@@ -81154,7 +81163,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "3836976622328d61": "Qué pueden hacer allí los agentes de aquí",
    "b20c269e7ad96f42": "Un agente nunca tiene allí más acceso que su propio modo aquí. Por debajo del acceso total, solo puede cambiar los hilos que inició este vínculo, no los hilos, proyectos ni ajustes propios de esa máquina.",
    "3aea27773d2ebc38": "Otra dirección…",
-@@ -17284,13 +17082,10 @@
+@@ -17321,13 +17119,10 @@
    "0437f14dc850d81d": ["Preferencia de carga de ", ["environment"]],
    "a49a651079f9664d": "Los nuevos hilos de los proyectos compartidos empiezan en la máquina con más CPU y memoria libres, ponderado por la preferencia de cada máquina.",
    "eee9cceb562f819c": "No se pudo cambiar este ajuste.",
@@ -81168,7 +81177,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "ad4c0dc7cb149010": "Reiniciar y desactivar",
    "6cf55bab5d92fa90": "Reiniciar y activar",
    "cf6dd5eb5d624b4b": "Micrófonos, el preferido primero",
-@@ -17318,24 +17113,8 @@
+@@ -17355,24 +17150,8 @@
    "7dbd7e8943e8931f": "Abriendo micrófono…",
    "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
    "5e863511e8af63b1": "iPhone y iPad",
@@ -81193,7 +81202,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "8f3543ce0f2efc8f": "Las notificaciones requieren un navegador compatible con HTTPS, o la app de escritorio. Solo sonido sigue disponible.",
    "ef17f1556922239b": "Las notificaciones no están disponibles en este navegador. Solo sonido sigue disponible.",
    "9ee6f063bf6f5ed6": "Permite las notificaciones en los ajustes del navegador o del sistema y vuelve a elegir esta opción. Solo sonido sigue disponible.",
-@@ -17792,7 +17571,6 @@
+@@ -17829,7 +17608,6 @@
    "49c842ce00271970": "Ruta al binario de la CLI de Kiro.",
    "8c50f508a32ef536": "Ruta al binario de Muse Code en este entorno. Inicia sesión con muse login en ese host.",
    "55c5e772a15a272b": "Ruta al binario de OpenCode.",
@@ -81201,7 +81210,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "85ed7d87f9d82e97": "Se guarda por separado en el host.",
    "05100e67460b0231": "Ruta al binario del agente de programación Pi.",
    "0cd1d572e8d4d0de": "Argumentos de CLI adicionales que se pasan a pi --mode rpc al iniciar la sesión.",
-@@ -18162,7 +17940,6 @@
+@@ -18199,7 +17977,6 @@
    "2cab47bc07d1607d": "Los webhooks ya no se retienen",
    "f871334ad1caf132": "T3 Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
    "286fdd2dd3d73246": "Las solicitudes a un entorno sin conexión ahora fallan. Lo que ya esté retenido se sigue entregando.",
@@ -81209,7 +81218,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "4f96b56e5ee2e4dc": "Este entorno se quitó de T3 Connect. Actívalo para volver a vincularlo.",
    "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
    "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
-@@ -18754,9 +18531,6 @@
+@@ -18791,9 +18568,6 @@
    ],
    "f21837892a7c1322": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
    "4caaafb5bd6e5556": "Legal",
@@ -81219,7 +81228,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "e39a57514be028e9": "Revisar",
    "7c0512387c3a42ea": "Estable",
    "3476687eaa175b32": "Nightly",
-@@ -19104,7 +18878,6 @@
+@@ -19141,7 +18915,6 @@
    "7c4ba57761477cff": "No se pudo permitir la captura de texto de apps",
    "f39eb68f8fe1edc6": "No se pudo comprobar este atajo.",
    "33de3826e1268c6a": "Pulsa tu atajo. Esc cancela.",
@@ -81227,7 +81236,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "eb34ce091b425e55": "Comprobando el atajo…",
    "8babdbdd84de9c84": "Listo para guardar.",
    "3f6cbae9912730a2": "Prueba un atajo como Ctrl+Shift+2.",
-@@ -20003,7 +19776,6 @@
+@@ -20040,7 +19813,6 @@
    "2d5c2ae988aab0e2": "Ese archivo de tema no es válido.",
    "e0dba26c06830eb7": "Elegir archivos",
    "7a0519cb192a9918": "Leyendo…",
@@ -81235,7 +81244,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "d9b33fc9ec6e71e5": "Añadir un tema",
    "bd980445dcea2bc1": "o importa un archivo",
    "00980f2deaad3a4c": "JSON del tema",
-@@ -20193,7 +19965,6 @@
+@@ -20230,7 +20002,6 @@
    ],
    "203b0c7de6b8a59b": ["¿Cambiar a ", ["label"], "?"],
    "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
@@ -81243,7 +81252,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "af1ffbe630449b72": ["Cambiar a ", ["label"]],
    "3f2a49a89d19f97d": [
      "Cambiar a ",
-@@ -20443,7 +20214,6 @@
+@@ -20487,7 +20258,6 @@
    "d0e96f3fe761fab8": "Endpoint de API personalizado",
    "8666717172688da8": "Comprobando el estado del proveedor",
    "e855a298a345f695": "Esperando a que el servidor informe de los detalles de instalación y autenticación.",
@@ -81251,7 +81260,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "0e32cc7d63961210": "No encontrado",
    "f07b905ec4f8c3cb": "No se detectó la CLI en el PATH.",
    "08edaeb8f59af541": ["No autenticado · ", ["method"]],
-@@ -20649,13 +20419,10 @@
+@@ -20693,13 +20463,10 @@
    "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
    "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
    "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
@@ -81265,7 +81274,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
    "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
    "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
-@@ -20817,7 +20584,6 @@
+@@ -20861,7 +20628,6 @@
    "5d79960ab601b701": "Elegir atajo",
    "2fbd421139ce3c29": "Atrás",
    "c4828c33d09ed09c": "Adelante",
@@ -81273,7 +81282,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Uso",
    "aba2fe3ecdb4e1ed": [
-@@ -20837,7 +20603,6 @@
+@@ -20881,7 +20647,6 @@
    "559c03ba240f117f": "El servidor de este equipo aún no está conectado",
    "4f9941ad8ed5c541": "Inténtalo de nuevo cuando se conecte.",
    "9a31dcf7a4717ebd": ["No se pudo añadir \"", ["name"], "\""],
@@ -81281,7 +81290,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "975137f883225ea8": "Solo se pueden añadir carpetas como proyectos",
    "b1334089f58d4000": "Suelta archivos en un hilo para adjuntarlos.",
    "ba96aa0a018ba351": "Suelta carpetas para añadir proyectos",
-@@ -20855,11 +20620,6 @@
+@@ -20899,11 +20664,6 @@
    "20de429f218cecde": [["name"], " está sobrecargado"],
    "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
    "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
@@ -81293,7 +81302,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "79c1175191d93fb9": "El trabajo espera una CPU libre la mayor parte del tiempo, así que los agentes y las compilaciones van lentos.",
    "a6932d527b6e3772": "El trabajo espera la mayor parte del tiempo a lecturas y escrituras del disco, así que los agentes van lentos.",
    "3bcac46e6636e88c": [
-@@ -21386,13 +21146,6 @@
+@@ -21430,13 +21190,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["No ha vuelto tras ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "No se aplicó la actualización",
@@ -81307,7 +81316,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
    "aed147971ae54e39": "No se pudo copiar",
    "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
-@@ -21419,13 +21172,11 @@
+@@ -21463,13 +21216,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", paso ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", paso ", ["number"]],
    "8d802467f2a7f93b": "¿Mostrar el uso de los agentes?",
@@ -81321,7 +81330,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
    "dd05e52097323d6a": "Lee su historial de sesiones.",
    "7c9ec5cf59c9dbda": "Por encima del ritmo: gastas más rápido de lo que avanza la ventana",
    "5c8b7faca2aff2b3": "Al ritmo de la ventana",
-@@ -22321,5 +22072,194 @@
+@@ -22476,5 +22227,194 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -81518,7 +81527,7 @@ index 417a615f418aa0ece4cac1fa040387023cf3c37c..d6dda43982eb8bfdd42b05b3de24735e
 +  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code."
  }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7c0404613 100644
+index 09e9bec7c672248cb5721d0721f8b2c92fcd8d7e..cd0bb1f0763f2235ddec1ca7abf2caa5c442da3b 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
 @@ -6092,13 +6092,6 @@
@@ -81812,7 +81821,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "d15324f768b3e25e": "Le clonage a démarré, mais son projet n’est pas apparu.",
    "59be9c259fa76f57": ["Clonage de ", ["repository"]],
    "1fe57bd1a1dcff23": "Ouvrez à nouveau ce lien une fois le clonage terminé.",
-@@ -15673,8 +15568,6 @@
+@@ -15710,8 +15605,6 @@
    "cd5e05a529847cb4": "Impossible d’ouvrir les Réglages Système. Réessayez Autoriser.",
    "47fc369e9a4a7dd4": "Accès complet au disque",
    "a7d90441942c4c42": ["Lire les cookies de ", ["browser"], " pour cet import."],
@@ -81821,7 +81830,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "e4955b221bd7c8ed": "Vous avez atteint la limite de profils. Choisissez un profil existant dans lequel importer.",
    "85ad4f28189b521f": "Depuis",
    "d61bde17529b8cf1": "Vers",
-@@ -15751,21 +15644,6 @@
+@@ -15788,21 +15681,6 @@
      " est ouvert, ses cookies ne peuvent donc pas encore être lus. Quittez-le, puis continuez."
    ],
    "33e46d95a6e43975": "Je l’ai quitté",
@@ -81843,7 +81852,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "defcbc970d66a405": [
      "Importer depuis ",
      {
-@@ -15819,7 +15697,6 @@
+@@ -15856,7 +15734,6 @@
    "23c1cb8450787fa4": "Préparation des modifications…",
    "e5303c69b96c06dc": "Vérifier les modifications",
    "c2ab637b0bf64772": "Connexion à votre bureau…",
@@ -81851,7 +81860,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "85474a0da7454f91": "Utilisez le fichier de paramètres des raccourcis de votre bureau. Un --config personnalisé ou NIRI_CONFIG peut changer son emplacement.",
    "b62fb1454a000d47": "Utilisez le fichier de paramètres des raccourcis de votre bureau. Sous Omarchy, utilisez votre propre fichier de raccourcis, pas celui par défaut.",
    "1fea9b88e86bfcea": ["Sauvegarde : ", ["path"]],
-@@ -15833,10 +15710,8 @@
+@@ -15870,10 +15747,8 @@
    "256a718904049152": "Raccourci",
    "8e69f303e7e62311": "Appuyez sur votre raccourci. Esc pour annuler.",
    "8ab8ef3dc5c9ccbe": "Seules ces modifications seront enregistrées. Nous conserverons une sauvegarde.",
@@ -81862,7 +81871,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "527020f2ae8b43af": [
      "Lié à ",
      {
-@@ -15849,15 +15724,6 @@
+@@ -15886,15 +15761,6 @@
    "e1fcc4b74faaae02": "Supprimer le raccourci…",
    "efa55bbb1d3aa45e": "Vérifier les modifications",
    "3e02b74615e20d82": "Configuration manuelle",
@@ -81878,7 +81887,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "4bf700ad94c0c486": "J’ai ajouté le raccourci",
    "cfbbe439fd61d6dd": "Compte ChatGPT à connecter",
    "b0f535667fb1e651": "Reconnecter ChatGPT",
-@@ -15880,13 +15746,6 @@
+@@ -15917,13 +15783,6 @@
    ],
    "e2965944edd98775": "Impossible d’installer t3",
    "53d25c6a8148e181": "Impossible de supprimer t3",
@@ -81892,7 +81901,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "497204e7b2dfae2d": ["Installé dans ", ["path"], ". Ouvrez un nouveau terminal pour l’utiliser."],
    "08a21c563e58a6e1": [
      "Installé dans ",
-@@ -15896,13 +15755,6 @@
+@@ -15933,13 +15792,6 @@
      ". Ouvrez un nouveau terminal pour l’utiliser."
    ],
    "0f4950bf5da43e32": ["Installé dans ", ["path"], ", qui n’est pas encore dans votre PATH."],
@@ -81906,7 +81915,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "73076e4b1abe7154": "Modèle OpenRouter",
    "3dd684fce2f7fd48": "Rechercher des modèles de transcription",
    "d6a83a50104ff552": "Impossible d’enregistrer cette modification. Vérifiez votre connexion et réessayez.",
-@@ -16008,10 +15860,7 @@
+@@ -16045,10 +15897,7 @@
    "73e395d4cb08ad28": "Installation de Codex.",
    "2d911c334e9f2a0d": "Vérification de Codex.",
    "cbbe7293960a5d6f": ["Utilise votre Codex installé · v", ["version"], "."],
@@ -81917,7 +81926,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "66f98835467ce801": "Finalisation de la connexion...",
    "222f13f4adfb81ed": ["Continuez en tant que ", ["email"], " sur OpenAI."],
    "ba40572040ee5f0f": "Terminez la connexion dans votre navigateur.",
-@@ -16031,7 +15880,6 @@
+@@ -16068,7 +15917,6 @@
    "9556324c52e143d4": "Configuration de Codex",
    "564d9e9e3de4ea8d": "Impossible de lire l’état de la configuration de Codex. Reconnectez-vous et réessayez.",
    "9a12ec418f919ea5": "Chemin du binaire",
@@ -81925,7 +81934,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "5154ad8f04662671": "Chemin du binaire Codex",
    "3dade534f028d632": "Impossible de lire le chemin du runtime",
    "9fe8ab688d5a67b8": "Chemin CODEX_HOME",
-@@ -16057,7 +15905,6 @@
+@@ -16094,7 +15942,6 @@
    "71adc93e24141120": "Vérification...",
    "adb02e7b08c65a4a": "Continuer avec ChatGPT",
    "ad6392ce4488c5dc": "Utiliser la CLI existante",
@@ -81933,7 +81942,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "90f46dbf8782cfde": "Se connecter",
    "2c2103f711ffceb5": "Essayer la connexion dans votre navigateur",
    "f2400365e53495c3": "Autres moyens de connexion",
-@@ -16201,7 +16048,6 @@
+@@ -16238,7 +16085,6 @@
    "4b3ae2362abf9fda": "Backend WSL",
    "40054beb65cb31c5": "(par défaut)",
    "d239ed7c6e542da6": "WSL uniquement",
@@ -81941,7 +81950,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "ba3bf51fa2a6ae22": "Exécuter uniquement WSL",
    "6a8d63ab52d247dd": "Utiliser Tailscale Serve pour exposer ce backend via une URL HTTPS MagicDNS.",
    "98d6a6eacdf5ff2b": "Activer Tailscale HTTPS",
-@@ -16228,8 +16074,6 @@
+@@ -16265,8 +16111,6 @@
    "a353886ba6693ab7": "Clients autorisés",
    "320abbac2c297ca3": "Activer l’accès réseau ?",
    "e3f8e8aa11137a18": "Désactiver l’accès réseau ?",
@@ -81950,7 +81959,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "cbe80eca0e698d0a": "Redémarrer et activer",
    "2628614d596fcd69": "Redémarrer et désactiver",
    "a2d5eb6f5a1d67ea": "Désactiver WSL et revenir à Windows ?",
-@@ -16238,12 +16082,7 @@
+@@ -16275,12 +16119,7 @@
    "25514bc3306419ab": "Démarrer le backend WSL",
    "05274816cd0b8669": "Exécuter uniquement le backend WSL ?",
    "c3e67c8230a47a12": "Réactiver le backend Windows ?",
@@ -81963,7 +81972,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "033c5775e5fb5b00": "Utiliser uniquement WSL",
    "c920939b5c6dd8af": "Exécuter les deux backends",
    "81c78109f4ae0e38": "Passer à Windows",
-@@ -16272,10 +16111,8 @@
+@@ -16309,10 +16148,8 @@
    "5efa21c55ba2ac54": "Cette connexion peut créer des liens d’accès, mais ne peut pas voir les clients autorisés.",
    "40335d08877bc746": "Application…",
    "84fc63fcbcce915e": "Désactiver Tailscale HTTPS ?",
@@ -81974,7 +81983,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "2a0148ea9068a814": "Port HTTPS",
    "7f4f2ba57d3d1c76": "Saisissez un port entre 1 et 65535.",
    "82af9c66caf2f40c": "Point de terminaison HTTPS",
-@@ -16307,13 +16144,7 @@
+@@ -16344,13 +16181,7 @@
    "60edca873aeab5aa": "Ces bases de données occupent encore l’espace libéré par le nettoyage de l’historique. Lancez la commande sur chaque machine pour le récupérer. Elle redémarre le service en arrière-plan. Quittez d’abord l’app de bureau si elle héberge l’environnement.",
    "63e94f9165c2d8be": [["amount"], " sur ", ["environment"]],
    "5e566004b35a229c": ["Récupération de ", ["amount"], " sur ", ["environment"]],
@@ -81988,7 +81997,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "127d03b4d22e1c7e": ["La dernière tentative a échoué : ", ["reason"]],
    "2b083cdcf213ce2f": "Récupérer",
    "32441d85d8403ba4": "Copier la commande",
-@@ -16330,19 +16161,6 @@
+@@ -16367,19 +16198,6 @@
      },
      " ?"
    ],
@@ -82008,7 +82017,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "c56b618d212bf018": "Redémarrer et récupérer",
    "2f712bd044f73b7d": "Vérification des environnements…",
    "3da1c6c4ef6f1238": [["failed"], " sur ", ["total"], " en échec"],
-@@ -16936,9 +16754,6 @@
+@@ -16973,9 +16791,6 @@
    "82af8a0e0d14fc69": "URL de recherche personnalisée",
    "31d7676b713825e4": "Utilisez %s à l’emplacement des termes de recherche.",
    "a34a786b38317a5a": "Saisissez une URL http ou https contenant %s. En attendant, les recherches utilisent DuckDuckGo.",
@@ -82018,7 +82027,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "62017ef7b25bf4cd": "Paramètres des appareils non enregistrés dans tous les environnements",
    "1fa14cc049b3d8bc": ["Impossible de mettre à jour ", ["environments"], "."],
    "b54d5742ca89d371": "Mettre à jour",
-@@ -17159,7 +16974,6 @@
+@@ -17196,7 +17011,6 @@
    "0d1271defa812dae": "Ouvrir keybindings.json",
    "ba861fd9cbf4595e": "Connectez un environnement pour modifier les raccourcis clavier.",
    "d2579ef5c9a5da83": "Cette connexion peut afficher les raccourcis clavier mais pas les modifier.",
@@ -82026,7 +82035,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "be1f3ea0fa490562": "Le raccourci correspondant le plus récent l’emporte quand les deux conditions peuvent s’appliquer.",
    "bc73d7a0c9ccc021": "Corrigez l’expression ci-dessus pour continuer l’édition visuelle.",
    "7189314b73d9fe61": "Non attribué",
-@@ -17171,8 +16985,6 @@
+@@ -17208,8 +17022,6 @@
    "67b629d0f2dcabdb": "À ma demande",
    "7649181bd2173f19": "Automatique",
    "a0027242afc82925": "Les agents n'envoient aucun retour à l'équipe T3.",
@@ -82035,7 +82044,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "9d32746c0e493ffb": "Bêta",
    "305873990baf4738": "Regroupe les fils de la barre latérale dans des dossiers de projet. Les fils épinglés restent en haut, les fils reportés et clos restent sous les dossiers.",
    "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
-@@ -17214,25 +17026,6 @@
+@@ -17251,25 +17063,6 @@
      },
      ". Tant qu’elle est désactivée, rien de nouveau ne démarre via une association ; les tâches en cours se terminent."
    ],
@@ -82061,7 +82070,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "3836976622328d61": "Ce que les agents d’ici peuvent faire là-bas",
    "b20c269e7ad96f42": "Un agent n’a jamais plus d’accès là-bas que son propre mode ici. Sans accès complet, il ne peut modifier que les fils lancés par cette association, pas les fils, projets ou paramètres propres à cette machine.",
    "3aea27773d2ebc38": "Autre adresse…",
-@@ -17374,13 +17167,10 @@
+@@ -17411,13 +17204,10 @@
    "0437f14dc850d81d": ["Préférence de charge de ", ["environment"]],
    "a49a651079f9664d": "Les nouveaux fils des projets partagés démarrent sur la machine qui a le plus de CPU et de mémoire libres, pondéré par la préférence de chaque machine.",
    "eee9cceb562f819c": "Impossible de modifier ce paramètre.",
@@ -82075,7 +82084,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "ad4c0dc7cb149010": "Redémarrer et désactiver",
    "6cf55bab5d92fa90": "Redémarrer et activer",
    "cf6dd5eb5d624b4b": "Microphones, par ordre de préférence",
-@@ -17408,24 +17198,8 @@
+@@ -17445,24 +17235,8 @@
    "7dbd7e8943e8931f": "Ouverture du microphone…",
    "efa31f38b611e912": "Impossible de lire cet enregistrement. Essayez de réenregistrer.",
    "5e863511e8af63b1": "iPhone et iPad",
@@ -82100,7 +82109,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "8f3543ce0f2efc8f": "Les notifications nécessitent un navigateur compatible via HTTPS, ou l’app de bureau. Le son seul reste disponible.",
    "ef17f1556922239b": "Les notifications ne sont pas disponibles dans ce navigateur. Le son seul reste disponible.",
    "9ee6f063bf6f5ed6": "Autorisez les notifications dans les paramètres de votre navigateur ou de votre système, puis choisissez à nouveau cette option. Le son seul reste disponible.",
-@@ -17886,7 +17660,6 @@
+@@ -17923,7 +17697,6 @@
    "49c842ce00271970": "Chemin du binaire de la CLI Kiro.",
    "8c50f508a32ef536": "Chemin du binaire Muse Code sur cet environnement. Connectez-vous avec muse login sur cet hôte.",
    "55c5e772a15a272b": "Chemin du binaire OpenCode.",
@@ -82108,7 +82117,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "85ed7d87f9d82e97": "Stocké séparément sur l’hôte.",
    "05100e67460b0231": "Chemin du binaire de l’agent de code Pi.",
    "0cd1d572e8d4d0de": "Arguments CLI supplémentaires passés à pi --mode rpc au démarrage de la session.",
-@@ -18262,7 +18035,6 @@
+@@ -18299,7 +18072,6 @@
    "2cab47bc07d1607d": "Webhooks plus conservés",
    "f871334ad1caf132": "T3 Connect conserve les requêtes webhook jusqu’à 24 heures pendant que cet environnement est hors ligne.",
    "286fdd2dd3d73246": "Les requêtes vers un environnement hors ligne échouent désormais. Ce qui est déjà conservé est quand même livré.",
@@ -82116,7 +82125,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "4f96b56e5ee2e4dc": "Cet environnement a été retiré de T3 Connect. Activez-le pour l’associer à nouveau.",
    "ab9e1df2e5b6ad0b": "T3 Connect est activé, mais les autres appareils ne peuvent pas joindre cet environnement.",
    "62af7bbbac72b205": "T3 Connect est activé. L’accessibilité n’a pas encore été vérifiée.",
-@@ -18854,9 +18626,6 @@
+@@ -18891,9 +18663,6 @@
    ],
    "f21837892a7c1322": "Voyez vos agents, importez des projets et configurez votre téléphone.",
    "4caaafb5bd6e5556": "Mentions légales",
@@ -82126,7 +82135,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "e39a57514be028e9": "Consulter",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19204,7 +18973,6 @@
+@@ -19241,7 +19010,6 @@
    "7c4ba57761477cff": "Impossible d’autoriser la capture du texte des apps",
    "f39eb68f8fe1edc6": "Impossible de vérifier ce raccourci.",
    "33de3826e1268c6a": "Appuyez sur votre raccourci. Esc pour annuler.",
@@ -82134,7 +82143,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "eb34ce091b425e55": "Vérification du raccourci…",
    "8babdbdd84de9c84": "Prêt à enregistrer.",
    "3f6cbae9912730a2": "Essayez un raccourci comme Ctrl+Shift+2.",
-@@ -20110,7 +19878,6 @@
+@@ -20147,7 +19915,6 @@
    "2d5c2ae988aab0e2": "Ce fichier de thème n’est pas valide.",
    "e0dba26c06830eb7": "Choisir des fichiers",
    "7a0519cb192a9918": "Lecture…",
@@ -82142,7 +82151,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "d9b33fc9ec6e71e5": "Ajouter un thème",
    "bd980445dcea2bc1": "ou importer un fichier",
    "00980f2deaad3a4c": "JSON du thème",
-@@ -20316,7 +20083,6 @@
+@@ -20353,7 +20120,6 @@
    ],
    "203b0c7de6b8a59b": ["Passer à ", ["label"], " ?"],
    "b12bea69716ccd10": "Les mises à jour de cette app sont désactivées ici, réinstallez-la vous-même pour changer.",
@@ -82150,7 +82159,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "af1ffbe630449b72": ["Passer à ", ["label"]],
    "3f2a49a89d19f97d": [
      "Passer à ",
-@@ -20569,7 +20335,6 @@
+@@ -20613,7 +20379,6 @@
    "d0e96f3fe761fab8": "API personnalisée",
    "8666717172688da8": "Vérification du statut du fournisseur",
    "e855a298a345f695": "En attente des détails d’installation et d’authentification du serveur.",
@@ -82158,7 +82167,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "0e32cc7d63961210": "Introuvable",
    "f07b905ec4f8c3cb": "CLI non détectée dans le PATH.",
    "08edaeb8f59af541": ["Non authentifié · ", ["method"]],
-@@ -20779,13 +20544,10 @@
+@@ -20823,13 +20588,10 @@
    "d503b7b5c884e329": "titres de fils générés prompt style personnalisé nommage renommer régénérer",
    "4a586e2689f2d497": "à propos rechercher des mises à jour télécharger installer mettre à niveau version",
    "44d8a71d6a8af6ff": "canal de publication stable latest nightly préversion",
@@ -82172,7 +82181,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "0c46d104588a93ed": "télémétrie analytique données d’utilisation suivi mentions légales refuser",
    "4a235d1b7925d25e": "OTel OTLP télémétrie export points de terminaison journaux traces métriques Grafana",
    "ed563ada609c0b4a": "journaux traces processus historique des ressources échecs spans cpu mémoire",
-@@ -20937,7 +20699,6 @@
+@@ -20981,7 +20743,6 @@
    "5d79960ab601b701": "Choisir un raccourci",
    "2fbd421139ce3c29": "Revenir en arrière",
    "c4828c33d09ed09c": "Avancer",
@@ -82180,7 +82189,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "b1b6544a2908aef6": "Tickets",
    "883cb1fd1467ce6f": "Utilisation",
    "aba2fe3ecdb4e1ed": [
-@@ -20957,7 +20718,6 @@
+@@ -21001,7 +20762,6 @@
    "559c03ba240f117f": "Le serveur de cet ordinateur n’est pas encore connecté",
    "4f9941ad8ed5c541": "Réessayez quand il sera connecté.",
    "9a31dcf7a4717ebd": ["Impossible d’ajouter « ", ["name"], " »"],
@@ -82188,7 +82197,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "975137f883225ea8": "Seuls des dossiers peuvent être ajoutés comme projets",
    "b1334089f58d4000": "Déposez des fichiers sur un fil pour les joindre.",
    "ba96aa0a018ba351": "Déposez des dossiers pour ajouter des projets",
-@@ -20975,11 +20735,6 @@
+@@ -21019,11 +20779,6 @@
    "20de429f218cecde": [["name"], " est surchargé"],
    "cc68f10e6c5a1150": "Les agents attendent sans cesse que le système libère de la mémoire, ils peuvent donc cesser de répondre. Arrêter le plus gros agent aide les autres.",
    "86bfd4007360f1b2": "Les agents échouent une fois le disque plein. Supprimez les worktrees dont vous n’avez plus besoin.",
@@ -82200,7 +82209,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "79c1175191d93fb9": "Le travail attend un processeur libre la plupart du temps, les agents et les builds sont donc lents.",
    "a6932d527b6e3772": "Le travail attend la plupart du temps des lectures et écritures disque, les agents sont donc lents.",
    "3bcac46e6636e88c": [
-@@ -21507,13 +21262,6 @@
+@@ -21551,13 +21306,6 @@
    "ef55990f7990c126": [["machine"], " : ", ["failure"]],
    "a7be9c004ebea0fa": ["Pas revenu après ", ["minutes"], " minutes"],
    "2d7f09fb99b5c4a9": "La mise à jour ne s’est pas appliquée",
@@ -82214,7 +82223,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "9e415f0ae5ad30e1": "Mise à jour du fournisseur interrompue",
    "aed147971ae54e39": "Échec de la copie",
    "6f1987ad33d55517": ["Saturation et luminosité de ", ["label"]],
-@@ -21540,13 +21288,11 @@
+@@ -21584,13 +21332,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", étape ", ["number"]],
    "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
@@ -82228,7 +82237,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
    "dd05e52097323d6a": "Lit son historique de sessions.",
    "7c9ec5cf59c9dbda": "En avance : consommation plus rapide que l’écoulement de la fenêtre",
    "5c8b7faca2aff2b3": "Au rythme de la fenêtre",
-@@ -22430,5 +22176,199 @@
+@@ -22587,5 +22333,199 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -82430,7 +82439,7 @@ index 99b5fa1f9aed46600ca75c2593df581750944a2f..83e10a687eb51122b284eae986f4dcc7
 +  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c876adef17 100644
+index 6a9b187954c5b2ab43e48196e315a5fbc69b9e02..a5ee4ed61e80af01680a86436fec39e65e74a1ac 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
 @@ -5735,13 +5735,6 @@
@@ -83054,7 +83063,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "af1ffbe630449b72": [["label"], " に切り替え"],
    "3f2a49a89d19f97d": [
      {
-@@ -19600,7 +19374,6 @@
+@@ -19607,7 +19381,6 @@
    "d0e96f3fe761fab8": "カスタム API エンドポイント",
    "8666717172688da8": "プロバイダーのステータスを確認しています",
    "e855a298a345f695": "サーバーからインストールと認証の詳細が報告されるのを待っています。",
@@ -83062,7 +83071,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "0e32cc7d63961210": "見つかりません",
    "f07b905ec4f8c3cb": "PATH に CLI が見つかりません。",
    "08edaeb8f59af541": ["未認証 · ", ["method"]],
-@@ -19806,13 +19579,10 @@
+@@ -19813,13 +19586,10 @@
    "d503b7b5c884e329": "生成 スレッドタイトル プロンプト カスタム スタイル 命名 名前の変更 再生成 titles",
    "4a586e2689f2d497": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
    "44d8a71d6a8af6ff": "リリース チャンネル stable latest nightly プレリリース channel",
@@ -83076,7 +83085,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "0c46d104588a93ed": "テレメトリー 分析 使用状況データ トラッキング 法的事項 オプトアウト telemetry",
    "4a235d1b7925d25e": "OTel OTLP テレメトリー エクスポート エンドポイント ログ トレース メトリクス Grafana",
    "ed563ada609c0b4a": "ログ トレース プロセス リソース履歴 失敗 スパン CPU メモリ diagnostics",
-@@ -19967,7 +19737,6 @@
+@@ -19974,7 +19744,6 @@
    "5d79960ab601b701": "ショートカットを選択",
    "2fbd421139ce3c29": "戻る",
    "c4828c33d09ed09c": "進む",
@@ -83084,7 +83093,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "b1b6544a2908aef6": "Issue",
    "883cb1fd1467ce6f": "使用量",
    "aba2fe3ecdb4e1ed": [
-@@ -19986,7 +19755,6 @@
+@@ -19993,7 +19762,6 @@
    "559c03ba240f117f": "このコンピューターのサーバーはまだ接続されていません",
    "4f9941ad8ed5c541": "接続されたらもう一度お試しください。",
    "9a31dcf7a4717ebd": ["「", ["name"], "」を追加できませんでした"],
@@ -83092,7 +83101,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "975137f883225ea8": "プロジェクトとして追加できるのはフォルダーのみです",
    "b1334089f58d4000": "スレッドにファイルをドロップすると添付できます。",
    "ba96aa0a018ba351": "フォルダーをドロップしてプロジェクトを追加",
-@@ -20004,11 +19772,6 @@
+@@ -20011,11 +19779,6 @@
    "20de429f218cecde": [["name"], " が過負荷です"],
    "cc68f10e6c5a1150": "システムがメモリを解放する間、エージェントが待たされ続けるため、応答しなくなる可能性があります。最も大きいエージェントを停止すると、他のエージェントが楽になります。",
    "86bfd4007360f1b2": "ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
@@ -83104,7 +83113,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
    "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
    "3bcac46e6636e88c": [["count"], " コア"],
-@@ -20499,13 +20262,6 @@
+@@ -20506,13 +20269,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分経っても復帰しません"],
    "2d7f09fb99b5c4a9": "更新は適用されませんでした",
@@ -83118,7 +83127,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
    "aed147971ae54e39": "コピーできませんでした",
    "6f1987ad33d55517": [["label"], " の彩度と明度"],
-@@ -20532,13 +20288,11 @@
+@@ -20539,13 +20295,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "、ステップ ", ["number"], "、", ["summary"]],
    "714f828e9d55616b": [["step"], "、ステップ ", ["number"]],
    "8d802467f2a7f93b": "エージェントの使用状況を表示しますか？",
@@ -83132,7 +83141,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
    "dd05e52097323d6a": "セッション履歴を読み取ります。",
    "7c9ec5cf59c9dbda": "ペース超過: 期間の経過より速く消費しています",
    "5c8b7faca2aff2b3": "期間に対して適正なペース",
-@@ -21366,5 +21120,198 @@
+@@ -21479,5 +21233,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -83333,7 +83342,7 @@ index 74836cf457f81af36d4fe52efc1e706e5f4c1d99..ac40f24de8955e1b56560d58decd30c8
 +  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。"
  }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711f4731bb2 100644
+index b8a41016540152d0ac7f11116877d99b85d40bcd..95484184a12838e9d22384b65c5576758f3a7d9e 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
 @@ -5624,13 +5624,6 @@
@@ -83958,7 +83967,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "af1ffbe630449b72": [["label"], "(으)로 전환"],
    "3f2a49a89d19f97d": [
      {
-@@ -19469,7 +19242,6 @@
+@@ -19476,7 +19249,6 @@
    "d0e96f3fe761fab8": "사용자 지정 엔드포인트",
    "8666717172688da8": "제공자 상태 확인 중",
    "e855a298a345f695": "서버가 설치 및 인증 정보를 보고하기를 기다리는 중입니다.",
@@ -83966,7 +83975,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "0e32cc7d63961210": "찾을 수 없음",
    "f07b905ec4f8c3cb": "PATH에서 CLI를 찾을 수 없습니다.",
    "08edaeb8f59af541": ["인증되지 않음 · ", ["method"]],
-@@ -19675,13 +19447,10 @@
+@@ -19682,13 +19454,10 @@
    "d503b7b5c884e329": "생성된 스레드 제목 프롬프트 사용자 지정 스타일 이름 지정 이름 바꾸기 다시 생성",
    "4a586e2689f2d497": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
    "44d8a71d6a8af6ff": "릴리스 채널 안정 latest nightly 사전 릴리스",
@@ -83980,7 +83989,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "0c46d104588a93ed": "원격 분석 분석 사용 데이터 추적 법적 옵트아웃",
    "4a235d1b7925d25e": "OTel OTLP 원격 분석 내보내기 엔드포인트 로그 추적 메트릭 Grafana",
    "ed563ada609c0b4a": "로그 추적 프로세스 리소스 기록 실패 스팬 cpu 메모리",
-@@ -19822,7 +19591,6 @@
+@@ -19829,7 +19598,6 @@
    "5d79960ab601b701": "단축키 선택",
    "2fbd421139ce3c29": "뒤로",
    "c4828c33d09ed09c": "앞으로",
@@ -83988,7 +83997,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "b1b6544a2908aef6": "이슈",
    "883cb1fd1467ce6f": "사용량",
    "aba2fe3ecdb4e1ed": [
-@@ -19841,7 +19609,6 @@
+@@ -19848,7 +19616,6 @@
    "559c03ba240f117f": "이 컴퓨터의 서버가 아직 연결되지 않았습니다",
    "4f9941ad8ed5c541": "연결되면 다시 시도하세요.",
    "9a31dcf7a4717ebd": ["\"", ["name"], "\"을(를) 추가할 수 없습니다"],
@@ -83996,7 +84005,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "975137f883225ea8": "폴더만 프로젝트로 추가할 수 있습니다",
    "b1334089f58d4000": "파일을 첨부하려면 스레드에 끌어다 놓으세요.",
    "ba96aa0a018ba351": "프로젝트를 추가하려면 폴더를 끌어다 놓으세요",
-@@ -19859,11 +19626,6 @@
+@@ -19866,11 +19633,6 @@
    "20de429f218cecde": [["name"], " 과부하"],
    "cc68f10e6c5a1150": "시스템이 메모리를 확보하는 동안 에이전트가 계속 기다리므로 응답하지 않을 수 있습니다. 가장 큰 에이전트를 중지하면 나머지에 도움이 됩니다.",
    "86bfd4007360f1b2": "디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 삭제하세요.",
@@ -84008,7 +84017,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "79c1175191d93fb9": "작업이 대부분의 시간 동안 여유 CPU를 기다리고 있어 에이전트와 빌드가 느리게 실행됩니다.",
    "a6932d527b6e3772": "작업이 대부분의 시간 동안 디스크 읽기와 쓰기를 기다리고 있어 에이전트가 느리게 실행됩니다.",
    "3bcac46e6636e88c": [["count"], "코어"],
-@@ -20354,13 +20116,6 @@
+@@ -20361,13 +20123,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], "분이 지나도 돌아오지 않음"],
    "2d7f09fb99b5c4a9": "업데이트가 적용되지 않았습니다",
@@ -84022,7 +84031,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "9e415f0ae5ad30e1": "제공자 업데이트가 중단되었습니다",
    "aed147971ae54e39": "복사하지 못했습니다",
    "6f1987ad33d55517": [["label"], " 채도 및 밝기"],
-@@ -20387,13 +20142,11 @@
+@@ -20394,13 +20149,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", ", ["number"], "단계, ", ["summary"]],
    "714f828e9d55616b": [["step"], ", ", ["number"], "단계"],
    "8d802467f2a7f93b": "에이전트 사용량을 표시할까요?",
@@ -84036,7 +84045,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
    "dd05e52097323d6a": "세션 기록을 읽습니다.",
    "7c9ec5cf59c9dbda": "속도 초과: 기간이 지나는 것보다 빠르게 사용 중",
    "5c8b7faca2aff2b3": "기간에 맞는 속도",
-@@ -21215,5 +20968,193 @@
+@@ -21328,5 +21081,193 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -84232,7 +84241,7 @@ index 701e8d0ffaa0ab806ea4b5ad93c2d37b96a0f2d4..f5788d0dbb4b0516217eaca8af65a711
 +  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다."
  }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5fcbfb1372 100644
+index df6bb34614c2557f1cb8e6f06993c9878c716284..daa1ba1f7c0c23178a5ccd0014bc49cb89dcb43e 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
 @@ -6761,13 +6761,6 @@
@@ -84526,7 +84535,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "d15324f768b3e25e": "Klonowanie rozpoczęło się, ale projekt się nie pojawił.",
    "59be9c259fa76f57": ["Klonowanie ", ["repository"]],
    "1fe57bd1a1dcff23": "Otwórz ten link ponownie po zakończeniu klonowania.",
-@@ -16923,8 +16818,6 @@
+@@ -16965,8 +16860,6 @@
      ["browser"],
      " na potrzeby tego importu."
    ],
@@ -84535,7 +84544,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "e4955b221bd7c8ed": "Osiągnięto limit profili. Wybierz istniejący profil, do którego chcesz zaimportować.",
    "85ad4f28189b521f": "Z",
    "d61bde17529b8cf1": "Do",
-@@ -17023,22 +16916,6 @@
+@@ -17065,22 +16958,6 @@
      " jest otwarta, więc jej pliki cookie nie mogą być jeszcze odczytane. Zamknij ją, a następnie kontynuuj."
    ],
    "33e46d95a6e43975": "Zamknąłem ją",
@@ -84558,7 +84567,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "defcbc970d66a405": [
      "Importuj z ",
      {
-@@ -17088,7 +16965,6 @@
+@@ -17130,7 +17007,6 @@
    "23c1cb8450787fa4": "Przygotowywanie zmian…",
    "e5303c69b96c06dc": "Przejrzyj zmiany",
    "c2ab637b0bf64772": "Łączenie z Twoim pulpitem…",
@@ -84566,7 +84575,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "85474a0da7454f91": "Użyj pliku ustawień skrótów Twojego pulpitu. Niestandardowy parametr --config albo NIRI_CONFIG może zmienić jego położenie.",
    "b62fb1454a000d47": "Użyj pliku ustawień skrótów Twojego pulpitu. W Omarchy użyj własnego pliku powiązań, nie jego domyślnych.",
    "1fea9b88e86bfcea": ["Kopia zapasowa: ", ["path"]],
-@@ -17102,10 +16978,8 @@
+@@ -17144,10 +17020,8 @@
    "256a718904049152": "Skrót",
    "8e69f303e7e62311": "Naciśnij swój skrót. Esc anuluje.",
    "8ab8ef3dc5c9ccbe": "Tylko te zmiany zostaną zapisane. Zachowamy kopię zapasową.",
@@ -84577,7 +84586,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "527020f2ae8b43af": [
      "Powiązane z ",
      {
-@@ -17118,15 +16992,6 @@
+@@ -17160,15 +17034,6 @@
    "e1fcc4b74faaae02": "Usuń skrót…",
    "efa55bbb1d3aa45e": "Przejrzyj zmiany",
    "3e02b74615e20d82": "Konfiguracja ręczna",
@@ -84593,7 +84602,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "4bf700ad94c0c486": "Dodałem skrót",
    "cfbbe439fd61d6dd": "Konto ChatGPT do połączenia",
    "b0f535667fb1e651": "Połącz ponownie z ChatGPT",
-@@ -17149,13 +17014,6 @@
+@@ -17191,13 +17056,6 @@
    ],
    "e2965944edd98775": "Nie udało się zainstalować t3",
    "53d25c6a8148e181": "Nie udało się usunąć t3",
@@ -84607,7 +84616,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "497204e7b2dfae2d": [
      "Zainstalowano w ",
      ["path"],
-@@ -17173,13 +17031,6 @@
+@@ -17215,13 +17073,6 @@
      ["path"],
      ", ale ten katalog nie jest jeszcze w Twoim PATH."
    ],
@@ -84621,7 +84630,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "73076e4b1abe7154": "Model OpenRouter",
    "3dd684fce2f7fd48": "Wyszukaj modele transkrypcji",
    "d6a83a50104ff552": "Nie udało się zapisać tej zmiany. Sprawdź połączenie i spróbuj ponownie.",
-@@ -17285,10 +17136,7 @@
+@@ -17327,10 +17178,7 @@
    "73e395d4cb08ad28": "Instalowanie Codex.",
    "2d911c334e9f2a0d": "Sprawdzanie Codex.",
    "cbbe7293960a5d6f": ["Twój zainstalowany Codex · v", ["version"], "."],
@@ -84632,7 +84641,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "66f98835467ce801": "Kończenie logowania...",
    "222f13f4adfb81ed": ["Kontynuuj jako ", ["email"], " na OpenAI."],
    "ba40572040ee5f0f": "Dokończ logowanie w przeglądarce.",
-@@ -17308,7 +17156,6 @@
+@@ -17350,7 +17198,6 @@
    "9556324c52e143d4": "Konfiguracja Codex",
    "564d9e9e3de4ea8d": "Nie udało się odczytać stanu konfiguracji Codex. Połącz ponownie i spróbuj jeszcze raz.",
    "9a12ec418f919ea5": "Ścieżka pliku binarnego",
@@ -84640,7 +84649,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "5154ad8f04662671": "Ścieżka pliku binarnego Codex",
    "3dade534f028d632": "Nie udało się odczytać ścieżki środowiska uruchomieniowego",
    "9fe8ab688d5a67b8": "Ścieżka CODEX_HOME",
-@@ -17334,7 +17181,6 @@
+@@ -17376,7 +17223,6 @@
    "71adc93e24141120": "Sprawdzanie...",
    "adb02e7b08c65a4a": "Kontynuuj z ChatGPT",
    "ad6392ce4488c5dc": "Użyj istniejącego CLI",
@@ -84648,7 +84657,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "90f46dbf8782cfde": "Połącz",
    "2c2103f711ffceb5": "Wypróbuj logowanie w przeglądarce",
    "f2400365e53495c3": "Inne sposoby połączenia",
-@@ -17481,7 +17327,6 @@
+@@ -17523,7 +17369,6 @@
    "4b3ae2362abf9fda": "Backend WSL",
    "40054beb65cb31c5": "(domyślnie)",
    "d239ed7c6e542da6": "Tylko WSL",
@@ -84656,7 +84665,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "ba3bf51fa2a6ae22": "Uruchamiaj tylko WSL",
    "6a8d63ab52d247dd": "Użyj Tailscale Serve, aby udostępnić ten backend przez adres URL HTTPS MagicDNS.",
    "98d6a6eacdf5ff2b": "Włącz Tailscale HTTPS",
-@@ -17508,8 +17353,6 @@
+@@ -17550,8 +17395,6 @@
    "a353886ba6693ab7": "Autoryzowani klienci",
    "320abbac2c297ca3": "Włączyć dostęp do sieci?",
    "e3f8e8aa11137a18": "Wyłączyć dostęp do sieci?",
@@ -84665,7 +84674,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "cbe80eca0e698d0a": "Uruchom ponownie i włącz",
    "2628614d596fcd69": "Uruchom ponownie i wyłącz",
    "a2d5eb6f5a1d67ea": "Wyłączyć WSL i przełączyć z powrotem na Windows?",
-@@ -17518,12 +17361,7 @@
+@@ -17560,12 +17403,7 @@
    "25514bc3306419ab": "Uruchom backend WSL",
    "05274816cd0b8669": "Uruchamiać tylko backend WSL?",
    "c3e67c8230a47a12": "Włączyć ponownie backend Windows?",
@@ -84678,7 +84687,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "033c5775e5fb5b00": "Używaj tylko WSL",
    "c920939b5c6dd8af": "Uruchom oba backendy",
    "81c78109f4ae0e38": "Przełącz na Windows",
-@@ -17552,10 +17390,8 @@
+@@ -17594,10 +17432,8 @@
    "5efa21c55ba2ac54": "To połączenie może tworzyć linki dostępu, ale nie może wyświetlać autoryzowanych klientów.",
    "40335d08877bc746": "Zastosowywanie…",
    "84fc63fcbcce915e": "Wyłączyć Tailscale HTTPS?",
@@ -84689,7 +84698,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "2a0148ea9068a814": "Port HTTPS",
    "7f4f2ba57d3d1c76": "Podaj port z zakresu od 1 do 65535.",
    "82af9c66caf2f40c": "Punkt końcowy HTTPS",
-@@ -17587,13 +17423,7 @@
+@@ -17629,13 +17465,7 @@
    "60edca873aeab5aa": "Te bazy danych wciąż zajmują przestrzeń zwolnioną przez czyszczenie historii. Uruchom polecenie na każdym komputerze, aby ją odzyskać. To uruchamia ponownie usługę w tle. Najpierw zamknij aplikację na komputerze, jeśli hostuje to środowisko.",
    "63e94f9165c2d8be": [["amount"], " w ", ["environment"]],
    "5e566004b35a229c": ["Odzyskiwanie ", ["amount"], " w ", ["environment"]],
@@ -84703,7 +84712,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "127d03b4d22e1c7e": ["Ostatnia próba nie powiodła się: ", ["reason"]],
    "2b083cdcf213ce2f": "Odzyskaj",
    "32441d85d8403ba4": "Skopiuj polecenie",
-@@ -17610,19 +17440,6 @@
+@@ -17652,19 +17482,6 @@
      },
      "?"
    ],
@@ -84723,7 +84732,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "c56b618d212bf018": "Uruchom ponownie i odzyskaj",
    "2f712bd044f73b7d": "Sprawdzanie środowisk…",
    "3da1c6c4ef6f1238": [["failed"], " z ", ["total"], " nie powiodło się"],
-@@ -18246,9 +18063,6 @@
+@@ -18288,9 +18105,6 @@
    "82af8a0e0d14fc69": "Niestandardowy adres URL wyszukiwania",
    "31d7676b713825e4": "Użyj %s tam, gdzie mają trafić szukane hasła.",
    "a34a786b38317a5a": "Podaj adres http lub https zawierający %s. Do tego czasu wyszukiwania używają DuckDuckGo.",
@@ -84733,7 +84742,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "62017ef7b25bf4cd": "Ustawienia urządzenia niezapisane na wszystkich środowiskach",
    "1fa14cc049b3d8bc": ["Nie udało się zaktualizować ", ["environments"], "."],
    "b54d5742ca89d371": "Aktualizuj",
-@@ -18469,7 +18283,6 @@
+@@ -18511,7 +18325,6 @@
    "0d1271defa812dae": "Otwórz keybindings.json",
    "ba861fd9cbf4595e": "Połącz środowisko, aby zmieniać skróty klawiszowe.",
    "d2579ef5c9a5da83": "To połączenie może wyświetlać skróty klawiszowe, ale nie może ich zmieniać.",
@@ -84741,7 +84750,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "be1f3ea0fa490562": "Gdy oba warunki mogą wystąpić, wygrywa najnowszy pasujący skrót.",
    "bc73d7a0c9ccc021": "Popraw powyższe wyrażenie, aby dalej edytować wizualnie.",
    "7189314b73d9fe61": "Nieprzypisany",
-@@ -18481,8 +18294,6 @@
+@@ -18523,8 +18336,6 @@
    "67b629d0f2dcabdb": "Kiedy o to poproszę",
    "7649181bd2173f19": "Automatyczne",
    "a0027242afc82925": "Agenci nie wysyłają zespołowi T3 żadnych informacji zwrotnych.",
@@ -84750,7 +84759,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",
    "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
-@@ -18524,24 +18335,6 @@
+@@ -18566,24 +18377,6 @@
      },
      ". Dopóki jest wyłączone, przez powiązanie nic nowego się nie uruchamia; działające zadania kończą się."
    ],
@@ -84775,7 +84784,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "3836976622328d61": "Co agenci tutaj mogą robić tam",
    "b20c269e7ad96f42": "Agent nigdy nie uzyska tam więcej dostępu niż wynika z jego trybu tutaj. Poniżej pełnego dostępu może zmieniać tylko wątki rozpoczęte przez to powiązanie, a nie własne wątki, projekty ani ustawienia tamtego komputera.",
    "3aea27773d2ebc38": "Inny adres…",
-@@ -18690,13 +18483,10 @@
+@@ -18732,13 +18525,10 @@
    "0437f14dc850d81d": ["Preferencje obciążenia: ", ["environment"]],
    "a49a651079f9664d": "Nowe wątki we współdzielonych projektach uruchamiają się na komputerze z największą ilością wolnego CPU i pamięci, ważonym zgodnie z preferencjami każdego komputera.",
    "eee9cceb562f819c": "Nie udało się zmienić tego ustawienia.",
@@ -84789,7 +84798,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "ad4c0dc7cb149010": "Uruchom ponownie i wyłącz",
    "6cf55bab5d92fa90": "Uruchom ponownie i włącz",
    "cf6dd5eb5d624b4b": "Mikrofony, preferowane najpierw",
-@@ -18724,24 +18514,8 @@
+@@ -18766,24 +18556,8 @@
    "7dbd7e8943e8931f": "Otwieranie mikrofonu…",
    "efa31f38b611e912": "Nie udało się odtworzyć tego nagrania. Spróbuj nagrać ponownie.",
    "5e863511e8af63b1": "iPhone i iPad",
@@ -84814,7 +84823,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "8f3543ce0f2efc8f": "Powiadomienia wymagają obsługiwanej przeglądarki przez HTTPS lub aplikacji pulpitowej. Sam dźwięk nadal jest dostępny.",
    "ef17f1556922239b": "Powiadomienia są niedostępne w tej przeglądarce. Sam dźwięk nadal jest dostępny.",
    "9ee6f063bf6f5ed6": "Zezwól na powiadomienia w ustawieniach przeglądarki lub systemu, a potem wybierz tę opcję ponownie. Sam dźwięk nadal jest dostępny.",
-@@ -19198,7 +18972,6 @@
+@@ -19240,7 +19014,6 @@
    "49c842ce00271970": "Ścieżka do pliku binarnego Kiro CLI.",
    "8c50f508a32ef536": "Ścieżka do pliku binarnego Muse Code na tym środowisku. Zaloguj się przez muse login na tym hoście.",
    "55c5e772a15a272b": "Ścieżka do pliku binarnego OpenCode.",
@@ -84822,7 +84831,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "85ed7d87f9d82e97": "Przechowywane osobno na hoście.",
    "05100e67460b0231": "Ścieżka do pliku binarnego agenta kodującego Pi.",
    "0cd1d572e8d4d0de": "Dodatkowe argumenty CLI przekazywane do pi --mode rpc przy starcie sesji.",
-@@ -19572,7 +19345,6 @@
+@@ -19614,7 +19387,6 @@
    "2cab47bc07d1607d": "Webhooki już niewstrzymywane",
    "f871334ad1caf132": "T3 Connect przechowuje żądania webhooków do 24 godzin, gdy to środowisko jest offline.",
    "286fdd2dd3d73246": "Żądania do środowiska offline kończą się teraz niepowodzeniem. Wszystko, co już wstrzymano, zostanie dostarczone.",
@@ -84830,7 +84839,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "4f96b56e5ee2e4dc": "To środowisko zostało usunięte z T3 Connect. Włącz je, aby powiązać ponownie.",
    "ab9e1df2e5b6ad0b": "T3 Connect jest włączone, ale inne urządzenia nie mogą uzyskać dostępu do tego środowiska.",
    "62af7bbbac72b205": "T3 Connect jest włączone. Dostępność nie została jeszcze sprawdzona.",
-@@ -20176,9 +19948,6 @@
+@@ -20218,9 +19990,6 @@
    ],
    "f21837892a7c1322": "Zobacz swoje agenty, zaimportuj projekty i skonfiguruj telefon.",
    "4caaafb5bd6e5556": "Informacje prawne",
@@ -84840,7 +84849,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "e39a57514be028e9": "Przegląd",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -20527,7 +20296,6 @@
+@@ -20569,7 +20338,6 @@
    "7c4ba57761477cff": "Nie udało się zezwolić na przechwytywanie tekstu aplikacji",
    "f39eb68f8fe1edc6": "Nie udało się sprawdzić tego skrótu.",
    "33de3826e1268c6a": "Naciśnij swój skrót. Esc anuluje.",
@@ -84848,7 +84857,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "eb34ce091b425e55": "Sprawdzanie skrótu…",
    "8babdbdd84de9c84": "Gotowe do zapisania.",
    "3f6cbae9912730a2": "Wypróbuj skrót, np. Ctrl+Shift+2.",
-@@ -21475,7 +21243,6 @@
+@@ -21517,7 +21285,6 @@
    "2d5c2ae988aab0e2": "Ten plik motywu jest nieprawidłowy.",
    "e0dba26c06830eb7": "Wybierz pliki",
    "7a0519cb192a9918": "Czytanie…",
@@ -84856,7 +84865,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "d9b33fc9ec6e71e5": "Dodaj motyw",
    "bd980445dcea2bc1": "albo zaimportuj plik",
    "00980f2deaad3a4c": "JSON motywu",
-@@ -21673,7 +21440,6 @@
+@@ -21715,7 +21482,6 @@
    ],
    "203b0c7de6b8a59b": ["Przełączyć na ", ["label"], "?"],
    "b12bea69716ccd10": "Aktualizacje tej aplikacji są tu wyłączone, więc przeinstaluj ją sam, aby przełączyć.",
@@ -84864,7 +84873,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "af1ffbe630449b72": ["Przełącz na ", ["label"]],
    "3f2a49a89d19f97d": [
      "Przełącz na ",
-@@ -21934,7 +21700,6 @@
+@@ -21983,7 +21749,6 @@
    "d0e96f3fe761fab8": "Niestandardowy punkt końcowy API",
    "8666717172688da8": "Sprawdzanie statusu dostawcy",
    "e855a298a345f695": "Oczekiwanie, aż serwer zgłosi szczegóły instalacji i uwierzytelnienia.",
@@ -84872,7 +84881,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "0e32cc7d63961210": "Nie znaleziono",
    "f07b905ec4f8c3cb": "Nie wykryto CLI w PATH.",
    "08edaeb8f59af541": ["Brak uwierzytelnienia · ", ["method"]],
-@@ -22140,13 +21905,10 @@
+@@ -22189,13 +21954,10 @@
    "d503b7b5c884e329": "generowane tytuły wątków prompt własny styl nazewnictwo zmień nazwę wygeneruj ponownie",
    "4a586e2689f2d497": "o programie sprawdź aktualizacje pobierz zainstaluj uaktualnij wydanie",
    "44d8a71d6a8af6ff": "kanał wydań stable najnowszy nightly przedpremierowy",
@@ -84886,7 +84895,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "0c46d104588a93ed": "telemetria analityka dane użycia śledzenie kwestie prawne rezygnacja",
    "4a235d1b7925d25e": "OTel OTLP telemetria eksport punkty końcowe logi trace'y metryki Grafana",
    "ed563ada609c0b4a": "logi trace'y procesy historia zasobów awarie spany cpu pamięć",
-@@ -22318,7 +22080,6 @@
+@@ -22367,7 +22129,6 @@
    "5d79960ab601b701": "Wybierz skrót",
    "2fbd421139ce3c29": "Wstecz",
    "c4828c33d09ed09c": "Do przodu",
@@ -84894,7 +84903,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "b1b6544a2908aef6": "Zgłoszenia",
    "883cb1fd1467ce6f": "Użycie",
    "aba2fe3ecdb4e1ed": [
-@@ -22340,7 +22101,6 @@
+@@ -22389,7 +22150,6 @@
    "559c03ba240f117f": "Serwer tego komputera nie jest jeszcze połączony",
    "4f9941ad8ed5c541": "Spróbuj ponownie, kiedy się połączy.",
    "9a31dcf7a4717ebd": ["Nie udało się dodać „", ["name"], "”"],
@@ -84902,7 +84911,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "975137f883225ea8": "Tylko foldery można dodawać jako projekty",
    "b1334089f58d4000": "Upuść pliki na wątek, aby je załączyć.",
    "ba96aa0a018ba351": "Upuść foldery, aby dodać projekty",
-@@ -22398,11 +22158,6 @@
+@@ -22447,11 +22207,6 @@
    "20de429f218cecde": [["name"], " jest przeciążona"],
    "cc68f10e6c5a1150": "Agenci ciągle czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego agenta pomoże pozostałym.",
    "86bfd4007360f1b2": "Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.",
@@ -84914,7 +84923,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
    "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
    "3bcac46e6636e88c": [
-@@ -23002,13 +22757,6 @@
+@@ -23051,13 +22806,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Nie wróciła po ", ["minutes"], " minutach"],
    "2d7f09fb99b5c4a9": "Aktualizacja nie została zastosowana",
@@ -84928,7 +84937,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "9e415f0ae5ad30e1": "Aktualizacja dostawcy przerwana",
    "aed147971ae54e39": "Nie udało się skopiować",
    "6f1987ad33d55517": ["Nasycenie i jasność: ", ["label"]],
-@@ -23035,13 +22783,11 @@
+@@ -23084,13 +22832,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", krok ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", krok ", ["number"]],
    "8d802467f2a7f93b": "Pokazać użycie agentów?",
@@ -84942,7 +84951,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
    "dd05e52097323d6a": "Odczytuje historię sesji.",
    "7c9ec5cf59c9dbda": "Przed tempem: zużywanie szybciej niż mija okno",
    "5c8b7faca2aff2b3": "W tempie okna",
-@@ -23929,5 +23675,198 @@
+@@ -24093,5 +23839,198 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -85143,7 +85152,7 @@ index b49266ed6b0b805fa4e0a9fbe99825a6c9d62a11..87913d0d4400b0ab412140bed33ffc5f
 +  "6df104e7c86210ec": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w G Code."
  }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7e805faf1 100644
+index fec0b8e1f91c478503ca05a1f6c05178485c6216..6e02197f75ecd880ad678b32e03d010c867f5d73 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
 @@ -6057,13 +6057,6 @@
@@ -85437,7 +85446,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "d15324f768b3e25e": "O clone começou, mas o projeto não apareceu.",
    "59be9c259fa76f57": ["Clonando ", ["repository"]],
    "1fe57bd1a1dcff23": "Abra este link de novo quando o clone terminar.",
-@@ -15632,8 +15527,6 @@
+@@ -15669,8 +15564,6 @@
    "cd5e05a529847cb4": "Não foi possível abrir as Configurações do Sistema. Tente Permitir novamente.",
    "47fc369e9a4a7dd4": "Acesso Total ao Disco",
    "a7d90441942c4c42": ["Ler os cookies do ", ["browser"], " para esta importação."],
@@ -85446,7 +85455,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "e4955b221bd7c8ed": "Você atingiu o limite de perfis. Escolha um perfil existente para importar.",
    "85ad4f28189b521f": "De",
    "d61bde17529b8cf1": "Para",
-@@ -15710,21 +15603,6 @@
+@@ -15747,21 +15640,6 @@
      " está aberto, então os cookies dele ainda não podem ser lidos. Feche-o e continue."
    ],
    "33e46d95a6e43975": "Já fechei",
@@ -85468,7 +85477,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "defcbc970d66a405": [
      "Importar do ",
      {
-@@ -15774,7 +15652,6 @@
+@@ -15811,7 +15689,6 @@
    "23c1cb8450787fa4": "Preparando as alterações…",
    "e5303c69b96c06dc": "Revisar alterações",
    "c2ab637b0bf64772": "Conectando ao seu desktop…",
@@ -85476,7 +85485,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "85474a0da7454f91": "Use o arquivo de configuração de atalhos do seu desktop. Um --config personalizado ou NIRI_CONFIG pode mudar o local dele.",
    "b62fb1454a000d47": "Use o arquivo de configuração de atalhos do seu desktop. No Omarchy, use seu próprio arquivo de bindings, não os padrões dele.",
    "1fea9b88e86bfcea": ["Backup: ", ["path"]],
-@@ -15788,10 +15665,8 @@
+@@ -15825,10 +15702,8 @@
    "256a718904049152": "Atalho",
    "8e69f303e7e62311": "Pressione seu atalho. Esc cancela.",
    "8ab8ef3dc5c9ccbe": "Só estas alterações serão salvas. Vamos manter um backup.",
@@ -85487,7 +85496,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "527020f2ae8b43af": [
      "Vinculado a ",
      {
-@@ -15804,15 +15679,6 @@
+@@ -15841,15 +15716,6 @@
    "e1fcc4b74faaae02": "Remover atalho…",
    "efa55bbb1d3aa45e": "Revisar alterações",
    "3e02b74615e20d82": "Configuração manual",
@@ -85503,7 +85512,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "4bf700ad94c0c486": "Já adicionei o atalho",
    "cfbbe439fd61d6dd": "Conta do ChatGPT a conectar",
    "b0f535667fb1e651": "Reconectar o ChatGPT",
-@@ -15835,13 +15701,6 @@
+@@ -15872,13 +15738,6 @@
    ],
    "e2965944edd98775": "Não foi possível instalar o t3",
    "53d25c6a8148e181": "Não foi possível remover o t3",
@@ -85517,7 +85526,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "497204e7b2dfae2d": ["Instalado em ", ["path"], ". Abra um novo terminal para usá-lo."],
    "08a21c563e58a6e1": [
      "Instalado em ",
-@@ -15851,13 +15710,6 @@
+@@ -15888,13 +15747,6 @@
      ". Abra um novo terminal para usá-lo."
    ],
    "0f4950bf5da43e32": ["Instalado em ", ["path"], ", que ainda não está no seu PATH."],
@@ -85531,7 +85540,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "73076e4b1abe7154": "Modelo do OpenRouter",
    "3dd684fce2f7fd48": "Pesquisar modelos de transcrição",
    "d6a83a50104ff552": "Não foi possível salvar esta alteração. Verifique sua conexão e tente novamente.",
-@@ -15963,10 +15815,7 @@
+@@ -16000,10 +15852,7 @@
    "73e395d4cb08ad28": "Instalando o Codex.",
    "2d911c334e9f2a0d": "Verificando o Codex.",
    "cbbe7293960a5d6f": ["Usando o Codex instalado · v", ["version"], "."],
@@ -85542,7 +85551,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "66f98835467ce801": "Concluindo o login...",
    "222f13f4adfb81ed": ["Continue como ", ["email"], " na OpenAI."],
    "ba40572040ee5f0f": "Conclua o login no seu navegador.",
-@@ -15986,7 +15835,6 @@
+@@ -16023,7 +15872,6 @@
    "9556324c52e143d4": "Configuração do Codex",
    "564d9e9e3de4ea8d": "Não foi possível ler o status da configuração do Codex. Reconecte e tente novamente.",
    "9a12ec418f919ea5": "Caminho do binário",
@@ -85550,7 +85559,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "5154ad8f04662671": "Caminho do binário do Codex",
    "3dade534f028d632": "Não foi possível ler o caminho do runtime",
    "9fe8ab688d5a67b8": "Caminho do CODEX_HOME",
-@@ -16012,7 +15860,6 @@
+@@ -16049,7 +15897,6 @@
    "71adc93e24141120": "Verificando...",
    "adb02e7b08c65a4a": "Continuar com o ChatGPT",
    "ad6392ce4488c5dc": "Usar o CLI existente",
@@ -85558,7 +85567,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "90f46dbf8782cfde": "Conectar",
    "2c2103f711ffceb5": "Tente entrar pelo navegador",
    "f2400365e53495c3": "Outras formas de conectar",
-@@ -16156,7 +16003,6 @@
+@@ -16193,7 +16040,6 @@
    "4b3ae2362abf9fda": "Backend do WSL",
    "40054beb65cb31c5": "(padrão)",
    "d239ed7c6e542da6": "Só WSL",
@@ -85566,7 +85575,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "ba3bf51fa2a6ae22": "Executar só o WSL",
    "6a8d63ab52d247dd": "Usa o Tailscale Serve para expor este backend por uma URL HTTPS do MagicDNS.",
    "98d6a6eacdf5ff2b": "Ativar o Tailscale HTTPS",
-@@ -16183,8 +16029,6 @@
+@@ -16220,8 +16066,6 @@
    "a353886ba6693ab7": "Clientes autorizados",
    "320abbac2c297ca3": "Ativar o acesso à rede?",
    "e3f8e8aa11137a18": "Desativar o acesso à rede?",
@@ -85575,7 +85584,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "cbe80eca0e698d0a": "Reiniciar e ativar",
    "2628614d596fcd69": "Reiniciar e desativar",
    "a2d5eb6f5a1d67ea": "Desativar o WSL e voltar para o Windows?",
-@@ -16193,12 +16037,7 @@
+@@ -16230,12 +16074,7 @@
    "25514bc3306419ab": "Iniciar o backend do WSL",
    "05274816cd0b8669": "Executar só o backend do WSL?",
    "c3e67c8230a47a12": "Reativar o backend do Windows?",
@@ -85588,7 +85597,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "033c5775e5fb5b00": "Usar só o WSL",
    "c920939b5c6dd8af": "Executar os dois backends",
    "81c78109f4ae0e38": "Mudar para o Windows",
-@@ -16227,10 +16066,8 @@
+@@ -16264,10 +16103,8 @@
    "5efa21c55ba2ac54": "Esta conexão pode criar links de acesso, mas não pode ver os clientes autorizados.",
    "40335d08877bc746": "Aplicando…",
    "84fc63fcbcce915e": "Desativar o Tailscale HTTPS?",
@@ -85599,7 +85608,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "2a0148ea9068a814": "Porta HTTPS",
    "7f4f2ba57d3d1c76": "Informe uma porta de 1 a 65535.",
    "82af9c66caf2f40c": "Endpoint HTTPS",
-@@ -16262,17 +16099,7 @@
+@@ -16299,17 +16136,7 @@
    "60edca873aeab5aa": "Estes bancos de dados ainda retêm o espaço liberado pela limpeza do histórico. Execute o comando em cada máquina para recuperá-lo. Isso reinicia o serviço em segundo plano. Feche o app desktop antes se ele hospedar o ambiente.",
    "63e94f9165c2d8be": [["amount"], " em ", ["environment"]],
    "5e566004b35a229c": ["Recuperando ", ["amount"], " em ", ["environment"]],
@@ -85617,7 +85626,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "127d03b4d22e1c7e": ["A última tentativa falhou: ", ["reason"]],
    "2b083cdcf213ce2f": "Recuperar",
    "32441d85d8403ba4": "Copiar comando",
-@@ -16289,19 +16116,6 @@
+@@ -16326,19 +16153,6 @@
      },
      "?"
    ],
@@ -85637,7 +85646,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "c56b618d212bf018": "Reiniciar e recuperar",
    "2f712bd044f73b7d": "Verificando ambientes…",
    "3da1c6c4ef6f1238": [["failed"], " de ", ["total"], " falharam"],
-@@ -16887,9 +16701,6 @@
+@@ -16924,9 +16738,6 @@
    "82af8a0e0d14fc69": "URL de pesquisa personalizada",
    "31d7676b713825e4": "Use %s onde entram os termos de pesquisa.",
    "a34a786b38317a5a": "Informe uma URL http ou https que contenha %s. Até lá, as pesquisas usam o DuckDuckGo.",
@@ -85647,7 +85656,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "62017ef7b25bf4cd": "Configurações de dispositivo não salvas em todos os ambientes",
    "1fa14cc049b3d8bc": ["Não foi possível atualizar ", ["environments"], "."],
    "b54d5742ca89d371": "Atualizar",
-@@ -17110,7 +16921,6 @@
+@@ -17147,7 +16958,6 @@
    "0d1271defa812dae": "Abrir keybindings.json",
    "ba861fd9cbf4595e": "Conecte um ambiente para alterar os atalhos de teclado.",
    "d2579ef5c9a5da83": "Esta conexão pode ver os atalhos de teclado, mas não alterá-los.",
@@ -85655,7 +85664,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "be1f3ea0fa490562": "O atalho correspondente mais recente vence quando as duas condições se aplicam.",
    "bc73d7a0c9ccc021": "Corrija a expressão acima para continuar editando visualmente.",
    "7189314b73d9fe61": "Não atribuído",
-@@ -17122,8 +16932,6 @@
+@@ -17159,8 +16969,6 @@
    "67b629d0f2dcabdb": "Quando eu pedir",
    "7649181bd2173f19": "Automático",
    "a0027242afc82925": "Os agentes não enviam feedback para a equipe do T3.",
@@ -85664,7 +85673,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Agrupa as threads da barra lateral em pastas de projeto. As threads fixadas ficam no topo, e Adiadas e Concluídas ficam abaixo das pastas.",
    "ccc1e5c173b087a2": "Barra lateral sem graça (agrupar por projeto)",
-@@ -17165,25 +16973,6 @@
+@@ -17202,25 +17010,6 @@
      },
      ". Enquanto desativado, nada novo começa por um vínculo; as tarefas em execução terminam."
    ],
@@ -85690,7 +85699,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "3836976622328d61": "O que os agentes daqui podem fazer lá",
    "b20c269e7ad96f42": "Um agente nunca recebe lá mais acesso do que o próprio modo dele aqui. Abaixo do acesso total, ele só pode alterar threads iniciadas por este vínculo, não as threads, projetos ou configurações daquela máquina.",
    "3aea27773d2ebc38": "Outro endereço…",
-@@ -17321,13 +17110,10 @@
+@@ -17358,13 +17147,10 @@
    "0437f14dc850d81d": ["Preferência de carga de ", ["environment"]],
    "a49a651079f9664d": "Novas threads em projetos compartilhados começam na máquina com mais CPU e memória livres, ponderado pela preferência de cada máquina.",
    "eee9cceb562f819c": "Não foi possível alterar esta configuração.",
@@ -85704,7 +85713,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "ad4c0dc7cb149010": "Reiniciar e desativar",
    "6cf55bab5d92fa90": "Reiniciar e ativar",
    "cf6dd5eb5d624b4b": "Microfones, preferido primeiro",
-@@ -17355,24 +17141,8 @@
+@@ -17392,24 +17178,8 @@
    "7dbd7e8943e8931f": "Abrindo microfone…",
    "efa31f38b611e912": "Não foi possível reproduzir esta gravação. Tente gravar novamente.",
    "5e863511e8af63b1": "iPhone e iPad",
@@ -85729,7 +85738,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "8f3543ce0f2efc8f": "As notificações exigem um navegador compatível via HTTPS ou o app desktop. A opção só som continua disponível.",
    "ef17f1556922239b": "As notificações não estão disponíveis neste navegador. A opção só som continua disponível.",
    "9ee6f063bf6f5ed6": "Permita notificações nas configurações do navegador ou do sistema e escolha esta opção novamente. A opção só som continua disponível.",
-@@ -17830,7 +17600,6 @@
+@@ -17867,7 +17637,6 @@
    "49c842ce00271970": "Caminho do binário da CLI do Kiro.",
    "8c50f508a32ef536": "Caminho do binário do Muse Code neste ambiente. Entre com muse login nesse host.",
    "55c5e772a15a272b": "Caminho do binário do OpenCode.",
@@ -85737,7 +85746,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "85ed7d87f9d82e97": "Armazenado separadamente no host.",
    "05100e67460b0231": "Caminho do binário do agente de código Pi.",
    "0cd1d572e8d4d0de": "Argumentos de CLI adicionais passados ao pi --mode rpc no início da sessão.",
-@@ -18192,7 +17961,6 @@
+@@ -18229,7 +17998,6 @@
    "2cab47bc07d1607d": "Webhooks não são mais retidos",
    "f871334ad1caf132": "O T3 Connect guarda as requisições de webhook por até 24 horas enquanto este ambiente está offline.",
    "286fdd2dd3d73246": "As requisições a um ambiente offline agora falham. O que já foi retido ainda é entregue.",
@@ -85745,7 +85754,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "4f96b56e5ee2e4dc": "Este ambiente foi removido do T3 Connect. Ative-o para vinculá-lo novamente.",
    "ab9e1df2e5b6ad0b": "O T3 Connect está ativado, mas outros dispositivos não conseguem acessar este ambiente.",
    "62af7bbbac72b205": "O T3 Connect está ativado. A acessibilidade ainda não foi verificada.",
-@@ -18784,9 +18552,6 @@
+@@ -18821,9 +18589,6 @@
    ],
    "f21837892a7c1322": "Veja seus agentes, importe projetos e configure seu celular.",
    "4caaafb5bd6e5556": "Jurídico",
@@ -85755,7 +85764,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "e39a57514be028e9": "Revisar",
    "7c0512387c3a42ea": "Estável",
    "3476687eaa175b32": "Nightly",
-@@ -19134,7 +18899,6 @@
+@@ -19171,7 +18936,6 @@
    "7c4ba57761477cff": "Não foi possível permitir a captura de texto do app",
    "f39eb68f8fe1edc6": "Não foi possível verificar este atalho.",
    "33de3826e1268c6a": "Pressione seu atalho. Esc cancela.",
@@ -85763,7 +85772,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "eb34ce091b425e55": "Verificando atalho…",
    "8babdbdd84de9c84": "Pronto para salvar.",
    "3f6cbae9912730a2": "Tente um atalho como Ctrl+Shift+2.",
-@@ -20036,7 +19800,6 @@
+@@ -20073,7 +19837,6 @@
    "2d5c2ae988aab0e2": "Esse arquivo de tema é inválido.",
    "e0dba26c06830eb7": "Escolher arquivos",
    "7a0519cb192a9918": "Lendo…",
@@ -85771,7 +85780,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "d9b33fc9ec6e71e5": "Adicionar um tema",
    "bd980445dcea2bc1": "ou importe um arquivo",
    "00980f2deaad3a4c": "JSON do tema",
-@@ -20226,7 +19989,6 @@
+@@ -20263,7 +20026,6 @@
    ],
    "203b0c7de6b8a59b": ["Mudar para ", ["label"], "?"],
    "b12bea69716ccd10": "As atualizações deste app estão desativadas aqui, então reinstale-o você mesmo para mudar.",
@@ -85779,7 +85788,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "af1ffbe630449b72": ["Mudar para ", ["label"]],
    "3f2a49a89d19f97d": [
      "Mudar para ",
-@@ -20481,7 +20243,6 @@
+@@ -20525,7 +20287,6 @@
    "d0e96f3fe761fab8": "Endpoint de API personalizado",
    "8666717172688da8": "Verificando o status do provedor",
    "e855a298a345f695": "Aguardando o servidor informar os detalhes de instalação e autenticação.",
@@ -85787,7 +85796,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "0e32cc7d63961210": "Não encontrado",
    "f07b905ec4f8c3cb": "CLI não detectado no PATH.",
    "08edaeb8f59af541": ["Não autenticado · ", ["method"]],
-@@ -20687,13 +20448,10 @@
+@@ -20731,13 +20492,10 @@
    "d503b7b5c884e329": "títulos gerados de threads prompt estilo personalizado nomenclatura renomear gerar novamente",
    "4a586e2689f2d497": "sobre verificar atualizações baixar instalar atualizar versão",
    "44d8a71d6a8af6ff": "canal de versões estável latest nightly pré-lançamento",
@@ -85801,7 +85810,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "0c46d104588a93ed": "telemetria analytics dados de uso rastreamento legal desativar",
    "4a235d1b7925d25e": "OTel OTLP telemetria exportar endpoints logs traces métricas Grafana",
    "ed563ada609c0b4a": "logs traces processos histórico de recursos falhas spans cpu memória",
-@@ -20845,7 +20603,6 @@
+@@ -20889,7 +20647,6 @@
    "5d79960ab601b701": "Escolher atalho",
    "2fbd421139ce3c29": "Voltar",
    "c4828c33d09ed09c": "Avançar",
@@ -85809,7 +85818,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Uso",
    "aba2fe3ecdb4e1ed": [
-@@ -20865,7 +20622,6 @@
+@@ -20909,7 +20666,6 @@
    "559c03ba240f117f": "O servidor deste computador ainda não está conectado",
    "4f9941ad8ed5c541": "Tente novamente quando ele se conectar.",
    "9a31dcf7a4717ebd": ["Não foi possível adicionar \"", ["name"], "\""],
@@ -85817,7 +85826,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "975137f883225ea8": "Só pastas podem ser adicionadas como projetos",
    "b1334089f58d4000": "Solte arquivos em uma thread para anexá-los.",
    "ba96aa0a018ba351": "Solte pastas para adicionar projetos",
-@@ -20883,11 +20639,6 @@
+@@ -20927,11 +20683,6 @@
    "20de429f218cecde": [["name"], " está sobrecarregado"],
    "cc68f10e6c5a1150": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
    "86bfd4007360f1b2": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
@@ -85829,7 +85838,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
    "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
    "3bcac46e6636e88c": [
-@@ -21416,13 +21167,6 @@
+@@ -21460,13 +21211,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Não voltou após ", ["minutes"], " minutos"],
    "2d7f09fb99b5c4a9": "A atualização não foi aplicada",
@@ -85843,7 +85852,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "9e415f0ae5ad30e1": "Atualização do provedor interrompida",
    "aed147971ae54e39": "Falha ao copiar",
    "6f1987ad33d55517": ["Saturação e brilho de ", ["label"]],
-@@ -21449,13 +21193,11 @@
+@@ -21493,13 +21237,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
    "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
@@ -85857,7 +85866,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
    "dd05e52097323d6a": "Lê o histórico de sessões.",
    "7c9ec5cf59c9dbda": "Acima do ritmo: consumindo mais rápido do que a janela passa",
    "5c8b7faca2aff2b3": "No ritmo da janela",
-@@ -22335,5 +22077,203 @@
+@@ -22492,5 +22234,203 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -86063,7 +86072,7 @@ index 809600d5eff035381c0404bf5e400b346c01859d..558c6614465bab1b8c1af006f57826a7
 +  "6df104e7c86210ec": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao G Code."
  }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830ff94cfed 100644
+index 753e9a483344cc1a5e8dbd0e55b38d668aa37c23..a6ef6b88935236fc69550d52c8595902dd07f6c5 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
 @@ -6698,13 +6698,6 @@
@@ -86698,7 +86707,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "af1ffbe630449b72": ["Переключиться на ", ["label"]],
    "3f2a49a89d19f97d": [
      "Переключиться на ",
-@@ -21797,7 +21560,6 @@
+@@ -21804,7 +21567,6 @@
    "d0e96f3fe761fab8": "Свой эндпоинт API",
    "8666717172688da8": "Проверка статуса провайдера",
    "e855a298a345f695": "Ожидание сведений об установке и аутентификации от сервера.",
@@ -86706,7 +86715,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "0e32cc7d63961210": "Не найден",
    "f07b905ec4f8c3cb": "CLI не найден в PATH.",
    "08edaeb8f59af541": ["Не аутентифицирован · ", ["method"]],
-@@ -22003,13 +21765,10 @@
+@@ -22010,13 +21772,10 @@
    "d503b7b5c884e329": "генерируемые заголовки тредов промпт свой стиль именование переименовать сгенерировать заново",
    "4a586e2689f2d497": "о приложении проверить обновления скачать установить обновить релиз",
    "44d8a71d6a8af6ff": "канал выпусков стабильный latest nightly предварительный",
@@ -86720,7 +86729,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "0c46d104588a93ed": "телеметрия аналитика данные об использовании отслеживание юридическое отказ",
    "4a235d1b7925d25e": "OTel OTLP телеметрия экспорт конечные точки логи трассировки метрики Grafana",
    "ed563ada609c0b4a": "логи трассировки процессы история ресурсов сбои спаны cpu память",
-@@ -22177,7 +21936,6 @@
+@@ -22184,7 +21943,6 @@
    "5d79960ab601b701": "Выбрать сочетание",
    "2fbd421139ce3c29": "Назад",
    "c4828c33d09ed09c": "Вперёд",
@@ -86728,7 +86737,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "b1b6544a2908aef6": "Issues",
    "883cb1fd1467ce6f": "Использование",
    "aba2fe3ecdb4e1ed": [
-@@ -22199,7 +21957,6 @@
+@@ -22206,7 +21964,6 @@
    "559c03ba240f117f": "Сервер этого компьютера ещё не подключён",
    "4f9941ad8ed5c541": "Попробуйте снова после подключения.",
    "9a31dcf7a4717ebd": ["Не удалось добавить «", ["name"], "»"],
@@ -86736,7 +86745,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "975137f883225ea8": "Проектами могут быть только папки",
    "b1334089f58d4000": "Перетащите файлы на тред, чтобы прикрепить их.",
    "ba96aa0a018ba351": "Перетащите папки, чтобы добавить проекты",
-@@ -22257,11 +22014,6 @@
+@@ -22264,11 +22021,6 @@
    "20de429f218cecde": [["name"], " перегружен"],
    "cc68f10e6c5a1150": "Агенты постоянно ждут, пока система освобождает память, и могут перестать отвечать. Остановка самого крупного агента поможет остальным.",
    "86bfd4007360f1b2": "Когда диск заполнится, агенты начнут завершаться с ошибкой. Удалите ненужные рабочие деревья.",
@@ -86748,7 +86757,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "79c1175191d93fb9": "Большую часть времени работа ждёт свободного процессора, поэтому агенты и сборки работают медленно.",
    "a6932d527b6e3772": "Большую часть времени работа ждёт чтения и записи на диск, поэтому агенты работают медленно.",
    "3bcac46e6636e88c": [
-@@ -22863,13 +22615,6 @@
+@@ -22870,13 +22622,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Не вернулся через ", ["minutes"], " мин"],
    "2d7f09fb99b5c4a9": "Обновление не применилось",
@@ -86762,7 +86771,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "9e415f0ae5ad30e1": "Обновление провайдера прервано",
    "aed147971ae54e39": "Не удалось скопировать",
    "6f1987ad33d55517": ["Насыщенность и яркость ", ["label"]],
-@@ -22896,13 +22641,11 @@
+@@ -22903,13 +22648,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", шаг ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", шаг ", ["number"]],
    "8d802467f2a7f93b": "Показывать использование агентов?",
@@ -86776,7 +86785,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
    "dd05e52097323d6a": "Читает историю сеансов.",
    "7c9ec5cf59c9dbda": "Опережение: расход быстрее, чем идёт окно",
    "5c8b7faca2aff2b3": "В темпе окна",
-@@ -23806,5 +23549,202 @@
+@@ -23929,5 +23672,202 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -86981,7 +86990,7 @@ index 160a0fce730ff64bec10eecc608b58d630d4fd9f..163baaaf2b1fde8a2f00203c7c8a3830
 +  "6df104e7c86210ec": "Запрашивает у Grok Build использование вашего аккаунта с API-ключом, который вы указали в G Code."
  }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4b4250380 100644
+index af84e7fa6a6ec74f3da56445384afa2ea5278aeb..4f27cc250acee2ae7c15df85dc775fde35b3a97b 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
 @@ -6010,13 +6010,6 @@
@@ -87275,7 +87284,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "d15324f768b3e25e": "Kloningen startade, men projektet dök inte upp.",
    "59be9c259fa76f57": ["Klonar ", ["repository"]],
    "1fe57bd1a1dcff23": "Öppna länken igen när kloningen är klar.",
-@@ -15533,8 +15428,6 @@
+@@ -15545,8 +15440,6 @@
    "cd5e05a529847cb4": "Kunde inte öppna Systeminställningar. Försök med Tillåt igen.",
    "47fc369e9a4a7dd4": "Full skivåtkomst",
    "a7d90441942c4c42": ["Läs cookies från ", ["browser"], " för den här importen."],
@@ -87284,7 +87293,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "e4955b221bd7c8ed": "Du har nått gränsen för profiler. Välj en befintlig profil att importera till.",
    "85ad4f28189b521f": "Från",
    "d61bde17529b8cf1": "Till",
-@@ -15611,21 +15504,6 @@
+@@ -15623,21 +15516,6 @@
      " är öppen, så dess cookies kan inte läsas än. Avsluta den och fortsätt sedan."
    ],
    "33e46d95a6e43975": "Jag har avslutat den",
@@ -87306,7 +87315,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "defcbc970d66a405": [
      "Importera från ",
      {
-@@ -15675,7 +15553,6 @@
+@@ -15687,7 +15565,6 @@
    "23c1cb8450787fa4": "Förbereder ändringar…",
    "e5303c69b96c06dc": "Granska ändringar",
    "c2ab637b0bf64772": "Ansluter till ditt skrivbord…",
@@ -87314,7 +87323,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "85474a0da7454f91": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. En anpassad --config eller NIRI_CONFIG kan ändra dess plats.",
    "b62fb1454a000d47": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. På Omarchy använder du din egen bindningsfil, inte dess standardfil.",
    "1fea9b88e86bfcea": ["Säkerhetskopia: ", ["path"]],
-@@ -15689,10 +15566,8 @@
+@@ -15701,10 +15578,8 @@
    "256a718904049152": "Kortkommando",
    "8e69f303e7e62311": "Tryck på ditt kortkommando. Esc avbryter.",
    "8ab8ef3dc5c9ccbe": "Bara de här ändringarna sparas. Vi behåller en säkerhetskopia.",
@@ -87325,7 +87334,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "527020f2ae8b43af": [
      "Länkad till ",
      {
-@@ -15705,15 +15580,6 @@
+@@ -15717,15 +15592,6 @@
    "e1fcc4b74faaae02": "Ta bort kortkommando…",
    "efa55bbb1d3aa45e": "Granska ändringar",
    "3e02b74615e20d82": "Manuell konfiguration",
@@ -87341,7 +87350,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "4bf700ad94c0c486": "Jag har lagt till kortkommandot",
    "cfbbe439fd61d6dd": "ChatGPT-konto att ansluta",
    "b0f535667fb1e651": "Återanslut ChatGPT",
-@@ -15736,13 +15602,6 @@
+@@ -15748,13 +15614,6 @@
    ],
    "e2965944edd98775": "Kunde inte installera t3",
    "53d25c6a8148e181": "Kunde inte ta bort t3",
@@ -87355,7 +87364,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
    "08a21c563e58a6e1": [
      "Installerad i ",
-@@ -15752,13 +15611,6 @@
+@@ -15764,13 +15623,6 @@
      ". Öppna en ny terminal för att använda den."
    ],
    "0f4950bf5da43e32": ["Installerad i ", ["path"], ", som inte finns i din PATH än."],
@@ -87369,7 +87378,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "73076e4b1abe7154": "OpenRouter-modell",
    "3dd684fce2f7fd48": "Sök transkriberingsmodeller",
    "d6a83a50104ff552": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
-@@ -15864,10 +15716,7 @@
+@@ -15876,10 +15728,7 @@
    "73e395d4cb08ad28": "Installerar Codex.",
    "2d911c334e9f2a0d": "Kontrollerar Codex.",
    "cbbe7293960a5d6f": ["Använder ditt installerade Codex · v", ["version"], "."],
@@ -87380,7 +87389,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "66f98835467ce801": "Slutför inloggningen...",
    "222f13f4adfb81ed": ["Fortsätt som ", ["email"], " hos OpenAI."],
    "ba40572040ee5f0f": "Slutför inloggningen i webbläsaren.",
-@@ -15887,7 +15736,6 @@
+@@ -15899,7 +15748,6 @@
    "9556324c52e143d4": "Codex-konfiguration",
    "564d9e9e3de4ea8d": "Kunde inte läsa konfigurationsstatusen för Codex. Återanslut och försök igen.",
    "9a12ec418f919ea5": "Sökväg till binärfil",
@@ -87388,7 +87397,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "5154ad8f04662671": "Sökväg till Codex-binärfilen",
    "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
    "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
-@@ -15913,7 +15761,6 @@
+@@ -15925,7 +15773,6 @@
    "71adc93e24141120": "Kontrollerar...",
    "adb02e7b08c65a4a": "Fortsätt med ChatGPT",
    "ad6392ce4488c5dc": "Använd befintligt CLI",
@@ -87396,7 +87405,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "90f46dbf8782cfde": "Anslut",
    "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
    "f2400365e53495c3": "Andra sätt att ansluta",
-@@ -16057,7 +15904,6 @@
+@@ -16069,7 +15916,6 @@
    "4b3ae2362abf9fda": "WSL-backend",
    "40054beb65cb31c5": "(standard)",
    "d239ed7c6e542da6": "Endast WSL",
@@ -87404,7 +87413,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "ba3bf51fa2a6ae22": "Kör endast WSL",
    "6a8d63ab52d247dd": "Använd Tailscale Serve för att exponera den här backenden via en HTTPS-URL i MagicDNS.",
    "98d6a6eacdf5ff2b": "Aktivera Tailscale HTTPS",
-@@ -16080,8 +15926,6 @@
+@@ -16092,8 +15938,6 @@
    "a353886ba6693ab7": "Auktoriserade klienter",
    "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
    "e3f8e8aa11137a18": "Inaktivera nätverksåtkomst?",
@@ -87413,7 +87422,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "cbe80eca0e698d0a": "Starta om och aktivera",
    "2628614d596fcd69": "Starta om och inaktivera",
    "a2d5eb6f5a1d67ea": "Stänga av WSL och byta tillbaka till Windows?",
-@@ -16090,12 +15934,7 @@
+@@ -16102,12 +15946,7 @@
    "25514bc3306419ab": "Starta WSL-backenden",
    "05274816cd0b8669": "Köra bara WSL-backenden?",
    "c3e67c8230a47a12": "Aktivera Windows-backenden igen?",
@@ -87426,7 +87435,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "033c5775e5fb5b00": "Använd endast WSL",
    "c920939b5c6dd8af": "Kör båda backendarna",
    "81c78109f4ae0e38": "Byt till Windows",
-@@ -16124,10 +15963,8 @@
+@@ -16136,10 +15975,8 @@
    "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
    "40335d08877bc746": "Tillämpar…",
    "84fc63fcbcce915e": "Inaktivera Tailscale HTTPS?",
@@ -87437,7 +87446,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "2a0148ea9068a814": "HTTPS-port",
    "7f4f2ba57d3d1c76": "Ange en port mellan 1 och 65535.",
    "82af9c66caf2f40c": "HTTPS-slutpunkt",
-@@ -16159,9 +15996,7 @@
+@@ -16171,9 +16008,7 @@
    "60edca873aeab5aa": "Databaserna håller fortfarande utrymme som frigjorts av historikrensning. Kör kommandot på varje dator för att återta det. Det startar om bakgrundstjänsten. Avsluta skrivbordsappen först om den är värd för miljön.",
    "63e94f9165c2d8be": [["amount"], " på ", ["environment"]],
    "5e566004b35a229c": ["Återtar ", ["amount"], " på ", ["environment"]],
@@ -87447,7 +87456,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "127d03b4d22e1c7e": ["Senaste försöket misslyckades: ", ["reason"]],
    "2b083cdcf213ce2f": "Återta",
    "32441d85d8403ba4": "Kopiera kommando",
-@@ -16178,19 +16013,6 @@
+@@ -16190,19 +16025,6 @@
      },
      "?"
    ],
@@ -87467,7 +87476,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "c56b618d212bf018": "Starta om och återta",
    "2f712bd044f73b7d": "Kontrollerar miljöer…",
    "3da1c6c4ef6f1238": [["failed"], " av ", ["total"], " misslyckades"],
-@@ -16775,9 +16597,6 @@
+@@ -16787,9 +16609,6 @@
    "82af8a0e0d14fc69": "Anpassad sök-URL",
    "31d7676b713825e4": "Använd %s där söktermerna ska stå.",
    "a34a786b38317a5a": "Ange en http- eller https-URL som innehåller %s. Sökningar använder DuckDuckGo tills dess.",
@@ -87477,7 +87486,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "62017ef7b25bf4cd": "Enhetsinställningarna sparades inte i alla miljöer",
    "1fa14cc049b3d8bc": ["Kunde inte uppdatera ", ["environments"], "."],
    "b54d5742ca89d371": "Uppdatera",
-@@ -16998,7 +16817,6 @@
+@@ -17010,7 +16829,6 @@
    "0d1271defa812dae": "Öppna keybindings.json",
    "ba861fd9cbf4595e": "Anslut en miljö för att ändra kortkommandon.",
    "d2579ef5c9a5da83": "Den här anslutningen kan visa kortkommandon men inte ändra dem.",
@@ -87485,7 +87494,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "be1f3ea0fa490562": "Den senaste matchande bindningen vinner när båda villkoren kan gälla.",
    "bc73d7a0c9ccc021": "Rätta uttrycket ovan för att fortsätta redigera visuellt.",
    "7189314b73d9fe61": "Ej tilldelat",
-@@ -17010,8 +16828,6 @@
+@@ -17022,8 +16840,6 @@
    "67b629d0f2dcabdb": "När jag ber om det",
    "7649181bd2173f19": "Automatisk",
    "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
@@ -87494,7 +87503,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "9d32746c0e493ffb": "Beta",
    "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
    "ccc1e5c173b087a2": "Enkelt sidofält (gruppera per projekt)",
-@@ -17053,24 +16869,6 @@
+@@ -17065,24 +16881,6 @@
      },
      ". När det är av startar inget nytt via en länk; pågående uppgifter slutförs."
    ],
@@ -87519,7 +87528,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "3836976622328d61": "Vad agenter här får göra där",
    "b20c269e7ad96f42": "En agent får aldrig mer åtkomst där än sitt eget läge här. Utan full åtkomst kan den bara ändra trådar som den här länken startade, inte den datorns egna trådar, projekt eller inställningar.",
    "3aea27773d2ebc38": "En annan adress…",
-@@ -17203,13 +17001,10 @@
+@@ -17215,13 +17013,10 @@
    "0437f14dc850d81d": ["Belastningsinställning för ", ["environment"]],
    "a49a651079f9664d": "Nya trådar i delade projekt startar på den dator som har mest ledig CPU och minne, viktat efter varje dators inställning.",
    "eee9cceb562f819c": "Det gick inte att ändra inställningen.",
@@ -87533,7 +87542,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "ad4c0dc7cb149010": "Starta om och stäng av",
    "6cf55bab5d92fa90": "Starta om och aktivera",
    "cf6dd5eb5d624b4b": "Mikrofoner, föredragen först",
-@@ -17237,24 +17032,8 @@
+@@ -17249,24 +17044,8 @@
    "7dbd7e8943e8931f": "Öppnar mikrofonen…",
    "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
    "5e863511e8af63b1": "iPhone och iPad",
@@ -87558,7 +87567,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
    "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
    "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
-@@ -17711,7 +17490,6 @@
+@@ -17723,7 +17502,6 @@
    "49c842ce00271970": "Sökväg till Kiro CLI-binären.",
    "8c50f508a32ef536": "Sökväg till Muse Code-binären i den här miljön. Logga in med muse login på den värden.",
    "55c5e772a15a272b": "Sökväg till OpenCode-binären.",
@@ -87566,7 +87575,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "85ed7d87f9d82e97": "Lagras separat på värden.",
    "05100e67460b0231": "Sökväg till binären för kodagenten Pi.",
    "0cd1d572e8d4d0de": "Extra CLI-argument som skickas till pi --mode rpc när sessionen startar.",
-@@ -18072,7 +17850,6 @@
+@@ -18084,7 +17862,6 @@
    "2cab47bc07d1607d": "Webhooks hålls inte längre kvar",
    "f871334ad1caf132": "T3 Connect behåller webhook-begäranden i upp till 24 timmar medan miljön är offline.",
    "286fdd2dd3d73246": "Begäranden till en miljö som är offline misslyckas nu. Det som redan hålls kvar levereras ändå.",
@@ -87574,7 +87583,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "4f96b56e5ee2e4dc": "Miljön togs bort från T3 Connect. Slå på den för att länka den igen.",
    "ab9e1df2e5b6ad0b": "T3 Connect är på, men andra enheter kan inte nå den här miljön.",
    "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
-@@ -18664,9 +18441,6 @@
+@@ -18676,9 +18453,6 @@
    ],
    "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
    "4caaafb5bd6e5556": "Juridiskt",
@@ -87584,7 +87593,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "e39a57514be028e9": "Granska",
    "7c0512387c3a42ea": "Stable",
    "3476687eaa175b32": "Nightly",
-@@ -19014,7 +18788,6 @@
+@@ -19026,7 +18800,6 @@
    "7c4ba57761477cff": "Kunde inte tillåta fångst av apptext",
    "f39eb68f8fe1edc6": "Kunde inte kontrollera kortkommandot.",
    "33de3826e1268c6a": "Tryck på ditt kortkommando. Esc avbryter.",
@@ -87592,7 +87601,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "eb34ce091b425e55": "Kontrollerar kortkommandot…",
    "8babdbdd84de9c84": "Redo att spara.",
    "3f6cbae9912730a2": "Prova ett kortkommando som Ctrl+Shift+2.",
-@@ -19917,7 +19690,6 @@
+@@ -19929,7 +19702,6 @@
    "2d5c2ae988aab0e2": "Temafilen är ogiltig.",
    "e0dba26c06830eb7": "Välj filer",
    "7a0519cb192a9918": "Läser…",
@@ -87600,7 +87609,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "d9b33fc9ec6e71e5": "Lägg till ett tema",
    "bd980445dcea2bc1": "eller importera en fil",
    "00980f2deaad3a4c": "Tema-JSON",
-@@ -20117,7 +19889,6 @@
+@@ -20129,7 +19901,6 @@
    ],
    "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
    "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
@@ -87608,7 +87617,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "af1ffbe630449b72": ["Byt till ", ["label"]],
    "3f2a49a89d19f97d": [
      "Byt till ",
-@@ -20363,7 +20134,6 @@
+@@ -20382,7 +20153,6 @@
    "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
    "8666717172688da8": "Kontrollerar leverantörsstatus",
    "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
@@ -87616,7 +87625,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "0e32cc7d63961210": "Hittades inte",
    "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
    "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
-@@ -20569,13 +20339,10 @@
+@@ -20588,13 +20358,10 @@
    "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
    "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
    "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
@@ -87630,7 +87639,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
    "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
    "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
-@@ -20729,7 +20496,6 @@
+@@ -20748,7 +20515,6 @@
    "5d79960ab601b701": "Välj kortkommando",
    "2fbd421139ce3c29": "Gå tillbaka",
    "c4828c33d09ed09c": "Gå framåt",
@@ -87638,7 +87647,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "b1b6544a2908aef6": "Ärenden",
    "883cb1fd1467ce6f": "Användning",
    "aba2fe3ecdb4e1ed": [
-@@ -20749,7 +20515,6 @@
+@@ -20768,7 +20534,6 @@
    "559c03ba240f117f": "Datorns server är inte ansluten än",
    "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
    "9a31dcf7a4717ebd": ["Kunde inte lägga till ”", ["name"], "”"],
@@ -87646,7 +87655,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "975137f883225ea8": "Endast mappar kan läggas till som projekt",
    "b1334089f58d4000": "Släpp filer på en tråd för att bifoga dem.",
    "ba96aa0a018ba351": "Släpp mappar för att lägga till projekt",
-@@ -20767,10 +20532,6 @@
+@@ -20786,10 +20551,6 @@
    "20de429f218cecde": [["name"], " är överbelastad"],
    "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
    "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
@@ -87657,7 +87666,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
    "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
    "3bcac46e6636e88c": [
-@@ -21292,13 +21053,6 @@
+@@ -21311,13 +21072,6 @@
    "ef55990f7990c126": [["machine"], ": ", ["failure"]],
    "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
    "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
@@ -87671,7 +87680,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
    "aed147971ae54e39": "Kunde inte kopiera",
    "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
-@@ -21325,13 +21079,11 @@
+@@ -21344,13 +21098,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
    "714f828e9d55616b": [["step"], ", steg ", ["number"]],
    "8d802467f2a7f93b": "Visa agenternas användning?",
@@ -87685,7 +87694,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
    "dd05e52097323d6a": "Läser sessionshistoriken.",
    "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
    "5c8b7faca2aff2b3": "I takt med fönstret",
-@@ -22185,5 +21937,193 @@
+@@ -22315,5 +22067,193 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
@@ -87881,7 +87890,7 @@ index 23203d1f5f477e711759093cd144c0e002c176d8..c46ec2f79f01f52b622b7894153209d4
 +  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code."
  }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb59468463e163032 100644
+index 305da789e0e457d8b000ce38c320681b71c3c312..f184ffea307bad58edda58a89e315ba316a8ae70 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
 @@ -5460,7 +5460,6 @@
@@ -88502,7 +88511,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "af1ffbe630449b72": ["切换到 ", ["label"]],
    "3f2a49a89d19f97d": [
      "切换到 ",
-@@ -19132,7 +18909,6 @@
+@@ -19139,7 +18916,6 @@
    "d0e96f3fe761fab8": "自定义 API 端点",
    "8666717172688da8": "正在检查提供方状态",
    "e855a298a345f695": "正在等待服务器返回安装和认证信息。",
@@ -88510,7 +88519,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "0e32cc7d63961210": "未找到",
    "f07b905ec4f8c3cb": "未在 PATH 中找到 CLI。",
    "08edaeb8f59af541": ["未认证 · ", ["method"]],
-@@ -19338,13 +19114,10 @@
+@@ -19345,13 +19121,10 @@
    "d503b7b5c884e329": "生成 会话标题 提示词 自定义 风格 命名 重命名 重新生成",
    "4a586e2689f2d497": "关于 检查更新 下载 安装 升级 发布",
    "44d8a71d6a8af6ff": "发布渠道 稳定版 latest nightly 预发布",
@@ -88524,7 +88533,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "0c46d104588a93ed": "遥测 分析 用量数据 跟踪 法律 退出",
    "4a235d1b7925d25e": "OTel OTLP 遥测 导出 端点 日志 追踪 指标 Grafana",
    "ed563ada609c0b4a": "日志 追踪 进程 资源历史 失败 span cpu 内存",
-@@ -19475,7 +19248,6 @@
+@@ -19482,7 +19255,6 @@
    "5d79960ab601b701": "选择快捷键",
    "2fbd421139ce3c29": "后退",
    "c4828c33d09ed09c": "前进",
@@ -88532,7 +88541,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "b1b6544a2908aef6": "issue",
    "883cb1fd1467ce6f": "用量",
    "aba2fe3ecdb4e1ed": [
-@@ -19494,7 +19266,6 @@
+@@ -19501,7 +19273,6 @@
    "559c03ba240f117f": "尚未连接本机的服务器",
    "4f9941ad8ed5c541": "请在连接后重试。",
    "9a31dcf7a4717ebd": ["无法添加“", ["name"], "”"],
@@ -88540,7 +88549,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "975137f883225ea8": "只能将文件夹添加为项目",
    "b1334089f58d4000": "将文件拖入会话即可添加附件。",
    "ba96aa0a018ba351": "拖入文件夹以添加项目",
-@@ -19512,11 +19283,6 @@
+@@ -19519,11 +19290,6 @@
    "20de429f218cecde": [["name"], " 负载过高"],
    "cc68f10e6c5a1150": "系统释放内存时智能体会反复等待，因此可能停止响应。停止占用最多的智能体可以帮助其余智能体。",
    "86bfd4007360f1b2": "磁盘满后智能体会失败。请删除不再需要的工作树。",
@@ -88552,7 +88561,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "79c1175191d93fb9": "大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。",
    "a6932d527b6e3772": "大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。",
    "3bcac46e6636e88c": [["count"], " 个核心"],
-@@ -19989,13 +19755,6 @@
+@@ -19996,13 +19762,6 @@
    "ef55990f7990c126": [["machine"], "：", ["failure"]],
    "a7be9c004ebea0fa": [["minutes"], " 分钟后仍未恢复"],
    "2d7f09fb99b5c4a9": "更新未生效",
@@ -88566,7 +88575,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "9e415f0ae5ad30e1": "提供方更新已中断",
    "aed147971ae54e39": "复制失败",
    "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
-@@ -20022,13 +19781,11 @@
+@@ -20029,13 +19788,11 @@
    "e7bc1ae8c3cc7ad1": [["step"], "，第 ", ["number"], " 步，", ["summary"]],
    "714f828e9d55616b": [["step"], "，第 ", ["number"], " 步"],
    "8d802467f2a7f93b": "显示智能体用量吗？",
@@ -88580,7 +88589,7 @@ index 9491513964f25c6d1cfa55ac389a546c568ab812..0c93b7c5a805c7dd3934263eb5946846
    "dd05e52097323d6a": "读取其会话历史。",
    "7c9ec5cf59c9dbda": "消耗偏快：用量消耗进度超过本周期的时间进度",
    "5c8b7faca2aff2b3": "与时间进度一致",
-@@ -20836,5 +20593,177 @@
+@@ -20952,5 +20709,177 @@
    "7c1ce6f361046cfb": "Tabs: Return to Thread",
    "0ba53fc190d8fde5": "Open Pull Requests",
    "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
