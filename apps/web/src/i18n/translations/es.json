@@ -6057,13 +6057,6 @@
   "71ef516a6e88d519": "No se pudo cargar la clave de prueba DPoP.",
   "3f9563182b529c14": "No se pudo firmar la prueba DPoP.",
   "ff1dd4ea3170126c": "No se pudo comprobar la disponibilidad del cliente del relay.",
-  "a70625f38285bc8f": [
-    "T3 Code no puede instalar automáticamente el cliente del relay en ",
-    ["platform"],
-    "-",
-    ["arch"],
-    "."
-  ],
   "d65253205c9f4a93": "No se pudo confirmar la instalación del cliente del relay.",
   "4a5bb477d80642f2": "Se canceló la instalación del cliente del relay.",
   "a5f4d16e788288fe": "No se pudo instalar el cliente del relay.",
@@ -6367,7 +6360,6 @@
   "a3bf0c85c10be78d": "Los chats laterales no pueden iniciar chats laterales.",
   "809d0e3585ae77f9": "Los hilos de subagentes no pueden iniciar chats laterales.",
   "2bf8fbd744403f7e": "Los chats laterales aún no están listos. Vuelve a intentarlo en un momento.",
-  "d8eefaa63f4e7c6d": "Actualiza el servidor de T3 Code de este entorno para usar chats laterales.",
   "04c97ae61f290b83": "Los chats laterales empiezan después del primer mensaje.",
   "48b6684ebd5e0190": "Disponible cuando el worktree del hilo esté configurado.",
   "f8abce94738017ae": "No se pudo compactar el contexto.",
@@ -6432,7 +6424,6 @@
   "7ad1ff3a368cfe88": "Nuevo hilo en...",
   "571ffaa4bc0b1432": "Nuevo hilo sin proyecto",
   "9a9813c9ac981d18": "Analizar un problema",
-  "e11e974339bb75ad": "Un agente investiga un problema de T3 Code y te ayuda a abrir una issue",
   "f6386ab1adfc0f0a": "Buscar en el hilo actual",
   "0a11016604287688": "Buscar en la página del navegador",
   "1e4799a24780496c": "Copiar enlace del prompt",
@@ -6450,7 +6441,6 @@
   "5e80a98bcdfca4b7": "Abrir carpeta de WSL",
   "62b66356b58cb841": "Abrir pull requests",
   "6e63446be265174c": "Abrir issues",
-  "c239ef746faef305": "Usar T3 Code en otra app (MCP)",
   "c4a57796810f295b": "Abrir flujos de trabajo",
   "cb786d50180baabf": "Abrir uso",
   "43bf8f748f083289": "Enfocar la siguiente área de trabajo",
@@ -6747,7 +6737,6 @@
   "2c7dd1701c1e4878": "El proveedor registró el contenido del archivo sin un diff.",
   "7af7238975f15a8f": "Cargando código...",
   "0b9f7b7a24d4faf3": ["Máquina, ", ["label"]],
-  "6d1ddb14a32cd331": "Entorno de T3 Code",
   "6f06b922ea9c03e7": "Máquina que no está en esta app",
   "ad68fc61081a248e": "VM en la nube",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7081,9 +7070,7 @@
   "809d74fd98dd8b0f": "Hacer checkout de la rama de funcionalidad y continuar",
   "cfb1a85746fe42a4": "Dando estrella…",
   "567b7f461cf778d0": "¡Gracias por la estrella!",
-  "db949852ac5b4c41": "Ayuda mucho a que T3 Code crezca.",
   "3c5be802ccc64b05": "Abrir GitHub",
-  "dd3a8796f47ecdb8": "¿Te gusta T3 Code?",
   "99020a2649fd8ba8": "¡Danos una estrella en GitHub para que lo sepamos!",
   "0bd1b8f50cb4b363": "Dar estrella en GitHub",
   "a9c009ddc444e832": "Descartar",
@@ -7586,7 +7573,6 @@
   "e57d9acafee56822": "Copiar comando de reinicio",
   "bbcecf4812943489": "Actualizar",
   "0f653542ff9c0cae": [["action"], " para ", ["serverLabel"]],
-  "f8725d62bc72896d": "Cambia de canal en Acerca de → Canal de actualizaciones",
   "048a22fa4de22f96": "Actualiza la app de escritorio en esa máquina para actualizar este servidor.",
   "8df5e79b235d946a": ["Regenerando… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Regenerar títulos (", ["count"], ")"],
@@ -8238,9 +8224,6 @@
   "d8b012879dd4aea8": ["Imagen adjunta, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexto no disponible, ", ["label"]],
   "37f1cbba3275d771": "Esta instalación usa la arquitectura correcta.",
-  "0a9ab095e055f9f1": "Este Mac tiene Apple Silicon, pero T3 Code sigue ejecutando la versión para Intel con Rosetta. Descarga la actualización disponible para cambiar a la versión nativa para Apple Silicon.",
-  "f7fa423b8e364a86": "Este Mac tiene Apple Silicon, pero T3 Code sigue ejecutando la versión para Intel con Rosetta. Reinicia para instalar la versión para Apple Silicon descargada.",
-  "8f474b265b1c1c18": "Este Mac tiene Apple Silicon, pero T3 Code sigue ejecutando la versión para Intel con Rosetta. La próxima actualización de la app la sustituirá por la versión nativa para Apple Silicon.",
   "58403ab5a809153d": [
     "No se aplicó la actualización ",
     ["version"],
@@ -8267,12 +8250,6 @@
     ". Revisa el canal de actualizaciones en Ajustes para terminar el cambio."
   ],
   "da7dbb06eb0521bc": "Actualizado",
-  "3ac5c5f3a546423a": [
-    "¿Instalar la actualización ",
-    ["version"],
-    " y reiniciar T3 Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar."
-  ],
-  "3675d866837f3ca0": "¿Instalar la actualización y reiniciar T3 Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar.",
   "592fa6b64e637926": "Las actualizaciones automáticas no están disponibles en esta compilación.",
   "21f3082feec7a4a3": "Actualizaciones no disponibles",
   "785d723afe13e35d": "Buscar actualizaciones",
@@ -8576,7 +8553,6 @@
     ["error"],
     " Aparecerá en la barra lateral cuando este cliente se ponga al día."
   ],
-  "d2c9a067a5175e4c": "T3 Code no pudo añadir el proyecto.",
   "fb68ae7ea4686b5e": "Conecta el entorno seleccionado y vuelve a intentarlo.",
   "12c17fc60b42a941": ["Conecta ", ["environment"], " y vuelve a intentarlo."],
   "03a98c96b3759e56": [["title"], " en el entorno actual"],
@@ -8615,7 +8591,6 @@
     ["command"],
     " en una terminal de esa máquina en su lugar."
   ],
-  "540d71acaee1e158": "T3 Code no pudo abrir un hilo nuevo.",
   "6e01e12de3f3f856": "Esta máquina no puede iniciar hilos sin un proyecto.",
   "2154e532c4f5d9e7": "Iniciando el análisis…",
   "73a5d7d37a9886ae": "Acciones del hilo no disponibles",
@@ -8841,7 +8816,6 @@
     " para cambiar sus ajustes."
   ],
   "886648d451e3a22e": "La vista previa solo está en el escritorio",
-  "5941315e5a7107f4": "Abre T3 Code en la app de escritorio para usar la vista previa integrada.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8875,7 +8849,6 @@
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
   "148bdf408bc16284": "El comando t3 no está disponible.",
-  "1fd1fd941607f813": "No se pudo cargar el estado del comando t3.",
   "9b0bc9933df21dd0": "El acceso a la red del escritorio no está disponible.",
   "cd762e21e23327b2": "No se pudo cargar el estado de exposición del servidor de escritorio.",
   "fdc822182cb2f080": "No se pudieron cargar los endpoints anunciados del escritorio.",
@@ -9012,16 +8985,6 @@
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
   "e9f4b93c4ec30453": "Código de inicio de sesión",
-  "33194f3e1b80f838": [
-    "Obtén uno en Usar T3 Code en otra app (MCP), Ajustes → Compartir y acceso, o con",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " en esta máquina."
-  ],
   "49e3cf16b3ac3e5f": "Acceso",
   "9699d255b374e215": "Lo que puede hacer",
   "86f5769278f5fa4d": "Además de leer, puede iniciar, enviar mensajes a y detener hilos, y ninguno puede ejecutarse con más permisos que el modo que elijas.",
@@ -11577,21 +11540,9 @@
   "cc1b93a186ef9ecd": "Validando el ejecutable",
   "3d8d39f959fa89d0": "Activando la instalación",
   "3b60fb128c3c1e17": "¿Instalar el cliente del relay?",
-  "cf6558acffa20924": "T3 Code está preparando este entorno para un acceso seguro a través de T3 Connect.",
-  "c9916e8ceda11dc2": "T3 Code necesita el cliente del relay para que este entorno esté disponible a través de T3 Connect.",
   "6ea64dac7a097177": [["step"], " de ", ["total"]],
   "8ad71d41ce8a808e": "Progreso de instalación del cliente del relay",
-  "2eadb8e0944eeee6": "Mantén T3 Code abierto mientras se instala el cliente del relay.",
   "0932e0330e2f409d": "Cliente del relay gestionado",
-  "09e245b0d699fee4": [
-    "T3 Code descargará e instalará la versión",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " en local."
-  ],
   "f042fc0f38af7e57": "Descargar e instalar",
   "07aba5247a9f1d38": [
     "Vincula T3 Chat Pro para tener hasta ",
@@ -11636,19 +11587,6 @@
   "be40f211fbbc30c2": "Falló la solicitud de verificación SSH.",
   "525b4957642458df": "Esta solicitud de verificación SSH caducó. Vuelve a intentar conectarte.",
   "f76ea65218a25f9f": "Verificación SSH necesaria",
-  "cfbb06329c48922a": [
-    "Introduce la contraseña o el código de verificación que pide",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    ". T3 Code pasa tu respuesta al proceso SSH local y la mantiene en memoria para reutilizarla con este host. T3 Code no la escribe en el disco."
-  ],
   "1c26f62937f27d39": "Las claves SSH pueden sustituir a una contraseña, pero tu servidor puede seguir pidiendo un código de verificación.",
   "7ac4455553fe632a": "Continuar",
   "542ef10ed251b050": "Se agotó el tiempo del comando de plegado.",
@@ -12582,7 +12520,6 @@
     ". Cada app sigue necesitando tu aprobación."
   ],
   "0433d09e488ada99": ["Conéctate primero a ", ["environment"], "."],
-  "dfeb121b3d5b58c6": ["Actualiza T3 Code en ", ["environment"]],
   "77270e69fabec88c": ["Este dispositivo necesita el permiso Ver relay en ", ["environment"], "."],
   "a9698336bd4db2c3": ["Solución: ", ["fix"]],
   "36416b5a3acb3ea3": ["Activa T3 Connect en ", ["environment"]],
@@ -12624,14 +12561,6 @@
   "9ec433045537acfc": "Volver a comprobar",
   "88f60e3d23ebcdd8": "Comprobando T3 Connect…",
   "5492129175e04f8d": "Tu cuenta de T3 Connect se quedó sin túneles.",
-  "303d2bfe3f92dfd1": [
-    "Reinicia T3 Code en ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
   "82b53d699f86a160": "¿Qué app?",
   "9df5ffc1581d2291": "Otra…",
   "075d29f5f2849178": "Las apps que requieren su propio client ID no pueden conectarse.",
@@ -12719,7 +12648,6 @@
   "4c55f95d7bf70897": "No se pudieron leer los ajustes",
   "a88b5d1676f9a308": "Aún conectando",
   "a57764994115b134": "No se pudieron cargar tus ajustes guardados.",
-  "ea18b97c64846a15": "T3 Code no pudo confirmar este espacio de trabajo.",
   "cc423ba542c74378": "Recargar",
   "d3552539c76d387a": "Se alcanzó el límite de escaneo. Puede que falten algunos proyectos o conversaciones.",
   "27e2c59b9e59f246": "Esta conexión no puede importar proyectos ni historial de hilos.",
@@ -12861,7 +12789,6 @@
     ]
   ],
   "e91952ce5869d80c": "ahora",
-  "edf393ff951b533a": "Te damos la bienvenida a T3 Code",
   "85e54785ad23f0a9": [
     "Configurando",
     " ",
@@ -12877,26 +12804,6 @@
   ],
   "216ab7514aea1d61": "Empezar sin agente",
   "501ce2d99da8bfd1": "Configura un agente para empezar.",
-  "b089e0792d542bed": [
-    "T3 Code recopila datos de uso del producto seudonimizados para mejorar la app. Para desactivarlo, consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Activar",
   "4ed27bf946e504db": "Configurar",
   "d45aa3e45e1f98e3": [
@@ -12910,14 +12817,6 @@
   "41c978af6006ea19": "Más agentes en el ACP Registry",
   "2e2db5059c528f47": "Explorar",
   "53d6f3510e1d2505": "Trae tus proyectos",
-  "01c6bbc1f4d6794d": [
-    "T3 Code puede leer tu historial de sesiones de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para encontrar las carpetas en las que trabajaste y sus remotos de git."
-  ],
   "f38cfff76578bff1": "Buscar mis proyectos",
   "1c90379ba4454864": "Mostrar también mis estadísticas de uso de estos agentes, lo que puede leer su inicio de sesión para consultar límites",
   "2b05cda909713662": [
@@ -12935,7 +12834,6 @@
       "v": "v"
     }
   ],
-  "0070a15f6b693068": "Usa T3 Code en tu teléfono",
   "37c66042ce1906da": "Escanéalo con tu teléfono para obtener la app.",
   "1b4364ef89b07f35": "No se pudo comprobar T3 Connect.",
   "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
@@ -13040,7 +12938,6 @@
   ],
   "ea8745cfdf25286d": "Borrar cookies",
   "2f7b5572591cd41e": "Borrar caché",
-  "08f60905277199d4": "La vista previa solo está disponible en la app de escritorio de T3 Code.",
   "4c3c081c81a78125": "Vuelve a emparejar este cliente con acceso a la vista previa para controlar las vistas previas del navegador.",
   "62b5ae473fdf126c": ["Quitar ", ["url"], " del historial"],
   "88520f583bd9918c": "Ocultar detalles",
@@ -13109,7 +13006,6 @@
   "b0a1af4e89b4e8f3": "No se pudo capturar el elemento seleccionado",
   "41ac21fdaa637d6d": "La anotación se conservó sin la captura de pantalla.",
   "9549a160004549ab": "La página no se cargó. Seleccionar no está disponible hasta que se renderice",
-  "770d6036de8dbcb7": "Esta pestaña está abierta en la app de escritorio de T3 Code.",
   "f106196e1bc1a00a": "No se puede separar la vista previa",
   "0e3e43dd1a4b9723": "Vista previa flotante del navegador",
   "8e68e7854bab1b9f": "Cerrar la vista previa separada",
@@ -13178,7 +13074,6 @@
     " no ofrece aquí, así que se usa su modelo predeterminado."
   ],
   "4b20f4873b1cf837": "Ninguna de tus máquinas puede iniciar ahora un hilo sin proyecto.",
-  "fb8af8e37b486a3b": "Esta máquina no puede clonar desde un enlace. Actualiza T3 Code en ella o clona el repositorio desde la paleta de comandos.",
   "d15324f768b3e25e": "La clonación empezó, pero su proyecto no apareció.",
   "59be9c259fa76f57": ["Clonando ", ["repository"]],
   "1fe57bd1a1dcff23": "Vuelve a abrir este enlace cuando termine la clonación.",
@@ -15593,8 +15488,6 @@
   "cd5e05a529847cb4": "No se pudo abrir Ajustes del Sistema. Vuelve a intentar Permitir.",
   "47fc369e9a4a7dd4": "Acceso total al disco",
   "a7d90441942c4c42": ["Leer las cookies de ", ["browser"], " para esta importación."],
-  "77251d338cdf52b3": "Sigue haciendo falta el acceso. Si acabas de permitirlo, cierra y vuelve a abrir T3 Code, y reintenta la importación.",
-  "21e392c4f60f319d": "Si el acceso no se actualiza después de permitirlo, cierra y vuelve a abrir T3 Code, y reintenta la importación.",
   "e4955b221bd7c8ed": "Has alcanzado el límite de perfiles. Elige un perfil existente en el que importar.",
   "85ad4f28189b521f": "De",
   "d61bde17529b8cf1": "A",
@@ -15671,21 +15564,6 @@
     " está abierto, así que aún no se pueden leer sus cookies. Ciérralo y continúa."
   ],
   "33e46d95a6e43975": "Ya lo he cerrado",
-  "9623c035979e93f8": [
-    "Permite que T3 Code lea las cookies de ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a3129436abe86cbd": [
-    "Para importar cookies de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", T3 Code necesita acceso total al disco. Actívalo en Ajustes del Sistema y vuelve para terminar la importación. Puedes revocarlo de nuevo cuando termine la importación."
-  ],
   "defcbc970d66a405": [
     "Importar de ",
     {
@@ -15735,7 +15613,6 @@
   "23c1cb8450787fa4": "Preparando los cambios…",
   "e5303c69b96c06dc": "Revisar cambios",
   "c2ab637b0bf64772": "Conectando con tu escritorio…",
-  "a0b6b4d806b5ec1a": "Reinicia T3 Code para terminar de conectar tu atajo.",
   "85474a0da7454f91": "Usa el archivo de ajustes de atajos de tu escritorio. Un --config personalizado o NIRI_CONFIG puede cambiar su ubicación.",
   "b62fb1454a000d47": "Usa el archivo de ajustes de atajos de tu escritorio. En Omarchy, usa tu propio archivo de bindings, no el predeterminado.",
   "1fea9b88e86bfcea": ["Copia de seguridad: ", ["path"]],
@@ -15749,10 +15626,8 @@
   "256a718904049152": "Atajo",
   "8e69f303e7e62311": "Pulsa tu atajo. Esc cancela.",
   "8ab8ef3dc5c9ccbe": "Solo se guardarán estos cambios. Guardaremos una copia de seguridad.",
-  "95e47bf4ef6fd9ca": "Permite que T3 Code lea los ajustes de tu escritorio. Revisarás aquí cualquier cambio antes de guardar.",
   "0f3ce8b38a3b806f": "Solución de problemas",
   "b472a7b2482b54bf": "Archivo de ajustes",
-  "09015c1f17899798": "T3 Code también lee los archivos incluidos por este archivo.",
   "527020f2ae8b43af": [
     "Vinculado a ",
     {
@@ -15765,15 +15640,6 @@
   "e1fcc4b74faaae02": "Quitar atajo…",
   "efa55bbb1d3aa45e": "Revisar cambios",
   "3e02b74615e20d82": "Configuración manual",
-  "5d5c589966c37d41": [
-    "Desactiva la captura en T3 Code para detenerla. Quita el atajo de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "para liberar las teclas."
-  ],
   "4bf700ad94c0c486": "Ya he añadido el atajo",
   "cfbbe439fd61d6dd": "Cuenta de ChatGPT que conectar",
   "b0f535667fb1e651": "Volver a conectar ChatGPT",
@@ -15796,13 +15662,6 @@
   ],
   "e2965944edd98775": "No se pudo instalar t3",
   "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
-  "c194e14b8355cfd1": [
-    "Otro t3 en ",
-    ["path"],
-    " se ejecuta primero en una terminal nueva. Quítalo para usar el de T3 Code."
-  ],
-  "003d296d65c98d09": "Ejecuta la CLI de T3 Code como `t3` desde cualquier terminal.",
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
     "Instalado en ",
@@ -15812,13 +15671,6 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
-    "Instalado en ",
-    ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
-  ],
-  "9fcba6ab75be131d": "Quitar",
-  "5a7141d30e272792": "Instalar",
   "73076e4b1abe7154": "Modelo de OpenRouter",
   "3dd684fce2f7fd48": "Buscar modelos de transcripción",
   "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -15924,10 +15776,7 @@
   "73e395d4cb08ad28": "Instalando Codex.",
   "2d911c334e9f2a0d": "Comprobando Codex.",
   "cbbe7293960a5d6f": ["Usando tu Codex instalado · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Gestionado por T3 Code · v", ["version"], "."],
   "ce84e0c74d921247": "Usando tu Codex instalado.",
-  "971ac9e4c3a1fbad": "Gestionado por T3 Code.",
-  "76b43259ce12e1d7": "T3 Code descarga y gestiona Codex por ti.",
   "66f98835467ce801": "Terminando el inicio de sesión...",
   "222f13f4adfb81ed": ["Continúa como ", ["email"], " en OpenAI."],
   "ba40572040ee5f0f": "Termina de iniciar sesión en tu navegador.",
@@ -15947,7 +15796,6 @@
   "9556324c52e143d4": "Configuración de Codex",
   "564d9e9e3de4ea8d": "No se pudo leer el estado de la configuración de Codex. Vuelve a conectar e inténtalo de nuevo.",
   "9a12ec418f919ea5": "Ruta del binario",
-  "1e1898a41b16669f": "Seleccionado por T3 Code.",
   "5154ad8f04662671": "Ruta del binario de Codex",
   "3dade534f028d632": "No se pudo leer la ruta del runtime",
   "9fe8ab688d5a67b8": "Ruta de CODEX_HOME",
@@ -15973,7 +15821,6 @@
   "71adc93e24141120": "Comprobando...",
   "adb02e7b08c65a4a": "Continuar con ChatGPT",
   "ad6392ce4488c5dc": "Usar la CLI existente",
-  "631ca7968ee42f73": "Si el inicio de sesión no vuelve a T3 Code, pega la URL de la última página de localhost.",
   "90f46dbf8782cfde": "Conectar",
   "2c2103f711ffceb5": "Prueba a iniciar sesión en tu navegador",
   "f2400365e53495c3": "Otras formas de conectarse",
@@ -16117,7 +15964,6 @@
   "4b3ae2362abf9fda": "Backend de WSL",
   "40054beb65cb31c5": "(predeterminada)",
   "d239ed7c6e542da6": "Solo WSL",
-  "b9afdfa7a2a0bdc8": "Ejecuta solo el backend de WSL. T3 Code se reinicia cuando esto cambia.",
   "ba3bf51fa2a6ae22": "Ejecutar solo WSL",
   "6a8d63ab52d247dd": "Usa Tailscale Serve para exponer este backend mediante una URL HTTPS de MagicDNS.",
   "98d6a6eacdf5ff2b": "Activar HTTPS de Tailscale",
@@ -16144,8 +15990,6 @@
   "a353886ba6693ab7": "Clientes autorizados",
   "320abbac2c297ca3": "¿Activar el acceso a la red?",
   "e3f8e8aa11137a18": "¿Desactivar el acceso a la red?",
-  "3b8f7de77090e308": "Permite que tus otros dispositivos se conecten a T3 Code por la red. Empareja dispositivos para darles acceso. T3 Code se reiniciará.",
-  "c54e82dfb776c756": "Los dispositivos conectados por tu red local se desconectarán. Los túneles existentes, como T3 Connect o HTTPS de Tailscale, siguen funcionando. T3 Code se reiniciará.",
   "cbe80eca0e698d0a": "Reiniciar y activar",
   "2628614d596fcd69": "Reiniciar y desactivar",
   "a2d5eb6f5a1d67ea": "¿Desactivar WSL y volver a Windows?",
@@ -16154,12 +15998,7 @@
   "25514bc3306419ab": "Iniciar el backend de WSL",
   "05274816cd0b8669": "¿Ejecutar solo el backend de WSL?",
   "c3e67c8230a47a12": "¿Volver a activar el backend de Windows?",
-  "3cc29418bc44d000": "T3 Code se reiniciará con el backend de Windows. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro y vuelven a estar disponibles cuando reactives WSL.",
-  "fe18ba9e7509e759": "El backend de WSL se detendrá. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro, pero no estarán disponibles en T3 Code hasta que reactives WSL.",
-  "fbf7274fe7a1fbfe": "T3 Code reiniciará el backend de WSL en la nueva distro. Las sesiones que sigan en ejecución en la distro actual se interrumpirán.",
   "bf5ef5a44a36a059": "¿Ejecutar el backend de WSL junto al de Windows, o detener el backend de Windows y usar solo WSL? Puedes cambiarlo más tarde desde Ajustes.",
-  "0255a98cce960cf6": "T3 Code se reiniciará e iniciará solo el backend de WSL. Tus proyectos del lado de Windows no estarán accesibles hasta que vuelvas a desactivar esto.",
-  "1014abcc6eb046f1": "T3 Code se reiniciará y volverá a levantar el backend de Windows junto a WSL.",
   "033c5775e5fb5b00": "Usar solo WSL",
   "c920939b5c6dd8af": "Ejecutar ambos backends",
   "81c78109f4ae0e38": "Cambiar a Windows",
@@ -16188,10 +16027,8 @@
   "5efa21c55ba2ac54": "Esta conexión puede crear enlaces de acceso, pero no puede ver los clientes autorizados.",
   "40335d08877bc746": "Aplicando…",
   "84fc63fcbcce915e": "¿Desactivar HTTPS de Tailscale?",
-  "ffc4349140138783": "T3 Code reiniciará el backend local sin Tailscale Serve.",
   "336b538d6e55ed78": "Reiniciando…",
   "cd7ad8d91a063d09": "¿Configurar HTTPS de Tailscale?",
-  "fba4061567111460": "T3 Code reiniciará el backend local con Tailscale Serve activado y pedirá a Tailscale que redirija el tráfico HTTPS a este backend.",
   "2a0148ea9068a814": "Puerto HTTPS",
   "7f4f2ba57d3d1c76": "Introduce un puerto del 1 al 65535.",
   "82af9c66caf2f40c": "Endpoint HTTPS",
@@ -16223,9 +16060,7 @@
   "60edca873aeab5aa": "Estas bases de datos aún ocupan el espacio liberado al limpiar el historial. Ejecuta el comando en cada máquina para recuperarlo. Reinicia el servicio en segundo plano. Si la app de escritorio aloja el entorno, ciérrala primero.",
   "63e94f9165c2d8be": [["amount"], " en ", ["environment"]],
   "5e566004b35a229c": ["Recuperando ", ["amount"], " en ", ["environment"]],
-  "b1212aaa86cd9e37": ["T3 Code se reinicia allí y vuelve en unos ", ["minutes"], " min."],
   "891e6a0042a5823d": ["No se pudo recuperar espacio en ", ["environment"]],
-  "ef19ce3a31623053": ["Reinicia T3 Code allí. Estará sin conexión unos ", ["minutes"], " min."],
   "127d03b4d22e1c7e": ["El último intento falló: ", ["reason"]],
   "2b083cdcf213ce2f": "Recuperar",
   "32441d85d8403ba4": "Copiar comando",
@@ -16241,19 +16076,6 @@
       "v": "v"
     },
     "?"
-  ],
-  "40864ced7f2450e1": [
-    "T3 Code en ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " se detiene, reconstruye su base de datos y vuelve a arrancar. Estará sin conexión unos ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Los agentes en ejecución se detienen al reiniciarse."
   ],
   "c56b618d212bf018": "Reiniciar y recuperar",
   "2f712bd044f73b7d": "Comprobando entornos…",
@@ -16844,9 +16666,6 @@
   "82af8a0e0d14fc69": "URL de búsqueda personalizada",
   "31d7676b713825e4": "Usa %s donde van los términos de búsqueda.",
   "a34a786b38317a5a": "Introduce una URL http o https que contenga %s. Hasta entonces, las búsquedas usan DuckDuckGo.",
-  "990d57f287b68a18": "Al hacer clic en un enlace de pull request se abre en T3 Code. Desactívalo para abrir los enlaces de pull requests como cualquier otro enlace, en tu host de git.",
-  "7db68e9926f245ec": "Restablecer abrir pull requests en T3 Code al valor predeterminado",
-  "90aa1603550454ad": "Abrir pull requests en T3 Code",
   "62017ef7b25bf4cd": "Los ajustes de dispositivos no se guardaron en todos los entornos",
   "1fa14cc049b3d8bc": ["No se pudo actualizar ", ["environments"], "."],
   "b54d5742ca89d371": "Actualizar",
@@ -17067,7 +16886,6 @@
   "0d1271defa812dae": "Abrir keybindings.json",
   "ba861fd9cbf4595e": "Conecta un entorno para cambiar los atajos de teclado.",
   "d2579ef5c9a5da83": "Esta conexión puede ver los atajos de teclado, pero no cambiarlos.",
-  "64b7e0256ef5677d": "T3 Code aún no reconoce esta condición. Se puede guardar, pero puede que no coincida a menos que el runtime la proporcione.",
   "be1f3ea0fa490562": "Si ambas condiciones pueden aplicarse, gana el atajo coincidente más reciente.",
   "bc73d7a0c9ccc021": "Corrige la expresión de arriba para seguir editando visualmente.",
   "7189314b73d9fe61": "Sin asignar",
@@ -17079,8 +16897,6 @@
   "67b629d0f2dcabdb": "Cuando lo pida",
   "7649181bd2173f19": "Automático",
   "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
-  "a5660eb857f3a3e2": "Cuando lo pides, los agentes te muestran un breve informe sobre T3 Code y lo envían al equipo de T3 si lo apruebas.",
-  "f3bab99c3035d8e4": "Los agentes también informan por su cuenta de los problemas que encuentran en T3 Code, como una herramienta de T3 que falla.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
   "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
@@ -17121,24 +16937,6 @@
       "c": "Conexiones"
     },
     ". Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan."
-  ],
-  "ce6a3933a976ac7e": [
-    "Permite que el panel Dispositivo alquile simuladores y emuladores de tu propio",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "pool, añadido en",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Dispositivos"
-    },
-    ". Es una versión alfa que puede cambiar o fallar. T3 Code nunca instala Simlock."
   ],
   "3836976622328d61": "Qué pueden hacer allí los agentes de aquí",
   "b20c269e7ad96f42": "Un agente nunca tiene allí más acceso que su propio modo aquí. Por debajo del acceso total, solo puede cambiar los hilos que inició este vínculo, no los hilos, proyectos ni ajustes propios de esa máquina.",
@@ -17284,13 +17082,10 @@
   "0437f14dc850d81d": ["Preferencia de carga de ", ["environment"]],
   "a49a651079f9664d": "Los nuevos hilos de los proyectos compartidos empiezan en la máquina con más CPU y memoria libres, ponderado por la preferencia de cada máquina.",
   "eee9cceb562f819c": "No se pudo cambiar este ajuste.",
-  "d05c902c7595fac6": "Ejecuta agentes en este equipo. Desactívalo para usar T3 Code solo con entornos remotos.",
   "6dae9abc78e31699": "Desactivado. Los agentes solo se ejecutan en entornos remotos.",
   "c876a52d35e9bda6": "Entorno local",
   "98f22d2462790e6b": "¿Desactivar el entorno local?",
   "b0923967c1b81c03": "¿Activar el entorno local?",
-  "7df5338e0ff40aa1": "T3 Code se reiniciará sin ejecutar un servidor en este equipo. Se detendrán los agentes y terminales que se ejecuten aquí, y otros dispositivos ya no podrán conectarse a este equipo. Tus proyectos, el historial y los entornos remotos no se ven afectados.",
-  "e23483a27292247a": "T3 Code se reiniciará y volverá a ejecutar un servidor en este equipo.",
   "ad4c0dc7cb149010": "Reiniciar y desactivar",
   "6cf55bab5d92fa90": "Reiniciar y activar",
   "cf6dd5eb5d624b4b": "Micrófonos, el preferido primero",
@@ -17318,24 +17113,8 @@
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
   "5e863511e8af63b1": "iPhone y iPad",
-  "9c44d877725e13a7": "Conéctate a tu servidor desde el teléfono o la tableta.",
   "a70037f5ab490816": ["Enlace de ", ["store"]],
   "cdcdc54a444a3636": "Escanéalo con la cámara del teléfono.",
-  "3f2d35c74165d3fb": [
-    "No recomendamos gestionar varias cuentas de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " en T3 Code.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Más información"
-    }
-  ],
-  "b98758fde5f1896b": "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras T3 Code está abierto.",
   "8f3543ce0f2efc8f": "Las notificaciones requieren un navegador compatible con HTTPS, o la app de escritorio. Solo sonido sigue disponible.",
   "ef17f1556922239b": "Las notificaciones no están disponibles en este navegador. Solo sonido sigue disponible.",
   "9ee6f063bf6f5ed6": "Permite las notificaciones en los ajustes del navegador o del sistema y vuelve a elegir esta opción. Solo sonido sigue disponible.",
@@ -17792,7 +17571,6 @@
   "49c842ce00271970": "Ruta al binario de la CLI de Kiro.",
   "8c50f508a32ef536": "Ruta al binario de Muse Code en este entorno. Inicia sesión con muse login en ese host.",
   "55c5e772a15a272b": "Ruta al binario de OpenCode.",
-  "a52641d13d0ce376": "Déjalo en blanco para que T3 Code inicie el servidor cuando haga falta.",
   "85ed7d87f9d82e97": "Se guarda por separado en el host.",
   "05100e67460b0231": "Ruta al binario del agente de programación Pi.",
   "0cd1d572e8d4d0de": "Argumentos de CLI adicionales que se pasan a pi --mode rpc al iniciar la sesión.",
@@ -18162,7 +17940,6 @@
   "2cab47bc07d1607d": "Los webhooks ya no se retienen",
   "f871334ad1caf132": "T3 Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
   "286fdd2dd3d73246": "Las solicitudes a un entorno sin conexión ahora fallan. Lo que ya esté retenido se sigue entregando.",
-  "edb54d5ea6d50d9e": "Inicia sesión para que este entorno esté disponible en tus otros dispositivos a través de T3 Connect.",
   "4f96b56e5ee2e4dc": "Este entorno se quitó de T3 Connect. Actívalo para volver a vincularlo.",
   "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
   "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
@@ -18754,9 +18531,6 @@
   ],
   "f21837892a7c1322": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
   "4caaafb5bd6e5556": "Legal",
-  "3f03f3e80b3c8c28": "Cómo tratamos tus datos, incluidos los datos de uso del producto seudonimizados que recopila T3 Code.",
-  "839480a750be0623": ["Cómo tratamos tus datos. ", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "Avisos de las dependencias, recursos y herramientas opcionales que usa T3 Code.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estable",
   "3476687eaa175b32": "Nightly",
@@ -19104,7 +18878,6 @@
   "7c4ba57761477cff": "No se pudo permitir la captura de texto de apps",
   "f39eb68f8fe1edc6": "No se pudo comprobar este atajo.",
   "33de3826e1268c6a": "Pulsa tu atajo. Esc cancela.",
-  "fe5dae7423558ddf": ["T3 Code ya usa esto para \"", ["command"], "\"."],
   "eb34ce091b425e55": "Comprobando el atajo…",
   "8babdbdd84de9c84": "Listo para guardar.",
   "3f6cbae9912730a2": "Prueba un atajo como Ctrl+Shift+2.",
@@ -20003,7 +19776,6 @@
   "2d5c2ae988aab0e2": "Ese archivo de tema no es válido.",
   "e0dba26c06830eb7": "Elegir archivos",
   "7a0519cb192a9918": "Leyendo…",
-  "d9faaa2e9a656592": "Suelta archivos .json de T3 Code o VS Code",
   "d9b33fc9ec6e71e5": "Añadir un tema",
   "bd980445dcea2bc1": "o importa un archivo",
   "00980f2deaad3a4c": "JSON del tema",
@@ -20193,7 +19965,6 @@
   ],
   "203b0c7de6b8a59b": ["¿Cambiar a ", ["label"], "?"],
   "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
-  "b5e89aa812a44aa8": "Si T3 Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
   "af1ffbe630449b72": ["Cambiar a ", ["label"]],
   "3f2a49a89d19f97d": [
     "Cambiar a ",
@@ -20443,7 +20214,6 @@
   "d0e96f3fe761fab8": "Endpoint de API personalizado",
   "8666717172688da8": "Comprobando el estado del proveedor",
   "e855a298a345f695": "Esperando a que el servidor informe de los detalles de instalación y autenticación.",
-  "c0e943a50a58a9bf": "Este proveedor está instalado, pero desactivado para las nuevas sesiones de T3 Code.",
   "0e32cc7d63961210": "No encontrado",
   "f07b905ec4f8c3cb": "No se detectó la CLI en el PATH.",
   "08edaeb8f59af541": ["No autenticado · ", ["method"]],
@@ -20649,13 +20419,10 @@
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
   "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
-  "91b2507cf21becbe": "App móvil",
   "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Página de bienvenida",
   "52cc0414cbdbfbcf": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
-  "c3bdc69d53bbc007": "Política de privacidad",
   "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
   "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
   "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
@@ -20817,7 +20584,6 @@
   "5d79960ab601b701": "Elegir atajo",
   "2fbd421139ce3c29": "Atrás",
   "c4828c33d09ed09c": "Adelante",
-  "18600b36873c0a35": "Inicio de T3 Code",
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Uso",
   "aba2fe3ecdb4e1ed": [
@@ -20837,7 +20603,6 @@
   "559c03ba240f117f": "El servidor de este equipo aún no está conectado",
   "4f9941ad8ed5c541": "Inténtalo de nuevo cuando se conecte.",
   "9a31dcf7a4717ebd": ["No se pudo añadir \"", ["name"], "\""],
-  "b77bc7ec08065beb": "T3 Code no pudo leer la ruta de la carpeta.",
   "975137f883225ea8": "Solo se pueden añadir carpetas como proyectos",
   "b1334089f58d4000": "Suelta archivos en un hilo para adjuntarlos.",
   "ba96aa0a018ba351": "Suelta carpetas para añadir proyectos",
@@ -20855,11 +20620,6 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
-    "Quedan ",
-    ["free"],
-    " donde T3 Code guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
-  ],
   "79c1175191d93fb9": "El trabajo espera una CPU libre la mayor parte del tiempo, así que los agentes y las compilaciones van lentos.",
   "a6932d527b6e3772": "El trabajo espera la mayor parte del tiempo a lecturas y escrituras del disco, así que los agentes van lentos.",
   "3bcac46e6636e88c": [
@@ -21386,13 +21146,6 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["No ha vuelto tras ", ["minutes"], " minutos"],
   "2d7f09fb99b5c4a9": "No se aplicó la actualización",
-  "03deefc7f37055c1": [
-    "T3 Code sigue en ",
-    ["current"],
-    ". Vuelve a instalar ",
-    ["version"],
-    " desde el botón de actualizar."
-  ],
   "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
   "aed147971ae54e39": "No se pudo copiar",
   "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
@@ -21419,13 +21172,11 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", paso ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", paso ", ["number"]],
   "8d802467f2a7f93b": "¿Mostrar el uso de los agentes?",
-  "7722abfa18e471c0": "T3 Code lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
   "d0eb90f0a42166b7": "No permitir",
   "c23c1f8ee3808edb": "Permitir",
   "bdce0ad68690fdc1": "Lee su historial de sesiones y su inicio de sesión para asociar los límites a tu cuenta y consultar a Anthropic tus créditos de reinicio.",
   "693a46777fff9c2c": "Lee su base de datos de uso y su clave de Go para consultar a OpenCode tus límites de Go.",
   "53e3445f40979e50": "Lee su historial de conversaciones.",
-  "c28218a21b0c1bc4": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a T3 Code.",
   "dd05e52097323d6a": "Lee su historial de sesiones.",
   "7c9ec5cf59c9dbda": "Por encima del ritmo: gastas más rápido de lo que avanza la ventana",
   "5c8b7faca2aff2b3": "Al ritmo de la ventana",
@@ -22321,5 +22072,194 @@
   "7c1ce6f361046cfb": "Tabs: Return to Thread",
   "0ba53fc190d8fde5": "Open Pull Requests",
   "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-  "85c83084dfb74ef0": "browser terminal diff main view side panel"
+  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+  "beb80f02dc0a80b9": [
+    "G Code no puede instalar automáticamente el cliente del relay en ",
+    ["platform"],
+    "-",
+    ["arch"],
+    "."
+  ],
+  "e597349188d11104": "Actualiza el servidor de G Code de este entorno para usar chats laterales.",
+  "4c2862432d934382": "Un agente investiga un problema de G Code y te ayuda a abrir una issue",
+  "6516144d6d8a5a84": "Usar G Code en otra app (MCP)",
+  "5db57a9224a9958e": "Entorno de G Code",
+  "1455f28736751e80": "Star the upstream T3 Code project on GitHub.",
+  "0da13b8a59750ee5": "¿Te gusta G Code?",
+  "9d7c0bfe810c1880": "Este Mac tiene Apple Silicon, pero G Code sigue ejecutando la versión para Intel con Rosetta. Descarga la actualización disponible para cambiar a la versión nativa para Apple Silicon.",
+  "a2fb0918ca0017eb": "Este Mac tiene Apple Silicon, pero G Code sigue ejecutando la versión para Intel con Rosetta. Reinicia para instalar la versión para Apple Silicon descargada.",
+  "3507b1b2191a8530": "Este Mac tiene Apple Silicon, pero G Code sigue ejecutando la versión para Intel con Rosetta. La próxima actualización de la app la sustituirá por la versión nativa para Apple Silicon.",
+  "519fc5f1c8b9a6f5": [
+    "¿Instalar la actualización ",
+    ["version"],
+    " y reiniciar G Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar."
+  ],
+  "b6be2c452b930c2b": "¿Instalar la actualización y reiniciar G Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar.",
+  "85d6ecd4cf146023": "G Code no pudo añadir el proyecto.",
+  "d5482c82459a4d52": "G Code no pudo abrir un hilo nuevo.",
+  "b5d836eda2a7be41": "Abre G Code en la app de escritorio para usar la vista previa integrada.",
+  "1e3a1c6d2d1289ba": "No se pudo cargar el estado del comando gcode.",
+  "be6ef639134c3214": [
+    "Obtén uno en Usar G Code en otra app (MCP), Ajustes → Compartir y acceso, o con",
+    " ",
+    { "t": "code", "i": 1, "c": "t3 auth pairing create" },
+    " en esta máquina."
+  ],
+  "ea13de146ad317a2": "G Code está preparando este entorno para un acceso seguro a través de T3 Connect.",
+  "ebb719c8d7b3b044": "G Code necesita el cliente del relay para que este entorno esté disponible a través de T3 Connect.",
+  "64838c84b8869beb": "Mantén G Code abierto mientras se instala el cliente del relay.",
+  "73c439a7a52b0b86": [
+    "G Code will download and install version",
+    " ",
+    { "i": 1, "v": "v" },
+    " locally."
+  ],
+  "4f471c865eae7622": [
+    "Enter the password or verification code required by",
+    " ",
+    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
+    ". G Code passes your response to the local SSH process and keeps it in memory to reuse for this host. G Code does not write it to disk."
+  ],
+  "4c252d6b04604ac1": ["Actualiza G Code en ", ["environment"]],
+  "6832e1bfd0522fae": ["Restart G Code on ", { "i": 1, "v": "v" }, "."],
+  "ab203727862a7f76": "G Code no pudo confirmar este espacio de trabajo.",
+  "e0033adf2d6b2171": "Te damos la bienvenida a G Code",
+  "77f11706c6dbdd6d": [
+    "When usage reporting is enabled, G Code sends pseudonymous usage data to T3 Tools. To learn more or opt out, see the",
+    " ",
+    { "t": "a", "i": 1, "c": "Política de privacidad de T3 Code" },
+    "."
+  ],
+  "bdcdefcb03453ea4": [
+    "See the",
+    " ",
+    { "t": "a", "i": 1, "c": "Política de privacidad de T3 Code" },
+    "."
+  ],
+  "12a8e99b96a1a76a": [
+    "G Code can read your ",
+    { "i": 1, "v": "v" },
+    " session history to find the folders you worked in, and their git remotes."
+  ],
+  "6d00abce6cee4d33": "Connect with the T3 Code mobile app",
+  "66cadf7fbfd63e51": "La vista previa solo está disponible en la app de escritorio de G Code.",
+  "04a41aeadf8ca769": "Esta pestaña está abierta en la app de escritorio de G Code.",
+  "7220e255b8c3e4fc": "Esta máquina no puede clonar desde un enlace. Actualiza G Code en ella o clona el repositorio desde la paleta de comandos.",
+  "cffe61a7519efb22": ["Basado en T3 Code ", ["version"]],
+  "a0fa749e25b2e4ae": "Sigue haciendo falta el acceso. Si acabas de permitirlo, cierra y vuelve a abrir G Code, y reintenta la importación.",
+  "b841149bef516481": "Si el acceso no se actualiza después de permitirlo, cierra y vuelve a abrir G Code, y reintenta la importación.",
+  "95ef25b818c38fe0": ["Let G Code read ", { "i": 1, "v": "v" }, "’s cookies"],
+  "869e9ce7933043f9": [
+    "To import cookies from ",
+    { "i": 1, "v": "v" },
+    ", G Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
+  "e87c25d695c42a3f": "Reinicia G Code para terminar de conectar tu atajo.",
+  "fc5cc19985b8a105": "Permite que G Code lea los ajustes de tu escritorio. Revisarás aquí cualquier cambio antes de guardar.",
+  "48b5e86f2e2985da": "G Code también lee los archivos incluidos por este archivo.",
+  "868dfd462efd29ff": [
+    "Turn capture off in G Code to stop it. Remove the shortcut from ",
+    { "i": 1, "v": "v" },
+    " ",
+    "to free up the keys."
+  ],
+  "828bd38edb2ec7c6": "Could not add gcode to PATH",
+  "a4b4c36288a18877": [
+    "Another gcode at ",
+    ["path"],
+    " runs first in a new terminal. Remove it to use this one."
+  ],
+  "ce0cf65b230ebb62": "Run G Code's CLI as `gcode` from any terminal.",
+  "49b1a3de35c7d48e": [
+    "Installed at ",
+    ["path"],
+    ", which is not on your PATH yet. Add its folder to your PATH to run `gcode`."
+  ],
+  "de96f5779ac7ace8": "Remove",
+  "f0545e89ed936ffd": "Install",
+  "a962f59698bd840e": ["Gestionado por G Code · v", ["version"], "."],
+  "2361d19bb01a2aaf": "Gestionado por G Code.",
+  "4c611330a5e9cf1e": "G Code descarga y gestiona Codex por ti.",
+  "c9424bb125b15372": "Seleccionado por G Code.",
+  "66b9de516968d81a": "Si el inicio de sesión no vuelve a G Code, pega la URL de la última página de localhost.",
+  "1f3ed19b3a487c6f": "Ejecuta solo el backend de WSL. G Code se reinicia cuando esto cambia.",
+  "ac7e844d24d03145": "Permite que tus otros dispositivos se conecten a G Code por la red. Empareja dispositivos para darles acceso. G Code se reiniciará.",
+  "1dacf6b5f8ce709d": "Los dispositivos conectados por tu red local se desconectarán. Los túneles existentes, como T3 Connect o HTTPS de Tailscale, siguen funcionando. G Code se reiniciará.",
+  "ce60c50120497a8a": "G Code se reiniciará con el backend de Windows. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro y vuelven a estar disponibles cuando reactives WSL.",
+  "5020218ff8afca31": "El backend de WSL se detendrá. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro, pero no estarán disponibles en G Code hasta que reactives WSL.",
+  "c2a3193b1a855b78": "G Code reiniciará el backend de WSL en la nueva distro. Las sesiones que sigan en ejecución en la distro actual se interrumpirán.",
+  "ced5f8d428481bcd": "G Code se reiniciará e iniciará solo el backend de WSL. Tus proyectos del lado de Windows no estarán accesibles hasta que vuelvas a desactivar esto.",
+  "9391e96a18a875e6": "G Code se reiniciará y volverá a levantar el backend de Windows junto a WSL.",
+  "b537143482428881": "G Code reiniciará el backend local sin Tailscale Serve.",
+  "99a796b05a3268dc": "G Code reiniciará el backend local con Tailscale Serve activado y pedirá a Tailscale que redirija el tráfico HTTPS a este backend.",
+  "4f6b1650d90c6962": ["G Code se reinicia allí y vuelve en unos ", ["minutes"], " min."],
+  "658c0d92fc3223b8": ["Reinicia G Code allí. Estará sin conexión unos ", ["minutes"], " min."],
+  "9705b956b469b066": [
+    "G Code on ",
+    { "i": 1, "v": "v" },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    { "i": 2, "v": "v" },
+    " min. Running agents stop when it restarts."
+  ],
+  "6a041971295dfa45": "Al hacer clic en un enlace de pull request se abre en G Code. Desactívalo para abrir los enlaces de pull requests como cualquier otro enlace, en tu host de git.",
+  "6a04cd8307650699": "Restablecer abrir pull requests en G Code al valor predeterminado",
+  "bdb40e3773b9263a": "Abrir pull requests en G Code",
+  "c2580f606d8c4a93": "G Code aún no reconoce esta condición. Se puede guardar, pero puede que no coincida a menos que el runtime la proporcione.",
+  "4010f4d515c357ce": "When you ask, agents show you a short report and send it to T3 Tools if you approve.",
+  "09e8ba7d2568bd99": "Agents also report problems they hit on their own, such as a T3 tool that failed.",
+  "6fdb87f605828f61": [
+    "Permite que el panel Dispositivo alquile simuladores y emuladores de tu propio",
+    " ",
+    { "t": "a", "i": 1, "c": "Simlock" },
+    " ",
+    "pool, añadido en",
+    " ",
+    { "t": "Link", "i": 2, "c": "Dispositivos" },
+    ". Es una versión alfa que puede cambiar o fallar. G Code nunca instala Simlock."
+  ],
+  "f2a00413fe7796d6": "Ejecuta agentes en este equipo. Desactívalo para usar G Code solo con entornos remotos.",
+  "51cfcea77409416a": "G Code se reiniciará sin ejecutar un servidor en este equipo. Se detendrán los agentes y terminales que se ejecuten aquí, y otros dispositivos ya no podrán conectarse a este equipo. Tus proyectos, el historial y los entornos remotos no se ven afectados.",
+  "8a5d41fb2a434c1b": "G Code se reiniciará y volverá a ejecutar un servidor en este equipo.",
+  "913beb888c8e51df": "Use the official T3 Code mobile app to connect to your server from your phone or tablet.",
+  "97c87144269c01de": [
+    "We do not recommend managing multiple ",
+    { "i": 1, "v": "v" },
+    " accounts in G Code.",
+    " ",
+    { "t": "a", "i": 2, "c": "More info" }
+  ],
+  "421c87cb445c68b9": "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras G Code está abierto.",
+  "17d515861a1532c4": "Déjalo en blanco para que G Code inicie el servidor cuando haga falta.",
+  "f8a0c310c8142456": "Sign in to T3 Connect, a service operated by T3 Tools, to make this environment available to your other devices.",
+  "26b996301d037725": "Make this environment available to your other devices through T3 Connect, a service operated by T3 Tools.",
+  "5b91ccd2bd83cfbb": "An unofficial fork of T3 Code.",
+  "82189e4a3f53c0e6": "G Code is an independent fork and has no separate privacy policy. See how T3 Tools handles data it receives, including pseudonymous usage data when reporting is enabled.",
+  "9e94382e62bcde97": [
+    "G Code has no separate privacy policy. This policy describes how T3 Tools handles data it receives. ",
+    ["telemetryOff"]
+  ],
+  "ac7030dd6337dca0": "Notices for dependencies, assets, and optional tools used by G Code.",
+  "1db4344b2e66413a": ["G Code ya usa esto para \"", ["command"], "\"."],
+  "12f86ddcd92a485b": "Suelta archivos .json de G Code o VS Code",
+  "90087b8a7ba4cf51": "Si G Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
+  "fdf23d1b85fbc4d6": "Este proveedor está instalado, pero desactivado para las nuevas sesiones de G Code.",
+  "85180f2ff52eb955": "Comando gcode",
+  "fdd50fc34f1903be": "T3 Code mobile app",
+  "fcb5782fcdb0b9e0": "Política de privacidad de T3 Code",
+  "5a7a3ac283b354e6": "Inicio de G Code",
+  "8923970dde868381": "G Code no pudo leer la ruta de la carpeta.",
+  "54f10de18c86ea21": [
+    "Quedan ",
+    ["free"],
+    " donde G Code guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
+  ],
+  "f1e31738c36b770a": [
+    "G Code sigue en ",
+    ["current"],
+    ". Vuelve a instalar ",
+    ["version"],
+    " desde el botón de actualizar."
+  ],
+  "c0c3e4ea794510a1": "G Code lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
+  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code."
 }
