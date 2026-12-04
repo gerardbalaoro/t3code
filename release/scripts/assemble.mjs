@@ -43,8 +43,10 @@ function numberedPatches(source) {
     }
     positions.add(position);
   }
-  if (names.at(-1) !== "99_distribution") {
-    throw new Error("The patch stack must end with 99_distribution.");
+  // Records made before 0.2.14 pin a stack that ends with 99_distribution. Replays keep accepting it.
+  const legacy = commit && names.at(-1) === "99_distribution" && !names.includes("00_gcode");
+  if (!legacy && (names[0] !== "00_gcode" || names.some((name) => name.startsWith("99_")))) {
+    throw new Error("The patch stack must start with 00_gcode. Position 99 is reserved for the generated release layer.");
   }
 
   return names.map((name) => {

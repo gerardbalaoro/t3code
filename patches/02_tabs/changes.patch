@@ -432,7 +432,7 @@ index 80688a9188cd73f12515c16e11eb93733f55ba84..6c61b2e4708a912f2a101697359c3d20
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 74b28ba7871f7d44acea06ad64cfb4fab305a421..3761e18ab2e2d32c669bead5bbe4f166a9512a8f 100644
+index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563e8945cae 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -4066,7 +4066,7 @@ index e6be2f957849279d8b09d9067dfc520428e57e50..885abd02a8df1f02950d418d369ee90a
    const rendered = isMermaid
      ? renderMermaid
 diff --git a/apps/web/src/components/preview/PreviewPanel.tsx b/apps/web/src/components/preview/PreviewPanel.tsx
-index c1c69d941cceea8fe0a40c62a5d00dddac0f00ea..7e76a5eff370fbc39156394cdcaeec867ce581b1 100644
+index cadb6dfb4faa4fbe1e20db358685eb8e0a2ec042..1f68e41d964f2378b752d4a2d3426b3c5b5a703c 100644
 --- a/apps/web/src/components/preview/PreviewPanel.tsx
 +++ b/apps/web/src/components/preview/PreviewPanel.tsx
 @@ -8,6 +8,7 @@ import {
@@ -4174,7 +4174,7 @@ index 934b1edac51fb7711b84863018f8aa5e495c96fb..58a863c197bd95eb17c7c3881ae70c3a
      setup();
      const tabView = (tabId: string) => (
 diff --git a/apps/web/src/components/preview/PreviewView.tsx b/apps/web/src/components/preview/PreviewView.tsx
-index d04c868c9def74228cb5be5d466d808b2019b1ef..40b387a65b5d8868244a7b90257020bfbb7680d4 100644
+index cb8e68341074b2e2938f67cfcf39560c286ee287..57f8b0daa9f083f938a88c7a3923911b712da923 100644
 --- a/apps/web/src/components/preview/PreviewView.tsx
 +++ b/apps/web/src/components/preview/PreviewView.tsx
 @@ -66,14 +66,14 @@ import { usePreviewStreamAccess } from "~/state/previewStream";
@@ -4910,10 +4910,10 @@ index 5c971a1856942b63bd5a9e8f2169f51ab9f99a0d..ed3975cdbd81958f1d1c2b5889594e19
      return resolve(msg`Thread: Jump: ${{ n: raw.slice("thread.jump.".length) }}`);
    }
 diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
-index 0f7c0e05a8871b3775785e70f7ae5bf9b37c0b12..ffeccc43552ed0fa56b8325d054f76fdf61b6619 100644
+index 9a73e1e4bdc0513c71d53f714f0e38e3071133b2..6d139df2696fc6e0febbf358787db9bcab983a10 100644
 --- a/apps/web/src/components/settings/SettingsPanels.tsx
 +++ b/apps/web/src/components/settings/SettingsPanels.tsx
-@@ -510,6 +510,9 @@ export function useSettingsRestore(onRestored?: () => void) {
+@@ -518,6 +518,9 @@ export function useSettingsRestore(onRestored?: () => void) {
      ...(theme !== "system" ? [gt`Theme`] : []),
      ...(!followSystem ? [gt`Follow system`] : []),
      ...(themeHalves !== null ? [gt`Theme mix`] : []),
@@ -4923,7 +4923,7 @@ index 0f7c0e05a8871b3775785e70f7ae5bf9b37c0b12..ffeccc43552ed0fa56b8325d054f76fd
      ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
        ? [gt`Contrast`]
        : []),
-@@ -720,6 +723,7 @@ export function useSettingsRestore(onRestored?: () => void) {
+@@ -728,6 +731,7 @@ export function useSettingsRestore(onRestored?: () => void) {
        return;
      }
      updateSettings({
@@ -4932,7 +4932,7 @@ index 0f7c0e05a8871b3775785e70f7ae5bf9b37c0b12..ffeccc43552ed0fa56b8325d054f76fd
        diffColorScheme: DEFAULT_UNIFIED_SETTINGS.diffColorScheme,
        chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
 diff --git a/apps/web/src/components/settings/settingsSearch.ts b/apps/web/src/components/settings/settingsSearch.ts
-index fa34aaf2d279934602d18e5d24d9b0dd95e114fa..16fd5934171880f4270d8c7553b94c1321978d01 100644
+index 7a74db32802eb42c47909db231c99fa315b7399b..1a266ba22585409b69dc9a11450fd4eefe242ae6 100644
 --- a/apps/web/src/components/settings/settingsSearch.ts
 +++ b/apps/web/src/components/settings/settingsSearch.ts
 @@ -355,6 +355,12 @@ export const SETTINGS_SEARCH_ITEMS = [
@@ -5113,15 +5113,13 @@ index 14a57bb70a771e9501d8261dbae1fe34ac41ee97..e380eb1714a2b478bafcfc212da5fddd
  
    return {
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 6f53c3aebca780162e772912746f9e08ca6a48b9..1b8e0ef10717a82af9f700f3fd1cbefc33a6f348 100644
+index 144c35a9d1d3c56156afc6f31cb188dc988d1c74..41739c25261dffcd4e022807335ae06f828a47de 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22528,5 +22528,20 @@
-   "aba29e77e52bca46": "Löschen",
+@@ -22275,6 +22275,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5136,18 +5134,18 @@ index 6f53c3aebca780162e772912746f9e08ca6a48b9..1b8e0ef10717a82af9f700f3fd1cbefc
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code kann den Relay-Client unter ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index fd6d1d49b62365a230b9a0fb67bfe0ad7fd4e73f..472f3c2865d823dcb4e962f7c5a34f75e67b3763 100644
+index 8028a29a538e4fbac19ca08881042cdeb6f77f16..021cb363bb165523cff8e57839ca237f73996d9c 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -22169,5 +22169,20 @@
-   "aba29e77e52bca46": "Delete",
+@@ -21917,6 +21917,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5162,18 +5160,18 @@ index fd6d1d49b62365a230b9a0fb67bfe0ad7fd4e73f..472f3c2865d823dcb4e962f7c5a34f75
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code cannot install the relay client automatically on ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 334c1ca13ddc39d32bf302d1e34b97aa5339243d..d1a0c2d756bbaa75ded260c9cb1ac4e713a264b4 100644
+index 2fb767b3be66b115cc39e0009e88eb6ad088255d..d92d5e8b68ddfbcabf007437c4043c1b9ad361a2 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22461,5 +22461,20 @@
-   "aba29e77e52bca46": "Eliminar",
+@@ -22213,6 +22213,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5188,18 +5186,18 @@ index 334c1ca13ddc39d32bf302d1e34b97aa5339243d..d1a0c2d756bbaa75ded260c9cb1ac4e7
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code no puede instalar automáticamente el cliente del relay en ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index ed6b0bb089bee4ab7a3210a4a9b33921f6a15290..09e9bec7c672248cb5721d0721f8b2c92fcd8d7e 100644
+index 99d804b8646ca77a89c1b5d892264f6518f95e34..cd0bb1f0763f2235ddec1ca7abf2caa5c442da3b 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22572,5 +22572,20 @@
-   "aba29e77e52bca46": "Supprimer",
+@@ -22319,6 +22319,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5214,18 +5212,18 @@ index ed6b0bb089bee4ab7a3210a4a9b33921f6a15290..09e9bec7c672248cb5721d0721f8b2c9
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code ne peut pas installer automatiquement le client relais sur ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 267a6af223f852ce103e3df1df7b28fe22eb8ec0..6a9b187954c5b2ab43e48196e315a5fbc69b9e02 100644
+index 3d56c2af59c2970a48f3f2c7e96467bd8ea38a3f..a5ee4ed61e80af01680a86436fec39e65e74a1ac 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21464,5 +21464,20 @@
-   "aba29e77e52bca46": "削除",
+@@ -21219,6 +21219,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5240,18 +5238,18 @@ index 267a6af223f852ce103e3df1df7b28fe22eb8ec0..6a9b187954c5b2ab43e48196e315a5fb
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code は ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 118ede3233d1bace3673bd339ca16725ada877ee..b8a41016540152d0ac7f11116877d99b85d40bcd 100644
+index 42093fb6fd852040334e8d9fc7d59d297c53a7b8..95484184a12838e9d22384b65c5576758f3a7d9e 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21313,5 +21313,20 @@
-   "aba29e77e52bca46": "삭제",
+@@ -21067,6 +21067,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5266,18 +5264,18 @@ index 118ede3233d1bace3673bd339ca16725ada877ee..b8a41016540152d0ac7f11116877d99b
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code는 ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 1d4e5aca62449905d01f9c96440a4fb92a364b11..df6bb34614c2557f1cb8e6f06993c9878c716284 100644
+index 60810b389c63be3079c06be8b7d8d8766ed5c10a..daa1ba1f7c0c23178a5ccd0014bc49cb89dcb43e 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -24078,5 +24078,20 @@
-   "aba29e77e52bca46": "Usuń",
+@@ -23825,6 +23825,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5292,18 +5290,18 @@ index 1d4e5aca62449905d01f9c96440a4fb92a364b11..df6bb34614c2557f1cb8e6f06993c987
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code nie może automatycznie zainstalować klienta relay na ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 5d2cb76f4cf2964f34e45a38f82efd2f253f685d..fec0b8e1f91c478503ca05a1f6c05178485c6216 100644
+index ccbb8ac5f304bbf20f7df65e3e0146b84e193f6d..6e02197f75ecd880ad678b32e03d010c867f5d73 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22477,5 +22477,20 @@
-   "aba29e77e52bca46": "Excluir",
+@@ -22220,6 +22220,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5318,18 +5316,18 @@ index 5d2cb76f4cf2964f34e45a38f82efd2f253f685d..fec0b8e1f91c478503ca05a1f6c05178
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "O G Code não consegue instalar o cliente do relay automaticamente em ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 926519d064bd4c0d9c5bf40d67aa383c5faa8dab..753e9a483344cc1a5e8dbd0e55b38d668aa37c23 100644
+index 2af5d62e0c1713d19ab1600d87777387093b30c4..a6ef6b88935236fc69550d52c8595902dd07f6c5 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23914,5 +23914,20 @@
-   "aba29e77e52bca46": "Удалить",
+@@ -23658,6 +23658,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5344,18 +5342,18 @@ index 926519d064bd4c0d9c5bf40d67aa383c5faa8dab..753e9a483344cc1a5e8dbd0e55b38d66
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code не может автоматически установить клиент relay на ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index dd9d4d3fa452d734f324e264802cf5886185899d..af84e7fa6a6ec74f3da56445384afa2ea5278aeb 100644
+index c8b2c037167e3bcc35d4e5568bfdf3711ddffcd6..4f27cc250acee2ae7c15df85dc775fde35b3a97b 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22300,5 +22300,20 @@
-   "aba29e77e52bca46": "Ta bort",
+@@ -22053,6 +22053,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5370,18 +5368,18 @@ index dd9d4d3fa452d734f324e264802cf5886185899d..af84e7fa6a6ec74f3da56445384afa2e
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": [
+     "G Code kan inte installera reläklienten automatiskt på ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 7482b6534d5e2dfdf593482912be292f9ff5b7d4..305da789e0e457d8b000ce38c320681b71c3c312 100644
+index 48e65662e3238b3a6a031f3b01cf3293df1cd7ad..f184ffea307bad58edda58a89e315ba316a8ae70 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20937,5 +20937,20 @@
-   "aba29e77e52bca46": "删除",
+@@ -20695,6 +20695,21 @@
    "8e999a3e77c6d9cc": "New file",
    "b746ff89419e03ef": "New folder",
--  "dda0b75fc5854fda": "Delete"
-+  "dda0b75fc5854fda": "Delete",
+   "dda0b75fc5854fda": "Delete",
 +  "f2078b04b2c011ed": "Move to upper pane",
 +  "fa3c8b0f038cef27": "Move to lower pane",
 +  "173a2f284bca56ae": "Split workspace below",
@@ -5396,8 +5394,10 @@ index 7482b6534d5e2dfdf593482912be292f9ff5b7d4..305da789e0e457d8b000ce38c320681b
 +  "7c1ce6f361046cfb": "Tabs: Return to Thread",
 +  "0ba53fc190d8fde5": "Open Pull Requests",
 +  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
-+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
- }
++  "85c83084dfb74ef0": "browser terminal diff main view side panel",
+   "beb80f02dc0a80b9": ["G Code 无法在 ", ["platform"], "-", ["arch"], " 上自动安装中继客户端。"],
+   "e597349188d11104": "请更新此环境的 G Code 服务器后再使用侧聊。",
+   "4c2862432d934382": "由智能体排查 G Code 的问题并协助提交 issue",
 diff --git a/apps/web/src/index.css b/apps/web/src/index.css
 index d1387b3daaa9a7744be6304687bdb1f86922c62c..be9e154b79bb0fb171de5c1b9d9f1aa917e5d74b 100644
 --- a/apps/web/src/index.css
@@ -7531,7 +7531,7 @@ index e1bfd314ba16508693191cb5a0a06524ff660b5c..273a2968dc4f18fc7db6127190b23d25
    it("reads the active thread's right panel visibility at shortcut time", () => {
      const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("panel-thread"));
 diff --git a/apps/web/src/shortcuts/chatRouteCommands.ts b/apps/web/src/shortcuts/chatRouteCommands.ts
-index cd50b48e71c3603eb72453a5505bc308b91cdf34..a9cc1a4f3e700320707097bf58a8c0670220bf61 100644
+index 16774127aba1a2356510d8b1897cf9e76ff9f2c6..20fa57a5860aaf0ddddaa2387425aaa8622d1d36 100644
 --- a/apps/web/src/shortcuts/chatRouteCommands.ts
 +++ b/apps/web/src/shortcuts/chatRouteCommands.ts
 @@ -8,6 +8,7 @@ import { isPreviewAvailableFor } from "../browser/previewRuntime";

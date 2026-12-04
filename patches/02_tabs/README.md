@@ -1,6 +1,6 @@
 ---
 title: Open Workspace Views in Full-Width Tabs
-branch: feature/tabs
+branch: 02_tabs
 ---
 
 Open thread views, such as Files and Terminal, in full-width workspace tabs. Switch between them while keeping the thread and its views open. Choose **Split workspace below** from the main tab bar’s **+** menu to keep a terminal or file visible under the chat. The right sidebar can show its own tabs at the same time.

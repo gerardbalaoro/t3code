@@ -1429,15 +1429,13 @@ index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc5204
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index ae79410b39754a735667f1fa6390fb4a409375d4..6f53c3aebca780162e772912746f9e08ca6a48b9 100644
+index 77325d4bfdbefdc479993347f6aa2a5b3aefdcbf..144c35a9d1d3c56156afc6f31cb188dc988d1c74 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22496,5 +22496,37 @@
-         "other": [["count"], " weitere warten außerhalb dieses Filters."]
+@@ -22243,6 +22243,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Neuer Ordner",
@@ -1469,18 +1467,18 @@ index ae79410b39754a735667f1fa6390fb4a409375d4..6f53c3aebca780162e772912746f9e08
 +  "aba29e77e52bca46": "Löschen",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code kann den Relay-Client unter ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 059df2d960e60a62210cdc237e1214fc1161e188..fd6d1d49b62365a230b9a0fb67bfe0ad7fd4e73f 100644
+index 350406f10839c498ac00eab6edec9aad2ddfed7e..8028a29a538e4fbac19ca08881042cdeb6f77f16 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -22137,5 +22137,37 @@
-         "other": [["count"], " more wait outside this filter."]
+@@ -21885,6 +21885,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Could not create folder. Try again.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "New folder",
@@ -1512,18 +1510,18 @@ index 059df2d960e60a62210cdc237e1214fc1161e188..fd6d1d49b62365a230b9a0fb67bfe0ad
 +  "aba29e77e52bca46": "Delete",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code cannot install the relay client automatically on ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index 61ce7e39227b2a97a30686ac36771ec3dd284c6e..334c1ca13ddc39d32bf302d1e34b97aa5339243d 100644
+index fae4e4ba308df37f89af0ca9302202c288c61576..2fb767b3be66b115cc39e0009e88eb6ad088255d 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22429,5 +22429,37 @@
-         "other": [["count"], " más esperan fuera de este filtro."]
+@@ -22181,6 +22181,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nueva carpeta",
@@ -1555,18 +1553,18 @@ index 61ce7e39227b2a97a30686ac36771ec3dd284c6e..334c1ca13ddc39d32bf302d1e34b97aa
 +  "aba29e77e52bca46": "Eliminar",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code no puede instalar automáticamente el cliente del relay en ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index 27a4875c6dc0b09270b27bceaad7ea1e307d9d17..ed6b0bb089bee4ab7a3210a4a9b33921f6a15290 100644
+index cc60979236659f315a3c0f17cc38c38c5a07bf13..99d804b8646ca77a89c1b5d892264f6518f95e34 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22540,5 +22540,37 @@
-         "other": [["count"], " autres attendent hors de ce filtre."]
+@@ -22287,6 +22287,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nouveau dossier",
@@ -1598,18 +1596,18 @@ index 27a4875c6dc0b09270b27bceaad7ea1e307d9d17..ed6b0bb089bee4ab7a3210a4a9b33921
 +  "aba29e77e52bca46": "Supprimer",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code ne peut pas installer automatiquement le client relais sur ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 34621d74595ff6950ed3609e2fa4f723cfc1abc6..267a6af223f852ce103e3df1df7b28fe22eb8ec0 100644
+index 7f2febec57bed9aed01c8f6a5b8cb52a45906179..3d56c2af59c2970a48f3f2c7e96467bd8ea38a3f 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21432,5 +21432,37 @@
-         "other": ["このフィルター外でさらに ", ["count"], " 件が待っています。"]
+@@ -21187,6 +21187,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新しいフォルダー",
@@ -1641,18 +1639,18 @@ index 34621d74595ff6950ed3609e2fa4f723cfc1abc6..267a6af223f852ce103e3df1df7b28fe
 +  "aba29e77e52bca46": "削除",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code は ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index b3aca3932b74f723fc05f8d889abee6097297fb0..118ede3233d1bace3673bd339ca16725ada877ee 100644
+index 174a1ab56b7bc1e70d74835abd331faad1d95f22..42093fb6fd852040334e8d9fc7d59d297c53a7b8 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21281,5 +21281,37 @@
-         "other": ["이 필터 밖에서 ", ["count"], "개가 더 기다리고 있습니다."]
+@@ -21035,6 +21035,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "새 폴더",
@@ -1684,18 +1682,18 @@ index b3aca3932b74f723fc05f8d889abee6097297fb0..118ede3233d1bace3673bd339ca16725
 +  "aba29e77e52bca46": "삭제",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code는 ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 647657602c7e2ad8754b56e4487411bfb354261f..1d4e5aca62449905d01f9c96440a4fb92a364b11 100644
+index 12633f3a4495bfbde193ac0c486ac7bedc459b9c..60810b389c63be3079c06be8b7d8d8766ed5c10a 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -24046,5 +24046,37 @@
-         "other": [["count"], " kolejnych czeka poza tym filtrem."]
+@@ -23793,6 +23793,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
 +  "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "052cfecdebf6081d": "Nowy folder",
@@ -1727,18 +1725,18 @@ index 647657602c7e2ad8754b56e4487411bfb354261f..1d4e5aca62449905d01f9c96440a4fb9
 +  "aba29e77e52bca46": "Usuń",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code nie może automatycznie zainstalować klienta relay na ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 117bfbd5ab14d82b717bd321d99046257554323f..5d2cb76f4cf2964f34e45a38f82efd2f253f685d 100644
+index 2bbfbb149c3c05773ce4963342fccb1e7b39b697..ccbb8ac5f304bbf20f7df65e3e0146b84e193f6d 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22445,5 +22445,37 @@
-         "other": [["count"], " outras aguardam fora deste filtro."]
+@@ -22188,6 +22188,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nova pasta",
@@ -1770,18 +1768,18 @@ index 117bfbd5ab14d82b717bd321d99046257554323f..5d2cb76f4cf2964f34e45a38f82efd2f
 +  "aba29e77e52bca46": "Excluir",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "O G Code não consegue instalar o cliente do relay automaticamente em ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 7b6970faa8716772dd710fd8e2bf046438569c22..926519d064bd4c0d9c5bf40d67aa383c5faa8dab 100644
+index 21f2b069f0f5e1bb8ac3531366c0206ab7365d63..2af5d62e0c1713d19ab1600d87777387093b30c4 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23882,5 +23882,37 @@
-         "other": ["Ещё ", ["count"], " ждут вне этого фильтра."]
+@@ -23626,6 +23626,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Новая папка",
@@ -1813,18 +1811,18 @@ index 7b6970faa8716772dd710fd8e2bf046438569c22..926519d064bd4c0d9c5bf40d67aa383c
 +  "aba29e77e52bca46": "Удалить",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code не может автоматически установить клиент relay на ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index a8d949914967a59fd7de7c3394fbe39b5af163cb..dd9d4d3fa452d734f324e264802cf5886185899d 100644
+index 81a1783d16d5e28b0e1221b50872d0580aaf259b..c8b2c037167e3bcc35d4e5568bfdf3711ddffcd6 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22268,5 +22268,37 @@
-         "other": [["count"], " till väntar utanför det här filtret."]
+@@ -22021,6 +22021,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Ny mapp",
@@ -1856,18 +1854,18 @@ index a8d949914967a59fd7de7c3394fbe39b5af163cb..dd9d4d3fa452d734f324e264802cf588
 +  "aba29e77e52bca46": "Ta bort",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": [
+     "G Code kan inte installera reläklienten automatiskt på ",
+     ["platform"],
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 2a6b0404401bf6b915d53385ce3bcb31c84956f2..7482b6534d5e2dfdf593482912be292f9ff5b7d4 100644
+index 980e910681445f7508564bf5c40a866a63c4feca..48e65662e3238b3a6a031f3b01cf3293df1cd7ad 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20905,5 +20905,37 @@
-         "other": ["此筛选之外还有 ", ["count"], " 个在等待。"]
+@@ -20663,6 +20663,38 @@
        }
      ]
--  ]
-+  ],
+   ],
 +  "f59693ffa2e05532": "无法创建文件夹。请重试。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新建文件夹",
@@ -1899,8 +1897,10 @@ index 2a6b0404401bf6b915d53385ce3bcb31c84956f2..7482b6534d5e2dfdf593482912be292f
 +  "aba29e77e52bca46": "删除",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete"
- }
++  "dda0b75fc5854fda": "Delete",
+   "beb80f02dc0a80b9": ["G Code 无法在 ", ["platform"], "-", ["arch"], " 上自动安装中继客户端。"],
+   "e597349188d11104": "请更新此环境的 G Code 服务器后再使用侧聊。",
+   "4c2862432d934382": "由智能体排查 G Code 的问题并协助提交 issue",
 diff --git a/docs/user/composer.md b/docs/user/composer.md
 index 506bbcec52b6d275b11f96e9ed95fee134b5cd50..dd19e26a9a655d07e65620d7e2193305840e7fe6 100644
 --- a/docs/user/composer.md

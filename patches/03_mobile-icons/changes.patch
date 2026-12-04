@@ -262,7 +262,7 @@ index 3f84c7d53a05ec2c05f2625bbd9552f059acf1a3..785f29eee9413c0d208ce265e59a590d
      if (!icon) return null;
      if (icon.kind === "favicon") return icon.uri;
 diff --git a/apps/server/package.json b/apps/server/package.json
-index bc8ced2827dfa890c6e2e4b7ecb1e3c2c475f539..5568db5dc8647d76089aa72b645ab3973aa2f3ff 100644
+index 2d825bf49c478541201efc98a6f63cbd51989f85..f455579c4957d08b16f6156ffb6179e74090bc27 100644
 --- a/apps/server/package.json
 +++ b/apps/server/package.json
 @@ -69,6 +69,8 @@
@@ -770,10 +770,10 @@ index 69c5efac99672ffa5daca7ea2babad7c0846b39c..feb76cb75c25e72b9ce2c2512c5704e5
    kind: Schema.Literal("emoji"),
    emoji: ProjectEmoji,
 diff --git a/packages/shared/package.json b/packages/shared/package.json
-index c6c79bda96bebee068330de3a2734e6c9e4f5077..49767b1550804ea52420e7c377d3447abc81e550 100644
+index c19581bb76b23b3dcd053dd45534a81123f493f1..5c043fab34e43eba72f6a395d779445d7a82060b 100644
 --- a/packages/shared/package.json
 +++ b/packages/shared/package.json
-@@ -703,6 +703,10 @@
+@@ -707,6 +707,10 @@
        "types": "./src/threadFindBlockTags.ts",
        "import": "./src/threadFindBlockTags.ts"
      },
@@ -784,7 +784,7 @@ index c6c79bda96bebee068330de3a2734e6c9e4f5077..49767b1550804ea52420e7c377d3447a
      "./assistantInsights": {
        "types": "./src/assistantInsights.ts",
        "import": "./src/assistantInsights.ts"
-@@ -721,6 +725,7 @@
+@@ -725,6 +729,7 @@
      "get-east-asian-width": "^1.6.0",
      "gt-i18n": "2.0.0-samsara.15",
      "hast-util-sanitize": "^5.0.2",
@@ -847,7 +847,7 @@ index 6da9c77b782c5ccb98a54464053f0baaed82cc8b..2f8fcf5b5651d42f1f965b08bfa9eb8a
  }
  
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 6169288b14de3012ce330b601e7a389750540f57..50624c535974da246d987d1fb73d4f78427e8580 100644
+index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e94043449b 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -243,6 +243,9 @@ catalogs:
@@ -893,7 +893,7 @@ index 6169288b14de3012ce330b601e7a389750540f57..50624c535974da246d987d1fb73d4f78
          specifier: 'catalog:'
          version: 3.1.0(supports-color@8.1.1)
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index a4fb2fe4c9698211ad85ae04456765362192bee9..968ccc6fe644ec01b5502cc2077fd30894c80d13 100644
+index f42a10024743d9dca7baca10e6f65d0367a240ac..3905f9bcebed9d713217bb2225c48a8b7eba54e0 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -73,6 +73,7 @@ catalog:

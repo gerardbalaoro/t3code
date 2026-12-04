@@ -4,15 +4,20 @@ set -euo pipefail
 # The assembled source already carries the build workflow from the distribution patch.
 git -C "$SOURCE_DIR" cat-file -e HEAD:.github/workflows/gcode-build.yml
 git -C "$SOURCE_DIR" cat-file -e HEAD:.github/workflows/release-desktop.yml
+# The generated 99_release layer holds the files that change with every release.
 mkdir -p "$SOURCE_DIR/.gcode-release"
 cp "$RECORD" "$SOURCE_DIR/.gcode-release/release.json"
 cp "$NOTES" "$SOURCE_DIR/.gcode-release/notes.md"
+# Take the changelog from the commit that recorded this version, so a rerun produces the same commit.
+recorded="$(git log -1 --format=%H --diff-filter=A -- "release/versions/$VERSION.json")"
+[[ -n "$recorded" ]] || { echo "No commit records G Code $VERSION." >&2; exit 1; }
+git show "$recorded:CHANGELOG.md" > "$SOURCE_DIR/CHANGELOG.md"
 date="$(git -C "$SOURCE_DIR" show -s --format=%aI HEAD)"
 # GitHub discovers manual and scheduled workflows from the default branch.
 for workflow in release-prepare.yml release-assemble.yml release-check.yml upstream-nightly.yml; do
   cp ".github/workflows/$workflow" "$SOURCE_DIR/.github/workflows/$workflow"
 done
-git -C "$SOURCE_DIR" add .gcode-release .github/workflows
+git -C "$SOURCE_DIR" add .gcode-release .github/workflows CHANGELOG.md
 GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
   git -C "$SOURCE_DIR" commit -m "chore(release): build G Code $VERSION"
 

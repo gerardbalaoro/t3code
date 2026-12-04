@@ -6,7 +6,10 @@ The `dev` branch holds [the upstream source pin](release/source.json), [the patc
 
 1. Keep the root checkout on `main`. Develop and test application changes in a checkout under `.worktrees/`.
 2. Put each patch in `patches/NN_name/` with a `changes.patch` file and a `README.md` file. Set `title` and `branch` in YAML front matter.
-3. Give each patch a unique two-digit prefix. The assembler applies patches in ascending order. Keep `99_distribution` last because it adds G Code branding and the build workflow.
+3. Give each patch a unique two-digit prefix. The assembler applies patches in ascending order:
+   - `00_gcode` comes first. It holds the G Code changes that stay the same between releases: branding, packaging, the build workflow, and the repository identity files (README, NOTICE, AGENTS, CONTRIBUTING, SECURITY, and GitHub templates).
+   - `01` to `98` are feature and fix patches. Develop them on top of `00_gcode`.
+   - `99_release` is not stored in `patches/`. The release workflow generates it from the release record, the release notes, and [CHANGELOG.md](CHANGELOG.md).
 4. Export the diff with `git diff --binary --full-index --no-renames <base> <tip>`. Use the commits immediately before and after the patch so its diff excludes earlier patches. Refresh any later patches affected by the change.
 5. Add a [Changeset](.changeset/) for the `gcode` package. Start each user-facing section with a `####` heading.
 6. Run `npm run readme` to compile the feature section from the patch READMEs.

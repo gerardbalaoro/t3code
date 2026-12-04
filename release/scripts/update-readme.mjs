@@ -34,7 +34,7 @@ const features = readdirSync(patches, { withFileTypes: true })
     const content = body.replace(/\]\(\.\//g, `](patches/${name}/`);
     return { name, markdown: `### [${metadata.title.trim()}](patches/${path})\n\n${content}` };
   })
-  .filter(({ name }) => name !== "99_distribution")
+  .filter(({ name }) => name !== "00_gcode")
   .map(({ markdown }) => markdown);
 
 const featureList = [start, ...features, end].join("\n\n");
