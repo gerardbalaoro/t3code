@@ -111,14 +111,26 @@ describe("DesktopConnectionCatalogStore", () => {
   const emptyCatalog =
     '{"schemaVersion":1,"targets":[],"profiles":[],"credentials":[],"remoteDpopTokens":[],"disabledEnvironmentIds":[]}';
 
-  it.effect("persists and reads an encrypted connection catalog", () =>
+  it.effect("persists a G Code catalog alongside the existing T3 Code catalog on macOS", () =>
     withStore(
       Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
-        const catalog = '{"schemaVersion":1,"targets":[]}';
+        const upstreamCatalogPath = path.join(environment.stateDir, "connection-catalog.json");
+        const upstreamCatalog = JSON.stringify({
+          version: 1,
+          encryptedCatalog: Base64.encode(textEncoder.encode(`encrypted:${emptyCatalog}`)),
+        });
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        yield* fileSystem.writeFileString(upstreamCatalogPath, upstreamCatalog);
 
+        const catalog = '{"schemaVersion":1,"targets":[]}';
+        assert.deepStrictEqual(yield* store.get, Option.none());
         assert.isTrue(yield* store.set(catalog));
         assert.deepStrictEqual(yield* store.get, Option.some(catalog));
+        assert.equal(yield* fileSystem.readFileString(upstreamCatalogPath), upstreamCatalog);
       }),
     ),
   );
@@ -173,7 +185,7 @@ describe("DesktopConnectionCatalogStore", () => {
             lastConnectedAt: null,
           },
         ];
-        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
         yield* fileSystem.writeFileString(
           environment.savedEnvironmentRegistryPath,
           yield* encodeLegacySavedEnvironments({
@@ -258,8 +270,8 @@ describe("DesktopConnectionCatalogStore", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
         const fileSystem = yield* FileSystem.FileSystem;
         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
-        const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
-        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        const catalogPath = path.join(environment.desktopCredentialDir, "connection-catalog.json");
+        yield* fileSystem.makeDirectory(environment.desktopCredentialDir, { recursive: true });
         yield* fileSystem.writeFileString(catalogPath, "{not-json");
 
         const error = yield* store.get.pipe(Effect.flip);
@@ -285,7 +297,7 @@ describe("DesktopConnectionCatalogStore", () => {
       const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
         Effect.provide(layerFor(baseDir, true, key)),
       );
-      const stateDir = path.join(baseDir, "userdata");
+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
       const catalogPath = path.join(stateDir, "connection-catalog.json");
       assert.isTrue(yield* store.set('{"schemaVersion":1,"targets":[]}'));
       const original = yield* fileSystem.readFileString(catalogPath);
@@ -327,7 +339,7 @@ describe("DesktopConnectionCatalogStore", () => {
         Effect.provide(layerFor(baseDir, true, key)),
       );
       assert.isTrue(yield* writer.set(emptyCatalog));
-      const stateDir = path.join(baseDir, "userdata");
+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
       const catalogPath = path.join(stateDir, "connection-catalog.json");
       const original = yield* fileSystem.readFileString(catalogPath);
       const readerKey = yield* Ref.make("regenerated-key");
@@ -380,7 +392,12 @@ describe("DesktopConnectionCatalogStore", () => {
       const writable = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
         Effect.provide(layerFor(baseDir, true, key)),
       );
-      const catalogPath = path.join(baseDir, "userdata", "connection-catalog.json");
+      const catalogPath = path.join(
+        baseDir,
+        "userdata",
+        "gcode-desktop",
+        "connection-catalog.json",
+      );
       assert.isTrue(yield* writable.set('{"schemaVersion":1,"targets":[]}'));
       const original = yield* fileSystem.readFileString(catalogPath);
       const writeFailure = (method: string) =>
@@ -449,7 +466,7 @@ describe("DesktopConnectionCatalogStore", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
         const fileSystem = yield* FileSystem.FileSystem;
         const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
-        const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
+        const catalogPath = path.join(environment.desktopCredentialDir, "connection-catalog.json");
         assert.isTrue(
           yield* store.set(
             '{"schemaVersion":1,"targets":[{"_tag":"FutureConnectionTarget","environmentId":"remote"}],"profiles":[],"credentials":[],"remoteDpopTokens":[],"disabledEnvironmentIds":[]}',
@@ -460,7 +477,7 @@ describe("DesktopConnectionCatalogStore", () => {
         yield* store.get;
         assert.isTrue(yield* store.set(emptyCatalog));
 
-        assert.isNotEmpty(yield* savedFilesHolding(environment.stateDir, original));
+        assert.isNotEmpty(yield* savedFilesHolding(environment.desktopCredentialDir, original));
       }),
     ),
   );
@@ -476,7 +493,7 @@ describe("DesktopConnectionCatalogStore", () => {
       const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
         Effect.provide(layerFor(baseDir, true, key)),
       );
-      const stateDir = path.join(baseDir, "userdata");
+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
       const catalogPath = path.join(stateDir, "connection-catalog.json");
       assert.isTrue(yield* store.set(emptyCatalog));
       const original = JSON.stringify(
