@@ -432,7 +432,7 @@ index 80688a9188cd73f12515c16e11eb93733f55ba84..6c61b2e4708a912f2a101697359c3d20
  
  it("Cmd+W closes the selected right-panel tabs together", async () => {
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563e8945cae 100644
+index ccabddee4f29648033e6ba1837526501900b5f49..365e6d7be035479571cb82db95dd11a3375de65a 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -1,4 +1,10 @@
@@ -482,9 +482,9 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    useRightPanelStore,
  } from "../rightPanelStore";
  import { isPreviewSupportedInRuntime, useThreadPreviewState } from "../previewStateStore";
-@@ -428,7 +440,14 @@ import { observeResize } from "~/lib/observeResize";
- import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
+@@ -428,7 +440,14 @@ import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
  import { ChatTerminalDrawers } from "./chat/ChatTerminalDrawers";
+ import { RightPanelTerminalReconciler } from "./PersistentThreadTerminals";
  import { ChatRightPanel } from "./chat/ChatRightPanel";
 -import type { RightPanelTabsHandle } from "./RightPanelTabs";
 +import {
@@ -642,7 +642,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    const persistThreadSettingsForNextTurn = async (input: {
      threadId: ThreadId;
      createdAt: string;
-@@ -3062,29 +3152,81 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3057,29 +3147,81 @@ export default function ChatView(props: ChatViewProps) {
      setTerminalUiLaunchContext(null);
    }
  
@@ -746,7 +746,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    const getShortcutContextStable = useStableCallback(getShortcutContext);
    const timelineSkills = activeProviderStatus
      ? resolveProviderSkillsForCwd(activeProviderStatus, gitCwd)
-@@ -3097,12 +3239,16 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3092,12 +3234,16 @@ export default function ChatView(props: ChatViewProps) {
      }
    });
  
@@ -768,7 +768,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    useChatShortcuts({
      enabled: activeThreadId !== null && !backgroundThread,
      embedded,
-@@ -3120,17 +3266,25 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3115,17 +3261,25 @@ export default function ChatView(props: ChatViewProps) {
      commands: {
        ...terminalShortcuts,
        ...rightPanelShortcuts,
@@ -798,7 +798,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
          openThreadFind(activeThreadKey);
        },
        "composer.cycleHost": ({ event }) => {
-@@ -3152,6 +3306,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3147,6 +3301,7 @@ export default function ChatView(props: ChatViewProps) {
          if (!canInterruptRunningThread) return false;
          if (!event.repeat) void onInterruptStable();
        },
@@ -806,7 +806,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
      },
      fallback: (command) => {
        const scriptId = projectScriptIdFromCommand(command);
-@@ -3166,9 +3321,24 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3161,9 +3316,24 @@ export default function ChatView(props: ChatViewProps) {
    useEffect(() => {
      if (embedded || backgroundThread) return;
      return window.desktopBridge?.onMenuAction((action) => {
@@ -834,7 +834,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
      });
    }, [
      embedded,
-@@ -3176,6 +3346,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3171,6 +3341,8 @@ export default function ChatView(props: ChatViewProps) {
      toggleRightPanelStable,
      toggleRightPanelMaximizedStable,
      closeActiveRightPanelSurfaceStable,
@@ -843,7 +843,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    ]);
  
    usePasteToFocusComposer(embedded ? null : activeThreadId, composerRef);
-@@ -3226,7 +3398,6 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3221,7 +3393,6 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  ? gt`Available once the thread's worktree is set up.`
                  : null;
@@ -851,7 +851,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    const openSurfaceInMainView = useOpenSurfaceInMainView(activeThreadRef);
    const sendSideChatStable = useStableCallback(sideChat.open);
    const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
-@@ -3620,67 +3791,124 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3615,67 +3786,124 @@ export default function ChatView(props: ChatViewProps) {
      runShellCommand: runSideChatShellCommandStable,
    };
  
@@ -892,7 +892,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
 -      visible={rightPanelOpen}
 -      composerDraftTarget={composerDraftTarget}
 -      keybindings={keybindings}
--      configuredPreviewUrls={configuredPreviewUrls}
+-      previewScripts={activeProject ? activeProjectScripts : undefined}
 -      workspaceMutationId={workspaceMutationId}
 -      workspaceRevision={workspaceRevision.revision}
 -      getShortcutContext={getShortcutContextStable}
@@ -952,7 +952,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
 +        visible={visible}
 +        composerDraftTarget={composerDraftTarget}
 +        keybindings={keybindings}
-+        configuredPreviewUrls={configuredPreviewUrls}
++        previewScripts={activeProject ? activeProjectScripts : undefined}
 +        workspaceMutationId={workspaceMutationId}
 +        workspaceRevision={workspaceRevision.revision}
 +        getShortcutContext={getShortcutContextStable}
@@ -1031,7 +1031,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
      terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),
      threadPanelOpen,
      threadPanelPresentation,
-@@ -3690,7 +3918,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3685,7 +3913,7 @@ export default function ChatView(props: ChatViewProps) {
      rightPanelOpen,
      rightPanelShortcutLabel: shortcutLabelForCommand(keybindings, "rightPanel.toggle"),
      onToggleTerminal: toggleTerminalVisibilityStable,
@@ -1040,7 +1040,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
      onToggleRightPanel: toggleRightPanelStable,
    } satisfies PanelLayoutControlsProps;
    const rightPanelMaximizeShortcutLabel = shortcutLabelForCommand(
-@@ -3716,16 +3944,103 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3711,6 +3939,82 @@ export default function ChatView(props: ChatViewProps) {
        {panelToggleControls}
      </WorkspaceTitlebarControls>
    );
@@ -1123,8 +1123,9 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
    const workspaceFileDropHandlers = makeWorkspaceFileDropHandlers({
      setDragActive: setIsWorkspaceFileDragActive,
      addFiles: addDroppedFilesToComposer,
-     addFolders: addDroppedFoldersToComposer,
-   });
+@@ -3726,10 +4030,21 @@ export default function ChatView(props: ChatViewProps) {
+   } = activeThread;
+   const detailsTaskList = embedded ? null : findLatestTaskList(serverProjection);
  
 +  const previewMiniPlayer =
 +    activeThreadRef && shownPreviewMiniPlayer && !embedded ? (
@@ -1145,7 +1146,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
      >
        {embedded ? null : (
          <DeviceSetupDialogHost
-@@ -3737,7 +4052,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3741,7 +4056,7 @@ export default function ChatView(props: ChatViewProps) {
        {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
        <div
          className={cn(
@@ -1154,7 +1155,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
            rightPanelMaximized ? "w-0 flex-none" : "flex-1",
          )}
          data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
-@@ -3745,6 +4060,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3749,6 +4064,8 @@ export default function ChatView(props: ChatViewProps) {
          style={
            {
              "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -1163,7 +1164,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
            } as CSSProperties
          }
          inert={rightPanelMaximized}
-@@ -3754,6 +4071,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3758,6 +4075,7 @@ export default function ChatView(props: ChatViewProps) {
            <header
              ref={threadPanelPopoverAnchorRef}
              data-chat-header
@@ -1171,7 +1172,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
              className={cn(
                "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
                isElectron
-@@ -3765,6 +4083,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3769,6 +4087,7 @@ export default function ChatView(props: ChatViewProps) {
                    )
                  : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
                COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
@@ -1179,7 +1180,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
              )}
            >
              {isElectron && rightPanelControlsAtRoot ? (
-@@ -3775,26 +4094,23 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3779,26 +4098,23 @@ export default function ChatView(props: ChatViewProps) {
              ) : null}
              {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
              {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
@@ -1220,7 +1221,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
            <ThreadFindCanvas
              findOptions={{
                skills: timelineSkills,
-@@ -4314,13 +4630,10 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4318,13 +4634,10 @@ export default function ChatView(props: ChatViewProps) {
              {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser && !embedded ? (
                <PreviewSessionSync threadRef={activeThreadRef} />
              ) : null}
@@ -1238,7 +1239,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
  
              {embedded ? null : (
                <>
-@@ -4417,32 +4730,129 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4421,35 +4734,132 @@ export default function ChatView(props: ChatViewProps) {
          </div>
  
          {embedded ? null : (
@@ -1273,6 +1274,9 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
 +            />
 +          </div>
          )}
+         {activeThreadRef && !embedded ? (
+           <RightPanelTerminalReconciler threadRef={activeThreadRef} />
+         ) : null}
 +        {surfaceTabActive && activeThreadRef ? (
 +          <ThreadSurfaceTabPanel
 +            focusKey={`panel:${activeThreadRef.environmentId}:${mainSurface.id}`}
@@ -1383,7 +1387,7 @@ index c6502318be0094a7cfd6baf792210df701297eca..5174f7923a261758e21f78788aadb563
            maximized={rightPanelMaximized}
            layoutControls={
              rightPanelOpen ? (
-@@ -4460,45 +4870,8 @@ export default function ChatView(props: ChatViewProps) {
+@@ -4467,45 +4877,8 @@ export default function ChatView(props: ChatViewProps) {
            selectionScope={activeThreadKey}
            environmentId={activeThreadRef.environmentId}
            activeSurfaceId={renderedRightPanelSurface?.id ?? null}
@@ -2548,10 +2552,10 @@ index b7407b729bc99d43b009a6796f89979b7b98adce..c5a1c875ab4bb6925ce58269d9d9e897
  
  export function resolveThreadLastVisitedAt(
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index e6812cdc9f7e77c6e93e378cf95d4060cbc5705c..38cb6559311d1435d407940b11b1418ee685d6bf 100644
+index 22b62e8c825b160034da9d31fec66d9e2be6c250..0fbf6a04c43bbe820b4e81a4634df22369a6bea2 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
-@@ -1532,10 +1532,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1565,10 +1565,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
  
    const jumpLabelByKey = (() => {
      const mapping = new Map<string, string>();
@@ -2564,7 +2568,7 @@ index e6812cdc9f7e77c6e93e378cf95d4060cbc5705c..38cb6559311d1435d407940b11b1418e
        if (label) mapping.set(rowKey, label);
      }
      return mapping;
-@@ -3096,7 +3097,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -3142,7 +3143,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
        if (isInsideKeybindingCapture(event.target)) return;
        const command = resolveShortcutCommand(event, keybindings, {
          platform: navigator.platform,
@@ -2661,10 +2665,10 @@ index c7f5a8e7ebba6284b02d23ca6149ccb439d2b55f..2d5f43631df950a4bbd71dbf10c02ec7
 +  expect(openMenu).toHaveBeenCalledOnce();
 +});
 diff --git a/apps/web/src/components/chat/ChatHeader.tsx b/apps/web/src/components/chat/ChatHeader.tsx
-index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b363a29fb 100644
+index 5b52da82a78cc4ef3d3902ca6a7c1bb6ea68c479..2ff2d9de08aa59a485a20e1fc9eea61d18c78594 100644
 --- a/apps/web/src/components/chat/ChatHeader.tsx
 +++ b/apps/web/src/components/chat/ChatHeader.tsx
-@@ -12,7 +12,7 @@ import {
+@@ -16,7 +16,7 @@ import {
    squashAtomCommandFailure,
  } from "@t3tools/client-runtime/state/runtime";
  import { T, useGT, Var } from "gt-react";
@@ -2673,7 +2677,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
  import {
    memo,
    useEffect,
-@@ -57,6 +57,7 @@ interface ChatHeaderProps {
+@@ -62,6 +62,7 @@ interface ChatHeaderProps {
    parentThreadLink: { threadId: ThreadId; title: string } | null;
    onOpenThread: (threadId: ThreadId) => void;
    rightPanelOpen: boolean;
@@ -2681,7 +2685,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
    onNewThreadInProject: () => void;
    onOpenProjectSettings?: (() => void) | undefined;
    onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
-@@ -82,6 +83,7 @@ export const ChatHeader = memo(function ChatHeader({
+@@ -87,6 +88,7 @@ export const ChatHeader = memo(function ChatHeader({
    parentThreadLink,
    onOpenThread,
    rightPanelOpen,
@@ -2689,7 +2693,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
    onNewThreadInProject,
    onOpenProjectSettings,
    onFindInThread,
-@@ -253,6 +255,146 @@ export const ChatHeader = memo(function ChatHeader({
+@@ -264,6 +266,146 @@ export const ChatHeader = memo(function ChatHeader({
        titleButtonRef.current?.focus({ preventScroll: true });
      }
    };
@@ -2836,7 +2840,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
    return (
      <div
        ref={breadcrumbContainerRef}
-@@ -334,26 +476,7 @@ export const ChatHeader = memo(function ChatHeader({
+@@ -345,26 +487,7 @@ export const ChatHeader = memo(function ChatHeader({
          ) : null}
          <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
            {renamingTitle !== null ? (
@@ -2864,7 +2868,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
            ) : isServerThread ? (
              <SharedTooltipTrigger
                render={
-@@ -392,26 +515,10 @@ export const ChatHeader = memo(function ChatHeader({
+@@ -403,26 +526,10 @@ export const ChatHeader = memo(function ChatHeader({
                <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
              </SharedTooltipTrigger>
            )}
@@ -2894,7 +2898,7 @@ index 17a56b5a9a14669821d38682ffaf6349a8e46f2f..0e3538ebc9048edd104bef2a474ef55b
    );
  });
 diff --git a/apps/web/src/components/chat/ChatOverlayHosts.tsx b/apps/web/src/components/chat/ChatOverlayHosts.tsx
-index da8fe4296c5a6d9d16245f0f0771a9deaaeaede8..c7fae7e20c05b9630e95e482f387758c413a95ee 100644
+index 451ea8eebb0207d6dc52b082d032cef937a26d29..ae2ff0273a89145f4584e2cf2853684bd21382b9 100644
 --- a/apps/web/src/components/chat/ChatOverlayHosts.tsx
 +++ b/apps/web/src/components/chat/ChatOverlayHosts.tsx
 @@ -12,7 +12,7 @@ import { T, Var } from "gt-react";
@@ -2906,7 +2910,7 @@ index da8fe4296c5a6d9d16245f0f0771a9deaaeaede8..c7fae7e20c05b9630e95e482f387758c
  import { DeviceSetup } from "../device/DeviceSetup";
  import { PullRequestThreadDialog } from "../PullRequestThreadDialog";
  import {
-@@ -102,10 +102,13 @@ export function PullRequestThreadDialogHost(props: {
+@@ -104,10 +104,13 @@ export function PullRequestThreadDialogHost(props: {
    );
  }
  
@@ -2923,7 +2927,7 @@ index da8fe4296c5a6d9d16245f0f0771a9deaaeaede8..c7fae7e20c05b9630e95e482f387758c
  }
  
  export function DeviceSetupDialogHost(props: {
-@@ -113,11 +116,11 @@ export function DeviceSetupDialogHost(props: {
+@@ -115,11 +118,11 @@ export function DeviceSetupDialogHost(props: {
    readonly threadRef: ScopedThreadRef | null;
    readonly state: DeviceServiceState;
  }) {
@@ -2937,7 +2941,7 @@ index da8fe4296c5a6d9d16245f0f0771a9deaaeaede8..c7fae7e20c05b9630e95e482f387758c
        onOpenChange={(nextOpen) => {
          if (!nextOpen) closeThreadOverlay(deviceSetupDialogAtom);
        }}
-@@ -128,7 +131,11 @@ export function DeviceSetupDialogHost(props: {
+@@ -130,7 +133,11 @@ export function DeviceSetupDialogHost(props: {
              environmentId={threadRef.environmentId}
              state={props.state}
              onComplete={() => {
@@ -3138,10 +3142,10 @@ index 3e2fdc2847a471b4ccbdc112322968e32df92625..bc63c5f80794ebe1efd119f589f78ec7
      />
    );
 diff --git a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
-index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f3d1cdfa5 100644
+index 55db4e44600c1d019cfebb4f9a92b11566fa9c14..fabecfdadee3fea1507951c3f757f100889d1207 100644
 --- a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
 +++ b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
-@@ -17,7 +17,12 @@ import SideThreadPane from "./SideThreadPane";
+@@ -18,7 +18,12 @@ import SideThreadPane from "./SideThreadPane";
  import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
  import type { ShortcutMatchContext } from "../../keybindings";
  import type { SideChatParentPanel } from "../../lib/sideChatPane";
@@ -3155,7 +3159,7 @@ index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f
  import {
    PersistentThreadTerminalPanel,
    type PersistentThreadTerminalPanelProps,
-@@ -66,6 +71,7 @@ interface RightPanelFileProps {
+@@ -68,6 +73,7 @@ interface RightPanelFileProps {
  export function RightPanelSurfaceContent(props: {
    readonly surface: RightPanelSurface | null;
    readonly activeSurfaceId: string | null;
@@ -3163,7 +3167,7 @@ index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f
    readonly threadRef: ScopedThreadRef;
    readonly environmentId: EnvironmentId;
    readonly visible: boolean;
-@@ -87,7 +93,7 @@ export function RightPanelSurfaceContent(props: {
+@@ -89,7 +95,7 @@ export function RightPanelSurfaceContent(props: {
    readonly files: RightPanelFileProps;
    readonly sideChatParentPanel: SideChatParentPanel;
  }) {
@@ -3172,15 +3176,15 @@ index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f
    const gt = useGT();
    if (surface === null) return null;
    switch (surface.kind) {
-@@ -100,6 +106,7 @@ export function RightPanelSurfaceContent(props: {
+@@ -102,6 +108,7 @@ export function RightPanelSurfaceContent(props: {
              tabId={surface.resourceId}
-             configuredUrls={props.configuredPreviewUrls}
+             configuredUrls={getConfiguredPreviewUrls(props.previewScripts)}
              visible={visible}
 +            placement={placement}
              onSendAnnotation={props.onSendAnnotation}
            />
          </Suspense>
-@@ -145,15 +152,17 @@ export function RightPanelSurfaceContent(props: {
+@@ -147,15 +154,17 @@ export function RightPanelSurfaceContent(props: {
              (surface.environmentId as EnvironmentId | undefined) ?? props.environmentId
            }
            onSelectPullRequest={(reference) => {
@@ -3207,7 +3211,7 @@ index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f
            }}
            threadRef={threadRef}
            reference={{
-@@ -209,29 +218,33 @@ export function RightPanelSurfaceContent(props: {
+@@ -211,29 +220,33 @@ export function RightPanelSurfaceContent(props: {
            }}
            threadRef={threadRef}
            onSelectPullRequest={(reference) => {
@@ -3258,7 +3262,7 @@ index 10b664c8812b11566719edf34f9e5502581aaf25..16db58babad164996b5e17c2afa0ff3f
      case "thread":
        // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
        return (
-@@ -261,9 +274,10 @@ export function RightPanelSurfaceContent(props: {
+@@ -263,9 +276,10 @@ export function RightPanelSurfaceContent(props: {
              key={surface.id}
              surface={surface}
              visible={visible}
@@ -3760,7 +3764,7 @@ index 95c38dc3cb8a0ad96f2fd53d7d79723369e0bd4f..f60c8b66e05add3b8989b02420643bd4
      }
      if (surface.kind === "diff" && !diffOpen) {
 diff --git a/apps/web/src/components/chat/useSideChat.ts b/apps/web/src/components/chat/useSideChat.ts
-index b217fec7321e9a393f8523b1496addb21b852171..58337de775abd41e4aef16e8646a8bfbdb996ead 100644
+index 4b823639fc2498e3d35e5d88fb71932a2fde6e8f..cd4ab3cb3fdfe14b3b55a1aca04f82c4a705e126 100644
 --- a/apps/web/src/components/chat/useSideChat.ts
 +++ b/apps/web/src/components/chat/useSideChat.ts
 @@ -24,7 +24,11 @@ import { useRef } from "react";
@@ -3803,7 +3807,7 @@ index b217fec7321e9a393f8523b1496addb21b852171..58337de775abd41e4aef16e8646a8bfb
      if (runtimeMode !== sideChat.runtimeMode) {
        const mode = await setThreadRuntimeMode({
          environmentId: threadRef.environmentId,
-@@ -159,14 +165,16 @@ export function useSideChat(input: {
+@@ -162,14 +168,16 @@ export function useSideChat(input: {
      } else if (modelSelection !== undefined) {
        useComposerDraftStore.getState().setModelSelection(targetRef, modelSelection);
      }
@@ -3824,7 +3828,7 @@ index b217fec7321e9a393f8523b1496addb21b852171..58337de775abd41e4aef16e8646a8bfb
      });
    };
 diff --git a/apps/web/src/components/chat/useThreadLifecycle.tsx b/apps/web/src/components/chat/useThreadLifecycle.tsx
-index 897a4e03a07efb98b9394eb225e77f1f676dfaa7..4a5cc61725e66c5208368f710fa71892c9808720 100644
+index b0ac1f8b61fde85cc64ea8a99a1f7d6189632920..26eca2ac776d0cd5b371aa4ce9241b7f0bd9cf86 100644
 --- a/apps/web/src/components/chat/useThreadLifecycle.tsx
 +++ b/apps/web/src/components/chat/useThreadLifecycle.tsx
 @@ -509,7 +509,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
@@ -4052,10 +4056,10 @@ index 55c018be338ee7ef91906a33542a1adb501dd484..cd60de94501130b95bec86a45739b53b
  ]);
  
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index e6be2f957849279d8b09d9067dfc520428e57e50..885abd02a8df1f02950d418d369ee90ae7395de6 100644
+index a7be87fa6c2efd96261fb1ea5abc4ba0e4f6db84..dabd19f0ea27f56cde296187a0d92360e70b4012 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
-@@ -1525,7 +1525,8 @@ function FilePreviewPanelContent({
+@@ -1533,7 +1533,8 @@ function FilePreviewPanelContent({
        );
      const path = row?.getAttribute("data-item-path");
      if (!path || path.endsWith("/")) return;
@@ -6031,7 +6035,7 @@ index 49a94902694c99adf8ef5f633fa24747d89d11f4..4c9a2433bf86bbd56e46de77c8ee0ee7
 +  });
  }
 diff --git a/apps/web/src/rightPanelStore.test.ts b/apps/web/src/rightPanelStore.test.ts
-index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..0c0f4f67c27c6527f13809b9467915a15089f83d 100644
+index 81e4cf0249a20e3aa726722b9274c0c75022d1ae..e1ec784c74cdb28dd5d49863cd1f5fbf52cb00ac 100644
 --- a/apps/web/src/rightPanelStore.test.ts
 +++ b/apps/web/src/rightPanelStore.test.ts
 @@ -1,12 +1,15 @@
@@ -6068,7 +6072,7 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..0c0f4f67c27c6527f13809b9467915a1
    useClosedViewStore.setState({ entries: [] });
    useRightPanelStore.setState({
      byThreadKey: {},
-@@ -41,6 +47,266 @@ async function reloadRightPanelStore() {
+@@ -42,6 +48,266 @@ async function reloadRightPanelStore() {
  }
  
  describe("rightPanelStore", () => {
@@ -6336,7 +6340,7 @@ index 586b023e91ffb72fc3fe8cbdd7f4191f8b5b2eaf..0c0f4f67c27c6527f13809b9467915a1
      const store = useRightPanelStore.getState();
      const unhost = hostRightPanel(refB, refA);
 diff --git a/apps/web/src/rightPanelStore.ts b/apps/web/src/rightPanelStore.ts
-index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796ebeab366 100644
+index bbba5fca17e4fb9d2ad000d36949bda25ffd2341..ca603eaeb848f255319b9aa051854f61824a8762 100644
 --- a/apps/web/src/rightPanelStore.ts
 +++ b/apps/web/src/rightPanelStore.ts
 @@ -9,6 +9,7 @@ import { create } from "zustand";
@@ -6370,7 +6374,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
    isOpen: boolean;
    activeSurfaceId: string | null;
    surfaces: RightPanelSurface[];
-@@ -208,7 +215,12 @@ interface RightPanelStoreState {
+@@ -210,7 +217,12 @@ interface RightPanelStoreState {
      >,
    ) => void;
    /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
@@ -6384,7 +6388,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
    openLinkedThread: (ref: ScopedThreadRef, target: LinkedThreadTarget) => void;
    /** Records the title the linked environment gave, so the tab and a reopened one show it. */
    setLinkedThreadTitle: (ref: ScopedThreadRef, surfaceId: string, title: string) => void;
-@@ -265,6 +277,7 @@ interface RightPanelStoreState {
+@@ -267,6 +279,7 @@ interface RightPanelStoreState {
    activateTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    closeTerminal: (ref: ScopedThreadRef, surfaceId: string, terminalId: string) => void;
    activateSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -6392,7 +6396,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
    /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
    revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
    closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
-@@ -558,15 +571,133 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
+@@ -571,15 +584,133 @@ export function rightPanelHostRef(ref: ScopedThreadRef): ScopedThreadRef {
    return panelHosts.get(scopedThreadKey(ref)) ?? ref;
  }
  
@@ -6527,7 +6531,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
  };
  
  const userActionOnThread = (
-@@ -574,20 +705,50 @@ const userActionOnThread = (
+@@ -587,20 +718,50 @@ const userActionOnThread = (
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
    closesView: boolean,
@@ -6584,7 +6588,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
            ...removedDevices.map((surface) => surface.id),
          ]),
        ],
-@@ -616,7 +777,8 @@ const closeAction = (
+@@ -670,7 +831,8 @@ const closeAction = (
    state: RightPanelStoreState,
    threadKey: string,
    updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
@@ -6594,7 +6598,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
  
  function normalizeRevealLine(line: number | undefined): number | null {
    if (line === undefined || !Number.isFinite(line)) return null;
-@@ -751,27 +913,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
+@@ -805,27 +967,77 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                  savedActiveSurfaceId.startsWith("side-chat:")
                    ? `thread:${savedActiveSurfaceId.slice("side-chat:".length)}`
                    : savedActiveSurfaceId;
@@ -6679,7 +6683,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
                    ...(typeof validThreadState?.proactiveDiffTurnId === "string"
                      ? { proactiveDiffTurnId: RunId.make(validThreadState.proactiveDiffTurnId) }
                      : {}),
-@@ -850,10 +1062,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -905,10 +1117,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                (state.userActionRevisionByThreadKey[threadKey] ?? 0) ===
                  expectedUserActionRevision &&
                activePanel !== "diff" &&
@@ -6697,7 +6701,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
                proactiveDiffTurnId: request.turnId,
              }));
            }
-@@ -864,33 +1081,41 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -919,33 +1136,41 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            }
            // Keep an existing PR tab where the user left it when revisiting a thread.
            if (
@@ -6750,7 +6754,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              if (automatic && current.dismissedDeviceSurfaceIds?.includes(id)) return current;
              const surface: RightPanelSurface = { id, kind: "device", target };
              const existing = current.surfaces.find((entry) => entry.id === id);
-@@ -907,14 +1132,26 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -962,14 +1187,26 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                },
                existing ?? surface,
              );
@@ -6782,7 +6786,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
                ),
          ),
        openLinkedThread: (ref, target) =>
-@@ -951,24 +1188,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1006,24 +1243,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          }),
        renameDevice: (ref, surfaceId, title) =>
          set((state) =>
@@ -6828,7 +6832,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              const surface = browserSurface(tabId);
              const withoutPlaceholder = tabId
                ? current.surfaces.filter((entry) => entry.id !== "browser:new")
-@@ -978,7 +1221,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1033,7 +1276,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        openPullRequest: (ref, target) =>
          set((state) =>
@@ -6837,7 +6841,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              const surface = pullRequestSurface(target);
              const next = upsertSurface(current, surface);
              const { url, revealUrl } = target;
-@@ -996,7 +1239,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1051,7 +1294,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        openIssue: (ref, target) =>
          set((state) =>
@@ -6846,7 +6850,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              const surface = issueSurface(target);
              const next = upsertSurface(current, surface);
              return target.url
-@@ -1067,7 +1310,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1122,7 +1365,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          }),
        openFile: (ref, requestedPath, line) =>
          set((state) =>
@@ -6855,7 +6859,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              if (requestedPath === ".") {
                return upsertSurface(current, singletonSurface("files"));
              }
-@@ -1102,33 +1345,39 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1157,33 +1400,39 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        navigateFolder: (ref, surfaceId, relativePath, folderTrail, keepSource = false) =>
          set((state) =>
@@ -6919,7 +6923,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              const withoutStandaloneExplorer = current.surfaces.filter(
                (surface) => surface.kind !== "files",
              );
-@@ -1140,150 +1389,214 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1195,112 +1444,174 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        openTerminal: (ref, terminalId) =>
          set((state) =>
@@ -7003,90 +7007,14 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
          ),
        closeTerminal: (ref, surfaceId, terminalId) =>
          set((state) =>
--          closeAction(state, scopedThreadKey(ref), (current) => {
--            const surface = current.surfaces.find(
--              (entry) => entry.id === surfaceId && entry.kind === "terminal",
--            );
--            if (!surface || surface.kind !== "terminal") return current;
--            const terminalIds = surface.terminalIds.filter((id) => id !== terminalId);
--            if (terminalIds.length === 0) {
--              const index = current.surfaces.findIndex((entry) => entry.id === surfaceId);
--              const surfaces = current.surfaces.filter((entry) => entry.id !== surfaceId);
--              const fallback = surfaces[Math.min(index, surfaces.length - 1)] ?? null;
+-          closeAction(state, scopedThreadKey(ref), (current) =>
+-            withoutTerminal(current, surfaceId, terminalId),
 +          closeAction(
 +            state,
 +            scopedThreadKey(ref),
-+            (current) => {
-+              const surface = current.surfaces.find(
-+                (entry) => entry.id === surfaceId && entry.kind === "terminal",
-+              );
-+              if (!surface || surface.kind !== "terminal") return current;
-+              const terminalIds = surface.terminalIds.filter((id) => id !== terminalId);
-+              if (terminalIds.length === 0) {
-+                const index = current.surfaces.findIndex((entry) => entry.id === surfaceId);
-+                const surfaces = current.surfaces.filter((entry) => entry.id !== surfaceId);
-+                const fallback = surfaces[Math.min(index, surfaces.length - 1)] ?? null;
-+                return {
-+                  ...current,
-+                  isOpen: surfaces.length > 0 && current.isOpen,
-+                  surfaces,
-+                  activeSurfaceId:
-+                    current.activeSurfaceId === surfaceId
-+                      ? (fallback?.id ?? null)
-+                      : current.activeSurfaceId,
-+                };
-+              }
-               return {
-                 ...current,
--                isOpen: surfaces.length > 0 && current.isOpen,
--                surfaces,
--                activeSurfaceId:
--                  current.activeSurfaceId === surfaceId
--                    ? (fallback?.id ?? null)
--                    : current.activeSurfaceId,
-+                surfaces: current.surfaces.map((entry) =>
-+                  entry.id === surfaceId && entry.kind === "terminal"
-+                    ? {
-+                        ...entry,
-+                        terminalIds,
-+                        activeTerminalId:
-+                          entry.activeTerminalId === terminalId
-+                            ? terminalIds[
-+                                Math.min(
-+                                  entry.terminalIds.indexOf(terminalId),
-+                                  terminalIds.length - 1,
-+                                )
-+                              ]!
-+                            : entry.activeTerminalId,
-+                      }
-+                    : entry,
-+                ),
-               };
--            }
--            return {
--              ...current,
--              surfaces: current.surfaces.map((entry) =>
--                entry.id === surfaceId && entry.kind === "terminal"
--                  ? {
--                      ...entry,
--                      terminalIds,
--                      activeTerminalId:
--                        entry.activeTerminalId === terminalId
--                          ? terminalIds[
--                              Math.min(
--                                entry.terminalIds.indexOf(terminalId),
--                                terminalIds.length - 1,
--                              )
--                            ]!
--                          : entry.activeTerminalId,
--                    }
--                  : entry,
--              ),
--            };
--          }),
-+            },
++            (current) => withoutTerminal(current, surfaceId, terminalId),
 +            surfaceId,
-+          ),
+           ),
          ),
 +      moveSurfaceToPane: (ref, surfaceId, placement) =>
 +        set((state) => {
@@ -7247,7 +7175,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
          ),
        closeAllSurfaces: (ref) =>
          set((state) =>
-@@ -1294,86 +1607,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1311,86 +1622,92 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        moveSurface: (ref, surfaceId, toIndex) =>
@@ -7403,8 +7331,8 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
 +            return updatePlacedSurfaces(main, "sidebar", reconcile);
            }),
          ),
-       show: (ref) =>
-@@ -1405,7 +1724,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+       reconcileTerminalSurfaces: (ref, serverIds, snapshotId) => {
+@@ -1459,7 +1776,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
          ),
        toggle: (ref, kind) =>
          set((state) =>
@@ -7413,7 +7341,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
              const active = current.surfaces.find(
                (surface) => surface.id === current.activeSurfaceId,
              );
-@@ -1413,7 +1732,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1467,7 +1784,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                return { ...current, isOpen: false };
              }
              if (kind === "preview") {
@@ -7426,7 +7354,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
                return upsertSurface(current, existing ?? browserSurface(null));
              }
              return upsertSurface(current, singletonSurface(kind));
-@@ -1493,7 +1816,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
+@@ -1556,7 +1877,11 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
            ),
          ),
        }),
@@ -7439,7 +7367,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
        onRehydrateStorage: () => (state) => {
          for (const thread of Object.values(state?.byThreadKey ?? {})) {
            for (const surface of thread.surfaces) {
-@@ -1518,9 +1845,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1581,9 +1906,14 @@ useRightPanelStore.subscribe((next, previous) => {
      const removed = before.surfaces.filter(
        (surface) => !after.surfaces.some((entry) => entry.id === surface.id),
      );
@@ -7456,7 +7384,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
      ];
      for (const surface of closedInOrder.map(withoutReveal)) {
        if (
-@@ -1528,7 +1860,14 @@ useRightPanelStore.subscribe((next, previous) => {
+@@ -1591,7 +1921,14 @@ useRightPanelStore.subscribe((next, previous) => {
          (surface.kind === "preview" && surface.resourceId !== null)
        )
          continue;
@@ -7472,7 +7400,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
      }
    }
  });
-@@ -1568,7 +1907,7 @@ export function selectActiveRightPanel(
+@@ -1631,7 +1968,7 @@ export function selectActiveRightPanel(
  ): RightPanelKind | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
    if (!state.isOpen) return null;
@@ -7481,7 +7409,7 @@ index 84cbab39f33d9265bdd2b9b91f17b9336d1a9bcc..9b58d141ac2fc478f8238f738dc22796
  }
  
  export function selectActiveRightPanelSurface(
-@@ -1585,5 +1924,8 @@ export function selectSelectedRightPanelSurface(
+@@ -1648,5 +1985,8 @@ export function selectSelectedRightPanelSurface(
    ref: ScopedThreadRef | null | undefined,
  ): RightPanelSurface | null {
    const state = selectThreadRightPanelState(byThreadKey, ref);
@@ -7565,10 +7493,10 @@ index 16774127aba1a2356510d8b1897cf9e76ff9f2c6..20fa57a5860aaf0ddddaa2387425aaa8
          const { activeThread, activeDraftThread } = readThreadContext();
          const environmentId = scratch.scratchEnvironmentId(
 diff --git a/apps/web/test/fakeEnvironment.ts b/apps/web/test/fakeEnvironment.ts
-index b0fcca73bbeb1e14c66e93e4240f3e48698ccfe8..12850d6bddf0e56dce40149c70d69ce73ed8bfe0 100644
+index b5adcc55ccbfb199efb0fb012f70522b3d893346..825e5743c1e4c24fc285e97d5fb54020567ae395 100644
 --- a/apps/web/test/fakeEnvironment.ts
 +++ b/apps/web/test/fakeEnvironment.ts
-@@ -452,6 +452,19 @@ const subscribeConfig = () =>
+@@ -457,6 +457,19 @@ const subscribeConfig = () =>
    );
  let vcsStatusSubscriber: Queue.Queue<VcsStatusStreamEvent> | null = null;
  
@@ -7588,7 +7516,7 @@ index b0fcca73bbeb1e14c66e93e4240f3e48698ccfe8..12850d6bddf0e56dce40149c70d69ce7
  const subscribe = <A>(first: ReadonlyArray<A>, register?: (queue: Queue.Queue<A>) => () => void) =>
    Stream.unwrap(
      Effect.gen(function* () {
-@@ -510,19 +523,7 @@ const handlers: Record<string, (input: never) => unknown> = {
+@@ -515,19 +528,7 @@ const handlers: Record<string, (input: never) => unknown> = {
      }),
    [ORCHESTRATION_V2_WS_METHODS.subscribeShell]: () =>
      subscribe<OrchestrationV2ShellStreamItem>(
@@ -7609,7 +7537,7 @@ index b0fcca73bbeb1e14c66e93e4240f3e48698ccfe8..12850d6bddf0e56dce40149c70d69ce7
        (queue) => {
          shellSubscriber = queue;
          return () => {
-@@ -754,6 +755,23 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
+@@ -759,6 +760,23 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
    };
  }
  
@@ -7718,10 +7646,10 @@ index 855afb74013a532ff6f824c7480ae7775ab68c98..0595f91f12f1f28d226b2942ea700d68
    "workspace.focusPrevious",
    "sidebar.toggle",
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index 271d60efe1bcd6be58340c66fabc30a8580fef74..cc153939c22649f4d51b3666a7c84c1d73476f48 100644
+index e9b5ed781ba4566360c79cfb0d3aa26d24247ca2..d2103a79b41fcb9bd483d5e7f9cd54eb0a5df393 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -549,6 +549,9 @@ export const ClientSettingsSchema = Schema.Struct({
+@@ -550,6 +550,9 @@ export const ClientSettingsSchema = Schema.Struct({
    followUpBehavior: Schema.Literals(["queue", "steer"]).pipe(
      Schema.withDecodingDefault(Effect.succeed("steer")),
    ),
@@ -7731,7 +7659,7 @@ index 271d60efe1bcd6be58340c66fabc30a8580fef74..cc153939c22649f4d51b3666a7c84c1d
    sideThreadOpenTarget: SideThreadOpenTarget.pipe(
      Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDE_THREAD_OPEN_TARGET)),
    ),
-@@ -2227,6 +2230,7 @@ export const ClientSettingsPatch = Schema.Struct({
+@@ -2228,6 +2231,7 @@ export const ClientSettingsPatch = Schema.Struct({
    composerRichTextEnabled: Schema.optionalKey(Schema.Boolean),
    sendShortcut: Schema.optionalKey(Schema.Literals(["enter", "mod-enter-multiline", "mod-enter"])),
    followUpBehavior: Schema.optionalKey(Schema.Literals(["queue", "steer"])),
