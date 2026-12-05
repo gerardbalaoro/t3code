@@ -9968,7 +9968,7 @@
   "5d4dcc8a1fbee6bf": "Preview",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobile control surface for your live coding environments",
-  "4dff75c6cde64b6e": "T3 Code, Threads",
+  "41f947ea98940909": "G Code, Threads",
   "fef8fba3d31d6e90": ["Retry uploading ", ["name"]],
   "c487d01b5d9e8bf4": ["Uploading ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Open ", ["name"]],
@@ -10180,6 +10180,7 @@
   "aa738d5fa6a52e05": "This connection cannot change attachments.",
   "887ada5ce3e05577": "Remove attachments from the composer before editing this message.",
   "47405be6479f2642": "Thread",
+  "3326a14ee3ac5341": "Add to chat",
   "3751256d2cd6d469": "Copy full path",
   "a8d56811af708de0": "Copy relative path",
   "e3c66e03f487e479": "Copy URL",
@@ -10543,6 +10544,8 @@
       }
     ]
   ],
+  "ee73f305272c8fa9": "Could not save the queued message",
+  "023ea5007bca3f66": "Wait for draft changes to finish before saving.",
   "452f59906fb9d03b": "Add a message",
   "42e35a6d1296e101": "Too many attachments",
   "84c79b5ed7054100": "Queued message not updated",
@@ -10553,8 +10556,6 @@
     ["btw"],
     " to save it."
   ],
-  "ee73f305272c8fa9": "Could not save the queued message",
-  "023ea5007bca3f66": "Wait for draft changes to finish before saving.",
   "bec1ad1f8e0c8823": "Your edit is still in the composer.",
   "6523120a122f473a": "Too much context",
   "13e193600720c760": "Side chat not started",
@@ -10879,7 +10880,6 @@
   ],
   "2677b2dcc81ecb76": "Show source",
   "c308e920ea5b5be3": "Show preview",
-  "3326a14ee3ac5341": "Add to chat",
   "875b2caa1031dd9a": "Save file",
   "6df2107ecf71b549": "Too big to preview",
   "c2907381c6545c71": "Couldn't read this file",
@@ -10902,6 +10902,7 @@
       ]
     }
   ],
+  "4dff75c6cde64b6e": "T3 Code, Threads",
   "da26d922c7e1895b": ["Force stop ", ["name"]],
   "c4664e872a13bbbb": "Filter threads by environment",
   "52df2c66071357de": "Filter threads by project",
@@ -11524,6 +11525,7 @@
   "fb3e47fd490abb12": "Clear thread search",
   "73c444d8a301d049": "Open a scheduled task form first.",
   "82d19e72f239570e": "No matching threads",
+  "cffe61a7519efb22": ["Based on T3 Code ", ["version"]],
   "bff2cac3aec08574": "Downloading…",
   "e53efea34895f488": "Update ready",
   "e0f68c2e11d6a0a1": "Restarting…",
@@ -11589,6 +11591,7 @@
     " while sending."
   ],
   "06cd6b2977eca575": "Applies to the composer when a hardware keyboard is connected.",
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents",
   "594e7e2af13a8e52": "Phones show the first four enabled sections; Android tablet rails show all enabled sections. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "e4ae57e5f7524e2b": "Choose which links appear in navigation. Settings always stays visible. Saved on this device.",
   "36c7621ada1896ee": "Navigation entries",

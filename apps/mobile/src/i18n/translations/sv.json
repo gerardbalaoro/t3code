@@ -2869,7 +2869,7 @@
   "24c9086f53cbbcf3": "Ärendehanterare",
   "7fb67bd2033ffe8f": "Schemalagd uppgift",
   "91f39260b17d267c": "Licensmeddelande",
-  "49cdf81a7cacba8c": "Juridiskt",
+  "49cdf81a7cacba8c": "Legal",
   "7ab6ee084822c3f4": ["Konfigurera ", ["product"]],
   "4167f1bf8f061fad": "Inställningarna kunde inte sparas.",
   "3de25d9875977472": "Leverantörer av versionshantering",
@@ -10068,7 +10068,7 @@
   "5d4dcc8a1fbee6bf": "Förhandsversion",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobil kontrollyta för dina aktiva kodmiljöer",
-  "4dff75c6cde64b6e": "T3 Code, trådar",
+  "41f947ea98940909": "G Code, Threads",
   "fef8fba3d31d6e90": ["Försök ladda upp ", ["name"], " igen"],
   "c487d01b5d9e8bf4": ["Laddar upp ", ["name"], ", ", ["percent"], " %"],
   "b7fc3c8b11777d62": ["Öppna ", ["name"]],
@@ -10290,6 +10290,7 @@
   "aa738d5fa6a52e05": "Den här anslutningen kan inte ändra bilagor.",
   "887ada5ce3e05577": "Ta bort bilagor från inmatningsfältet innan du redigerar meddelandet.",
   "47405be6479f2642": "Tråd",
+  "3326a14ee3ac5341": "Lägg till i chatten",
   "3751256d2cd6d469": "Kopiera fullständig sökväg",
   "a8d56811af708de0": "Kopiera relativ sökväg",
   "e3c66e03f487e479": "Kopiera URL",
@@ -10653,6 +10654,8 @@
       }
     ]
   ],
+  "ee73f305272c8fa9": "Kunde inte spara det köade meddelandet",
+  "023ea5007bca3f66": "Vänta tills ändringarna i utkastet är klara innan du sparar.",
   "452f59906fb9d03b": "Lägg till ett meddelande",
   "42e35a6d1296e101": "För många bilagor",
   "84c79b5ed7054100": "Det köade meddelandet uppdaterades inte",
@@ -10663,8 +10666,6 @@
     ["btw"],
     " för att spara det."
   ],
-  "ee73f305272c8fa9": "Kunde inte spara det köade meddelandet",
-  "023ea5007bca3f66": "Vänta tills ändringarna i utkastet är klara innan du sparar.",
   "bec1ad1f8e0c8823": "Din redigering finns kvar i inmatningsfältet.",
   "6523120a122f473a": "För mycket kontext",
   "13e193600720c760": "Sidochatten startades inte",
@@ -10990,7 +10991,6 @@
   ],
   "2677b2dcc81ecb76": "Visa källa",
   "c308e920ea5b5be3": "Visa förhandsvisning",
-  "3326a14ee3ac5341": "Lägg till i chatten",
   "875b2caa1031dd9a": "Spara fil",
   "6df2107ecf71b549": "För stor för förhandsvisning",
   "c2907381c6545c71": "Kunde inte läsa filen",
@@ -11013,6 +11013,7 @@
       ]
     }
   ],
+  "4dff75c6cde64b6e": "T3 Code, trådar",
   "da26d922c7e1895b": ["Tvångsstoppa ", ["name"]],
   "c4664e872a13bbbb": "Filtrera trådar efter miljö",
   "52df2c66071357de": "Filtrera trådar efter projekt",
@@ -11613,6 +11614,7 @@
   "fb3e47fd490abb12": "Rensa trådsökningen",
   "73c444d8a301d049": "Öppna ett formulär för schemalagd uppgift först.",
   "82d19e72f239570e": "Inga matchande trådar",
+  "cffe61a7519efb22": ["Baserad på T3 Code ", ["version"]],
   "bff2cac3aec08574": "Laddar ned…",
   "e53efea34895f488": "Uppdatering klar",
   "e0f68c2e11d6a0a1": "Startar om…",
@@ -11678,6 +11680,7 @@
     " när du skickar."
   ],
   "06cd6b2977eca575": "Gäller inmatningsfältet när ett fysiskt tangentbord är anslutet.",
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents",
   "594e7e2af13a8e52": "Telefoner visar de fyra första aktiverade avsnitten; Android-surfplattors sidolist visar alla aktiverade avsnitt. Återstående avsnitt visas överst i Inställningar. Dolda avsnitt visas bara här. Inställningar ligger alltid sist. Sparas på den här enheten.",
   "e4ae57e5f7524e2b": "Välj länkarna i navigeringen. Inställningar visas alltid. Sparas på den här enheten.",
   "36c7621ada1896ee": "Navigeringsposter",

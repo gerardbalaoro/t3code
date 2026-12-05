@@ -10143,7 +10143,7 @@
   "5d4dcc8a1fbee6bf": "Vista previa",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Superficie de control móvil para tus entornos de código en vivo",
-  "4dff75c6cde64b6e": "T3 Code, Hilos",
+  "41f947ea98940909": "G Code, Threads",
   "fef8fba3d31d6e90": ["Reintentar la subida de ", ["name"]],
   "c487d01b5d9e8bf4": ["Subiendo ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -10369,6 +10369,7 @@
   "aa738d5fa6a52e05": "Esta conexión no puede cambiar los adjuntos.",
   "887ada5ce3e05577": "Quita los adjuntos del cuadro de mensaje antes de editar este mensaje.",
   "47405be6479f2642": "Hilo",
+  "3326a14ee3ac5341": "Añadir al chat",
   "3751256d2cd6d469": "Copiar ruta completa",
   "a8d56811af708de0": "Copiar ruta relativa",
   "e3c66e03f487e479": "Copiar URL",
@@ -10734,6 +10735,8 @@
       }
     ]
   ],
+  "ee73f305272c8fa9": "No se pudo guardar el mensaje en cola",
+  "023ea5007bca3f66": "Espera a que terminen los cambios del borrador antes de guardar.",
   "452f59906fb9d03b": "Añade un mensaje",
   "42e35a6d1296e101": "Demasiados adjuntos",
   "84c79b5ed7054100": "Mensaje en cola no actualizado",
@@ -10744,8 +10747,6 @@
     ["btw"],
     " para guardarlo."
   ],
-  "ee73f305272c8fa9": "No se pudo guardar el mensaje en cola",
-  "023ea5007bca3f66": "Espera a que terminen los cambios del borrador antes de guardar.",
   "bec1ad1f8e0c8823": "Tu edición sigue en el cuadro de mensaje.",
   "6523120a122f473a": "Demasiado contexto",
   "13e193600720c760": "Chat lateral no iniciado",
@@ -11075,7 +11076,6 @@
   ],
   "2677b2dcc81ecb76": "Mostrar el código fuente",
   "c308e920ea5b5be3": "Mostrar vista previa",
-  "3326a14ee3ac5341": "Añadir al chat",
   "875b2caa1031dd9a": "Guardar archivo",
   "6df2107ecf71b549": "Demasiado grande para la vista previa",
   "c2907381c6545c71": "No se pudo leer este archivo",
@@ -11098,6 +11098,7 @@
       ]
     }
   ],
+  "4dff75c6cde64b6e": "T3 Code, Hilos",
   "da26d922c7e1895b": ["Forzar detención de ", ["name"]],
   "c4664e872a13bbbb": "Filtrar hilos por entorno",
   "52df2c66071357de": "Filtrar hilos por proyecto",
@@ -11713,6 +11714,7 @@
   "fb3e47fd490abb12": "Borrar búsqueda de hilos",
   "73c444d8a301d049": "Primero abre un formulario de tarea programada.",
   "82d19e72f239570e": "No hay hilos coincidentes",
+  "cffe61a7519efb22": ["Basado en T3 Code ", ["version"]],
   "bff2cac3aec08574": "Descargando…",
   "e53efea34895f488": "Actualización lista",
   "e0f68c2e11d6a0a1": "Reiniciando…",
@@ -11778,6 +11780,7 @@
     " al enviar."
   ],
   "06cd6b2977eca575": "Se aplica al cuadro de mensaje cuando hay un teclado físico conectado.",
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents",
   "594e7e2af13a8e52": "Los teléfonos muestran las cuatro primeras secciones activadas; las barras de las tabletas Android muestran todas las activadas. Las secciones restantes aparecen arriba en Ajustes. Las secciones ocultas solo aparecen aquí. Ajustes siempre queda al final. Se guarda en este dispositivo.",
   "e4ae57e5f7524e2b": "Elige qué enlaces aparecen en la navegación. Ajustes siempre permanece visible. Se guarda en este dispositivo.",
   "36c7621ada1896ee": "Elementos de navegación",

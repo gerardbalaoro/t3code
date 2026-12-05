@@ -4,6 +4,11 @@ import {
   type DesktopServerExposureMode,
   type DesktopUpdateChannel,
 } from "@t3tools/contracts";
+import {
+  GCODE_DESKTOP_SETTING_KEYS,
+  mergeGcodeSettingsRecord,
+  partitionGcodeSettingsRecord,
+} from "@t3tools/shared/gcodeSettings";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import * as Context from "effect/Context";
@@ -115,7 +120,11 @@ type DesktopSettingsDocument = typeof DesktopSettingsDocument.Type;
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 const DesktopSettingsJson = fromLenientJson(DesktopSettingsDocument);
-const decodeDesktopSettingsJson = Schema.decodeEffect(DesktopSettingsJson);
+const DesktopSettingsRecordJson = fromLenientJson(Schema.Record(Schema.String, Schema.Unknown));
+const decodeDesktopSettingsRecordJson = Schema.decodeEffect(DesktopSettingsRecordJson);
+const encodeDesktopSettingsRecordJson = Schema.encodeEffect(DesktopSettingsRecordJson);
+const decodeDesktopSettingsDocumentValue = Schema.decodeUnknownEffect(DesktopSettingsDocument);
+const encodeDesktopSettingsDocumentValue = Schema.encodeEffect(DesktopSettingsDocument);
 const encodeDesktopSettingsJson = Schema.encodeEffect(DesktopSettingsJson);
 const decodeDesktopWindowBounds = Schema.decodeUnknownOption(DesktopWindowBoundsSchema);
 const desktopWindowBoundsEquivalence = Schema.toEquivalence(DesktopWindowBoundsSchema);
@@ -387,56 +396,176 @@ function applyWslWindowsFallback(settings: DesktopSettings): DesktopSettings {
 }
 
 // Fails only when the file may exist but could not be read; a missing file means defaults.
-function readSettings(
+const readOptionalDesktopSettingsFile = (
   fileSystem: FileSystem.FileSystem,
   settingsPath: string,
-  appVersion: string,
-): Effect.Effect<DesktopSettings, PlatformError.PlatformError> {
-  const defaultSettings = resolveDefaultDesktopSettings(appVersion);
-
-  return fileSystem.readFileString(settingsPath).pipe(
+): Effect.Effect<Option.Option<string>, PlatformError.PlatformError> =>
+  fileSystem.readFileString(settingsPath).pipe(
     Effect.asSome,
     Effect.catchIf(
       (cause) => cause.reason._tag === "NotFound",
       () => Effect.succeed(Option.none<string>()),
     ),
-    Effect.flatMap(
-      Option.match({
-        onNone: () => Effect.succeed(defaultSettings),
-        onSome: (raw) =>
-          decodeDesktopSettingsJson(raw).pipe(
-            Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
-            Effect.orElseSucceed(() => defaultSettings),
-          ),
-      }),
-    ),
   );
+
+function readSettings(
+  fileSystem: FileSystem.FileSystem,
+  settingsPath: string,
+  gcodeSettingsPath: string,
+  appVersion: string,
+): Effect.Effect<DesktopSettings, PlatformError.PlatformError> {
+  const defaultSettings = resolveDefaultDesktopSettings(appVersion);
+
+  return Effect.gen(function* () {
+    const stockRaw = yield* readOptionalDesktopSettingsFile(fileSystem, settingsPath);
+    const gcodeRaw = yield* readOptionalDesktopSettingsFile(fileSystem, gcodeSettingsPath);
+    if (Option.isNone(stockRaw) && Option.isNone(gcodeRaw)) {
+      return defaultSettings;
+    }
+
+    const stockRecord = Option.isSome(stockRaw)
+      ? yield* decodeDesktopSettingsRecordJson(stockRaw.value).pipe(
+          Effect.orElseSucceed(() => undefined),
+        )
+      : undefined;
+    const gcodeRecord = Option.isSome(gcodeRaw)
+      ? yield* decodeDesktopSettingsRecordJson(gcodeRaw.value).pipe(
+          Effect.orElseSucceed(() => undefined),
+        )
+      : undefined;
+
+    if (stockRecord === undefined && gcodeRecord === undefined) {
+      return defaultSettings;
+    }
+
+    return yield* decodeDesktopSettingsDocumentValue(
+      mergeGcodeSettingsRecord(stockRecord, gcodeRecord),
+    ).pipe(
+      Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
+      Effect.orElseSucceed(() => defaultSettings),
+    );
+  });
 }
+
+const writeEncodedDesktopSettingsFile = Effect.fn("desktop.settings.writeEncodedFile")(
+  function* (input: {
+    readonly fileSystem: FileSystem.FileSystem;
+    readonly path: Path.Path;
+    readonly settingsPath: string;
+    readonly encoded: string;
+    readonly suffix: string;
+  }): Effect.fn.Return<void, DesktopSettingsWriteError> {
+    const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
+      Effect.provideService(FileSystem.FileSystem, input.fileSystem),
+      Effect.provideService(Path.Path, input.path),
+      Effect.mapError(
+        (cause) =>
+          new DesktopSettingsWriteError({
+            operation: "resolve-symlink",
+            path: input.settingsPath,
+            cause,
+          }),
+      ),
+    );
+    const directory = input.path.dirname(targetPath);
+    const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
+    yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
+      Effect.mapError(
+        (cause) =>
+          new DesktopSettingsWriteError({
+            operation: "create-directory",
+            path: directory,
+            cause,
+          }),
+      ),
+    );
+    yield* Effect.gen(function* () {
+      yield* input.fileSystem.writeFileString(tempPath, `${input.encoded}\n`).pipe(
+        Effect.mapError(
+          (cause) =>
+            new DesktopSettingsWriteError({
+              operation: "write-temporary-file",
+              path: tempPath,
+              cause,
+            }),
+        ),
+      );
+      yield* input.fileSystem.rename(tempPath, targetPath).pipe(
+        Effect.mapError(
+          (cause) =>
+            new DesktopSettingsWriteError({
+              operation: "replace-settings-file",
+              path: input.settingsPath,
+              cause,
+            }),
+        ),
+      );
+    }).pipe(
+      Effect.ensuring(input.fileSystem.remove(tempPath, { force: true }).pipe(Effect.ignore)),
+    );
+  },
+);
 
 const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (input: {
   readonly fileSystem: FileSystem.FileSystem;
   readonly path: Path.Path;
   readonly settingsPath: string;
+  readonly gcodeSettingsPath: string;
   readonly settings: DesktopSettings;
   readonly defaultSettings: DesktopSettings;
   readonly suffix: string;
 }): Effect.fn.Return<void, DesktopSettingsWriteError> {
-  const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
-    Effect.provideService(FileSystem.FileSystem, input.fileSystem),
-    Effect.provideService(Path.Path, input.path),
+  const document = toDesktopSettingsDocument(input.settings, input.defaultSettings);
+  const encodedRecord = yield* encodeDesktopSettingsDocumentValue(document).pipe(
     Effect.mapError(
       (cause) =>
         new DesktopSettingsWriteError({
-          operation: "resolve-symlink",
+          operation: "encode-document",
           path: input.settingsPath,
           cause,
         }),
     ),
   );
-  const directory = input.path.dirname(targetPath);
-  const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
-  const encoded = yield* encodeDesktopSettingsJson(
-    toDesktopSettingsDocument(input.settings, input.defaultSettings),
+  const previousGcodeRaw = yield* input.fileSystem
+    .readFileString(input.gcodeSettingsPath)
+    .pipe(Effect.option);
+  const existingOverrideKeys = Option.isSome(previousGcodeRaw)
+    ? yield* decodeDesktopSettingsRecordJson(previousGcodeRaw.value).pipe(
+        Effect.map((doc) => new Set(Object.keys(doc))),
+        Effect.orElseSucceed(() => new Set<string>()),
+      )
+    : new Set<string>();
+  const partitioned = partitionGcodeSettingsRecord({
+    record: encodedRecord as unknown as Record<string, unknown>,
+    gcodeKeys: GCODE_DESKTOP_SETTING_KEYS,
+    existingOverrideKeys,
+  });
+
+  if (existingOverrideKeys.size > 0) {
+    const fullEncoded = (yield* encodeDesktopSettingsDocumentValue(
+      input.settings as unknown as DesktopSettingsDocument,
+    ).pipe(
+      Effect.mapError(
+        (cause) =>
+          new DesktopSettingsWriteError({
+            operation: "encode-document",
+            path: input.settingsPath,
+            cause,
+          }),
+      ),
+    )) as unknown as Record<string, unknown>;
+    for (const key of existingOverrideKeys) {
+      if (!Object.hasOwn(partitioned.gcode, key) && Object.hasOwn(fullEncoded, key)) {
+        partitioned.gcode[key] = fullEncoded[key];
+      }
+    }
+  }
+
+  const hasGcodeKeys = Object.keys(partitioned.gcode).length > 0;
+  const stockEncoded = yield* (
+    !hasGcodeKeys
+      ? encodeDesktopSettingsJson(document)
+      : encodeDesktopSettingsRecordJson(partitioned.stock)
   ).pipe(
     Effect.mapError(
       (cause) =>
@@ -447,38 +576,50 @@ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (inp
         }),
     ),
   );
-  yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
-    Effect.mapError(
-      (cause) =>
-        new DesktopSettingsWriteError({
-          operation: "create-directory",
-          path: directory,
-          cause,
-        }),
+
+  let overlayMutated = false;
+  if (hasGcodeKeys || existingOverrideKeys.size > 0) {
+    const gcodeEncoded = yield* encodeDesktopSettingsRecordJson(partitioned.gcode).pipe(
+      Effect.mapError(
+        (cause) =>
+          new DesktopSettingsWriteError({
+            operation: "encode-document",
+            path: input.gcodeSettingsPath,
+            cause,
+          }),
+      ),
+    );
+    yield* writeEncodedDesktopSettingsFile({
+      fileSystem: input.fileSystem,
+      path: input.path,
+      settingsPath: input.gcodeSettingsPath,
+      encoded: gcodeEncoded,
+      suffix: `${input.suffix}-gcode`,
+    });
+    overlayMutated = true;
+  }
+
+  yield* writeEncodedDesktopSettingsFile({
+    fileSystem: input.fileSystem,
+    path: input.path,
+    settingsPath: input.settingsPath,
+    encoded: stockEncoded,
+    suffix: input.suffix,
+  }).pipe(
+    Effect.onError(() =>
+      overlayMutated
+        ? Option.isSome(previousGcodeRaw)
+          ? writeEncodedDesktopSettingsFile({
+              fileSystem: input.fileSystem,
+              path: input.path,
+              settingsPath: input.gcodeSettingsPath,
+              encoded: previousGcodeRaw.value.replace(/\n$/, ""),
+              suffix: `${input.suffix}-gcode-rollback`,
+            }).pipe(Effect.ignore)
+          : input.fileSystem.remove(input.gcodeSettingsPath, { force: true }).pipe(Effect.ignore)
+        : Effect.void,
     ),
   );
-  yield* Effect.gen(function* () {
-    yield* input.fileSystem.writeFileString(tempPath, `${encoded}\n`).pipe(
-      Effect.mapError(
-        (cause) =>
-          new DesktopSettingsWriteError({
-            operation: "write-temporary-file",
-            path: tempPath,
-            cause,
-          }),
-      ),
-    );
-    yield* input.fileSystem.rename(tempPath, targetPath).pipe(
-      Effect.mapError(
-        (cause) =>
-          new DesktopSettingsWriteError({
-            operation: "replace-settings-file",
-            path: input.settingsPath,
-            cause,
-          }),
-      ),
-    );
-  }).pipe(Effect.ensuring(input.fileSystem.remove(tempPath, { force: true }).pipe(Effect.ignore)));
 });
 
 /** @public */
@@ -516,6 +657,7 @@ export const make = Effect.gen(function* () {
                     fileSystem,
                     path,
                     settingsPath: environment.desktopSettingsPath,
+                    gcodeSettingsPath: environment.gcodeDesktopSettingsPath,
                     settings: nextSettings,
                     defaultSettings: environment.defaultDesktopSettings,
                     suffix,
@@ -534,6 +676,7 @@ export const make = Effect.gen(function* () {
       const settings = yield* readSettings(
         fileSystem,
         environment.desktopSettingsPath,
+        environment.gcodeDesktopSettingsPath,
         environment.appVersion,
       ).pipe(
         Effect.catch((cause) =>

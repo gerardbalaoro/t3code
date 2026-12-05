@@ -497,4 +497,70 @@ describe("DesktopSettings", () => {
       }),
     ),
   );
+
+  it.effect("merges gcode desktop-settings overrides on read and keeps them split on write", () =>
+    withSettings(
+      Effect.gen(function* () {
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const settings = yield* DesktopAppSettings.DesktopAppSettings;
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
+        yield* fileSystem.writeFileString(
+          environment.desktopSettingsPath,
+          `${JSON.stringify({ serverExposureMode: "local-only" }, null, 2)}\n`,
+        );
+        yield* fileSystem.writeFileString(
+          environment.gcodeDesktopSettingsPath,
+          `${JSON.stringify({ serverExposureMode: "network-accessible" }, null, 2)}\n`,
+        );
+
+        const loaded = yield* settings.load;
+        assert.equal(loaded.serverExposureMode, "network-accessible");
+
+        yield* settings.setLocalEnvironmentEnabled(false);
+
+        const stockDoc = JSON.parse(
+          yield* fileSystem.readFileString(environment.desktopSettingsPath),
+        ) as Record<string, unknown>;
+        const gcodeDoc = JSON.parse(
+          yield* fileSystem.readFileString(environment.gcodeDesktopSettingsPath),
+        ) as Record<string, unknown>;
+        assert.equal(stockDoc.localEnvironmentEnabled, false);
+        assert.isFalse(Object.hasOwn(stockDoc, "serverExposureMode"));
+        assert.equal(gcodeDoc.serverExposureMode, "network-accessible");
+        assert.isFalse(Object.hasOwn(gcodeDoc, "localEnvironmentEnabled"));
+      }),
+    ),
+  );
+
+  it.effect("preserves a default-valued manual gcode desktop override across unrelated saves", () =>
+    withSettings(
+      Effect.gen(function* () {
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const settings = yield* DesktopAppSettings.DesktopAppSettings;
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
+        yield* fileSystem.writeFileString(
+          environment.desktopSettingsPath,
+          `${JSON.stringify({ localEnvironmentEnabled: false }, null, 2)}\n`,
+        );
+        yield* fileSystem.writeFileString(
+          environment.gcodeDesktopSettingsPath,
+          `${JSON.stringify({ localEnvironmentEnabled: true }, null, 2)}\n`,
+        );
+
+        const loaded = yield* settings.load;
+        assert.equal(loaded.localEnvironmentEnabled, true);
+
+        yield* settings.setServerExposureMode("network-accessible");
+
+        const gcodeDoc = JSON.parse(
+          yield* fileSystem.readFileString(environment.gcodeDesktopSettingsPath),
+        ) as Record<string, unknown>;
+        assert.equal(gcodeDoc.localEnvironmentEnabled, true);
+      }),
+    ),
+  );
 });

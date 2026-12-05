@@ -3,6 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./buildProvenance": {
+      "types": "./src/buildProvenance.ts",
+      "import": "./src/buildProvenance.ts"
+    },
+    "./gcodeSettings": {
+      "types": "./src/gcodeSettings.ts",
+      "import": "./src/gcodeSettings.ts"
+    },
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
       "import": "./src/formatBytes.ts"

@@ -2888,7 +2888,7 @@
   "24c9086f53cbbcf3": "Rastreador de issues",
   "7fb67bd2033ffe8f": "Tarefa agendada",
   "91f39260b17d267c": "Aviso de licença",
-  "49cdf81a7cacba8c": "Jurídico",
+  "49cdf81a7cacba8c": "Legal",
   "7ab6ee084822c3f4": ["Configurar ", ["product"]],
   "4167f1bf8f061fad": "Não foi possível salvar as configurações.",
   "3de25d9875977472": "Provedores de controle de versão",
@@ -10133,7 +10133,7 @@
   "5d4dcc8a1fbee6bf": "Preview",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Controle móvel dos seus ambientes de programação ativos",
-  "4dff75c6cde64b6e": "T3 Code, Threads",
+  "41f947ea98940909": "G Code, Threads",
   "fef8fba3d31d6e90": ["Tentar enviar ", ["name"], " novamente"],
   "c487d01b5d9e8bf4": ["Enviando ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -10355,6 +10355,7 @@
   "aa738d5fa6a52e05": "Esta conexão não pode alterar anexos.",
   "887ada5ce3e05577": "Remova os anexos do editor de mensagens antes de editar esta mensagem.",
   "47405be6479f2642": "Thread",
+  "3326a14ee3ac5341": "Adicionar ao chat",
   "3751256d2cd6d469": "Copiar caminho completo",
   "a8d56811af708de0": "Copiar caminho relativo",
   "e3c66e03f487e479": "Copiar URL",
@@ -10718,6 +10719,8 @@
       }
     ]
   ],
+  "ee73f305272c8fa9": "Não foi possível salvar a mensagem da fila",
+  "023ea5007bca3f66": "Aguarde a conclusão das alterações no rascunho antes de salvar.",
   "452f59906fb9d03b": "Adicione uma mensagem",
   "42e35a6d1296e101": "Anexos demais",
   "84c79b5ed7054100": "Mensagem na fila não atualizada",
@@ -10728,8 +10731,6 @@
     ["btw"],
     " para salvá-la."
   ],
-  "ee73f305272c8fa9": "Não foi possível salvar a mensagem da fila",
-  "023ea5007bca3f66": "Aguarde a conclusão das alterações no rascunho antes de salvar.",
   "bec1ad1f8e0c8823": "Sua edição continua no editor de mensagens.",
   "6523120a122f473a": "Contexto demais",
   "13e193600720c760": "Chat paralelo não iniciado",
@@ -11058,7 +11059,6 @@
   ],
   "2677b2dcc81ecb76": "Mostrar código-fonte",
   "c308e920ea5b5be3": "Mostrar pré-visualização",
-  "3326a14ee3ac5341": "Adicionar ao chat",
   "875b2caa1031dd9a": "Salvar arquivo",
   "6df2107ecf71b549": "Grande demais para pré-visualizar",
   "c2907381c6545c71": "Não foi possível ler este arquivo",
@@ -11081,6 +11081,7 @@
       ]
     }
   ],
+  "4dff75c6cde64b6e": "T3 Code, Threads",
   "da26d922c7e1895b": ["Forçar parada de ", ["name"]],
   "c4664e872a13bbbb": "Filtrar threads por ambiente",
   "52df2c66071357de": "Filtrar threads por projeto",
@@ -11696,6 +11697,7 @@
   "fb3e47fd490abb12": "Limpar pesquisa de threads",
   "73c444d8a301d049": "Abra um formulário de tarefa agendada primeiro.",
   "82d19e72f239570e": "Nenhuma thread correspondente",
+  "cffe61a7519efb22": ["Baseado no T3 Code ", ["version"]],
   "bff2cac3aec08574": "Baixando…",
   "e53efea34895f488": "Atualização pronta",
   "e0f68c2e11d6a0a1": "Reiniciando…",
@@ -11761,6 +11763,7 @@
     " ao enviar."
   ],
   "06cd6b2977eca575": "Vale para o editor de mensagens quando um teclado físico está conectado.",
+  "2b6d55a3c7a4bd5d": "T3 Code legal documents",
   "594e7e2af13a8e52": "Os celulares mostram as quatro primeiras seções ativadas; as barras laterais dos tablets Android mostram todas as seções ativadas. As seções restantes aparecem no topo de Configurações. As seções ocultas aparecem só aqui. Configurações sempre fica por último. Salvo neste dispositivo.",
   "e4ae57e5f7524e2b": "Escolha os links de navegação. Configurações fica sempre visível. Salvo neste dispositivo.",
   "36c7621ada1896ee": "Itens de navegação",

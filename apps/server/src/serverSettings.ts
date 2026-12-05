@@ -33,6 +33,12 @@ import * as Duration from "effect/Duration";
 import * as Equal from "effect/Equal";
 import * as Effect from "effect/Effect";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import {
+  GCODE_SERVER_SETTING_KEYS,
+  isPlainRecord,
+  mergeGcodeSettingsRecord,
+  partitionGcodeSettingsRecord,
+} from "@t3tools/shared/gcodeSettings";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -91,6 +97,8 @@ export {
 const encodeServerSettings = Schema.encodeEffect(ServerSettings);
 const encodeServerSettingsJson = Schema.encodeUnknownEffect(fromJsonStringPretty(ServerSettings));
 const decodeServerSettings = Schema.decodeUnknownEffect(ServerSettings);
+const decodeSettingsJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown));
+const encodeSettingsJson = Schema.encodeEffect(fromJsonStringPretty(Schema.Unknown));
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -478,12 +486,16 @@ const decodePersistedServerSettingsExit = Schema.decodeUnknownExit(PersistedServ
  * database, no write, no legacy migration. A missing or unreadable file reads as the defaults.
  */
 export const readServerSettingsFromDisk = Effect.gen(function* () {
-  const { settingsPath } = yield* ServerConfig.ServerConfig;
+  const { settingsPath, gcodeSettingsPath } = yield* ServerConfig.ServerConfig;
   const fs = yield* FileSystem.FileSystem;
   const { settings: managed } = yield* ManagedPolicy.ManagedPolicy;
   const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
+  const gcodeRaw = yield* fs.readFileString(gcodeSettingsPath).pipe(Effect.option);
   return managed.applyLocks(
-    Option.isNone(raw) ? managed.defaults : decodeSettingsFile(raw.value, managed).settings,
+    Option.isNone(raw) && Option.isNone(gcodeRaw)
+      ? managed.defaults
+      : decodeSettingsFile(Option.getOrUndefined(raw), managed, Option.getOrUndefined(gcodeRaw))
+          .settings,
   );
 }).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
 const LegacyProviderSettingsJson = fromLenientJson(
@@ -583,16 +595,40 @@ function readInstanceBinaryPaths(file: unknown): unknown {
  * legacy fields are rejected, with the cause. Pure, so the CLI reads files as the server does.
  */
 function decodeSettingsFile(
-  raw: string,
+  raw: string | undefined,
   managed: ManagedPolicy.ManagedPolicy["Service"]["settings"],
+  gcodeRaw?: string,
 ) {
-  const parsed = decodeSettingsFileJsonExit(raw);
+  const parsedStock =
+    raw === undefined ? Exit.succeed<unknown>(undefined) : decodeSettingsFileJsonExit(raw);
+  const parsedGcode =
+    gcodeRaw === undefined
+      ? Exit.succeed<unknown>(undefined)
+      : decodeSettingsFileJsonExit(gcodeRaw);
+  const parsed = Exit.isFailure(parsedStock)
+    ? parsedStock
+    : Exit.isFailure(parsedGcode)
+      ? parsedGcode
+      : Exit.succeed(
+          parsedGcode.value === undefined
+            ? parsedStock.value
+            : parsedStock.value === undefined
+              ? parsedGcode.value
+              : isPlainRecord(parsedStock.value) && isPlainRecord(parsedGcode.value)
+                ? mergeGcodeSettingsRecord(parsedStock.value, parsedGcode.value)
+                : isPlainRecord(parsedStock.value)
+                  ? parsedGcode.value
+                  : parsedStock.value,
+        );
   const decoded = Exit.isFailure(parsed)
     ? parsed
     : decodePersistedServerSettingsExit(
         managed.withDefaults(readInstanceBinaryPaths(readMcpServerSnippets(parsed.value))),
       );
-  const legacy = decodeLegacyProviderSettingsJsonExit(raw);
+  const legacy =
+    raw === undefined
+      ? Exit.succeed<Schema.Schema.Type<typeof LegacyProviderSettingsJson>>({})
+      : decodeLegacyProviderSettingsJsonExit(raw);
   const failure = Exit.isFailure(decoded)
     ? decoded.cause
     : Exit.isFailure(legacy)
@@ -896,7 +932,7 @@ function foldLegacyProjectSettings(
 }
 
 const make = Effect.gen(function* () {
-  const { settingsPath } = yield* ServerConfig.ServerConfig;
+  const { settingsPath, gcodeSettingsPath } = yield* ServerConfig.ServerConfig;
   const fs = yield* FileSystem.FileSystem;
   const pathService = yield* Path.Path;
   const secretStore = yield* ServerSecretStore.ServerSecretStore;
@@ -945,30 +981,133 @@ const make = Effect.gen(function* () {
     ),
   );
 
+  const readGcodeConfigExists = fs.exists(gcodeSettingsPath).pipe(
+    Effect.mapError(
+      (cause) =>
+        new ServerSettingsError({
+          settingsPath: gcodeSettingsPath,
+          operation: "check-exists",
+          cause,
+        }),
+    ),
+  );
+
+  const readRawGcodeConfig = fs.readFileString(gcodeSettingsPath).pipe(
+    Effect.mapError(
+      (cause) =>
+        new ServerSettingsError({
+          settingsPath: gcodeSettingsPath,
+          operation: "read-file",
+          cause,
+        }),
+    ),
+  );
+
   // The file before this write, parsed; only read when policy defaults need it.
   const readStoredSettings = Effect.gen(function* () {
-    if (!(yield* readConfigExists)) return undefined;
-    const parsed = decodeSettingsFileJsonExit(yield* readRawConfig);
-    return Exit.isSuccess(parsed) ? parsed.value : undefined;
+    const stockExists = yield* readConfigExists;
+    const gcodeExists = yield* readGcodeConfigExists;
+    if (!stockExists && !gcodeExists) return undefined;
+    const stockParsed = stockExists ? decodeSettingsFileJsonExit(yield* readRawConfig) : undefined;
+    const gcodeParsed = gcodeExists
+      ? decodeSettingsFileJsonExit(yield* readRawGcodeConfig)
+      : undefined;
+    const stockVal =
+      stockParsed !== undefined && Exit.isSuccess(stockParsed) ? stockParsed.value : undefined;
+    const gcodeVal =
+      gcodeParsed !== undefined && Exit.isSuccess(gcodeParsed) ? gcodeParsed.value : undefined;
+    if (isPlainRecord(stockVal) && isPlainRecord(gcodeVal)) {
+      return mergeGcodeSettingsRecord(stockVal, gcodeVal);
+    }
+    return gcodeVal ?? stockVal;
   });
 
   const writeSettingsAtomically = Effect.fnUntraced(
     function* (settings: ServerSettings) {
       const stripped = stripDefaultServerSettings(settings, managed.defaults) ?? {};
-      const sparseSettingsJson = yield* encodeServerSettingsJson(
+      const sparseInput =
         managed.keepStored === undefined
           ? stripped
           : managed.keepStored(stripped, settings, yield* readStoredSettings, (key) =>
               ATOMIC_SETTINGS_KEYS.has(key),
-            ),
-      );
+            );
+      const sparseSettingsJson = yield* encodeServerSettingsJson(sparseInput);
+      const previousGcodeRaw = yield* fs.readFileString(gcodeSettingsPath).pipe(Effect.option);
+      const existingOverrideKeys = Option.isSome(previousGcodeRaw)
+        ? (() => {
+            const parsed = decodeSettingsFileJsonExit(previousGcodeRaw.value);
+            return Exit.isSuccess(parsed) && isPlainRecord(parsed.value)
+              ? new Set(Object.keys(parsed.value))
+              : new Set<string>();
+          })()
+        : new Set<string>();
+      const sparseParsed = yield* decodeSettingsJson(sparseSettingsJson);
 
-      return yield* writeFileStringAtomically({
+      if (!isPlainRecord(sparseParsed)) {
+        return yield* writeFileStringAtomically({
+          filePath: settingsPath,
+          contents: `${sparseSettingsJson}\n`,
+        }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fs),
+          Effect.provideService(Path.Path, pathService),
+        );
+      }
+
+      const partitioned = partitionGcodeSettingsRecord({
+        record: sparseParsed,
+        gcodeKeys: GCODE_SERVER_SETTING_KEYS,
+        existingOverrideKeys,
+      });
+
+      if (existingOverrideKeys.size > 0) {
+        const fullEncoded = (yield* encodeServerSettings(settings)) as unknown as Record<
+          string,
+          unknown
+        >;
+        for (const key of existingOverrideKeys) {
+          if (!Object.hasOwn(partitioned.gcode, key) && Object.hasOwn(fullEncoded, key)) {
+            partitioned.gcode[key] = fullEncoded[key];
+          }
+        }
+      }
+
+      const hasGcodeKeys = Object.keys(partitioned.gcode).length > 0;
+      const stockContents = !hasGcodeKeys
+        ? `${sparseSettingsJson}\n`
+        : `${yield* encodeSettingsJson(partitioned.stock)}\n`;
+
+      let overlayMutated = false;
+      if (hasGcodeKeys || existingOverrideKeys.size > 0) {
+        yield* writeFileStringAtomically({
+          filePath: gcodeSettingsPath,
+          contents: `${yield* encodeSettingsJson(partitioned.gcode)}\n`,
+        }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fs),
+          Effect.provideService(Path.Path, pathService),
+        );
+        overlayMutated = true;
+      }
+
+      yield* writeFileStringAtomically({
         filePath: settingsPath,
-        contents: `${sparseSettingsJson}\n`,
+        contents: stockContents,
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, fs),
         Effect.provideService(Path.Path, pathService),
+        Effect.onError(() =>
+          overlayMutated
+            ? Option.isSome(previousGcodeRaw)
+              ? writeFileStringAtomically({
+                  filePath: gcodeSettingsPath,
+                  contents: previousGcodeRaw.value,
+                }).pipe(
+                  Effect.provideService(FileSystem.FileSystem, fs),
+                  Effect.provideService(Path.Path, pathService),
+                  Effect.ignore,
+                )
+              : fs.remove(gcodeSettingsPath, { force: true }).pipe(Effect.ignore)
+            : Effect.void,
+        ),
       );
     },
     Effect.mapError(
@@ -1034,8 +1173,12 @@ const make = Effect.gen(function* () {
     let legacySourceControl: Parameters<typeof migrateLegacySourceControlSettings>[1] = {};
     let parseFailure = Option.none<unknown>();
 
-    if (yield* readConfigExists) {
-      const file = decodeSettingsFile(yield* readRawConfig, managed);
+    const stockExists = yield* readConfigExists;
+    const gcodeExists = yield* readGcodeConfigExists;
+    if (stockExists || gcodeExists) {
+      const stockRaw = stockExists ? yield* readRawConfig : undefined;
+      const gcodeRaw = gcodeExists ? yield* readRawGcodeConfig : undefined;
+      const file = decodeSettingsFile(stockRaw, managed, gcodeRaw);
       if (file.legacy !== undefined) {
         legacyProviders = file.legacy.providers;
         legacySourceControl = { bitbucket: file.legacy.bitbucket, github: file.legacy.github };
@@ -1044,7 +1187,7 @@ const make = Effect.gen(function* () {
       if (file.failure !== undefined) {
         parseFailure = Option.some(Cause.squash(file.failure));
         yield* Effect.logWarning("failed to parse settings.json, using defaults", {
-          path: settingsPath,
+          path: stockExists ? settingsPath : gcodeSettingsPath,
           issues: Cause.pretty(file.failure),
           cause: file.failure,
         });
@@ -1634,6 +1777,10 @@ const make = Effect.gen(function* () {
 
     const settingsReady = yield* Deferred.make<void>();
     const linkTargetReady = yield* Deferred.make<void>();
+    const gcodeReady = yield* Deferred.make<void>();
+    yield* fs
+      .makeDirectory(pathService.dirname(gcodeSettingsPath), { recursive: true })
+      .pipe(Effect.ignore({ log: true }));
     yield* Effect.gen(function* () {
       const [settingsEvents, resolveEvents] = yield* watchFileChanges(
         settingsPath,
@@ -1641,6 +1788,9 @@ const make = Effect.gen(function* () {
       ).pipe(
         Stream.ignoreCause({ log: true }),
         Stream.broadcastN({ n: 2, capacity: 1, strategy: "sliding" }),
+      );
+      const gcodeEvents = watchFileChanges(gcodeSettingsPath, gcodeReady).pipe(
+        Stream.ignoreCause({ log: true }),
       );
       // Buffer settings path changes while resolving the first target.
       const linkTargetEvents = Stream.fromEffect(
@@ -1658,18 +1808,24 @@ const make = Effect.gen(function* () {
       );
 
       // Saves emit multiple events; fs.watch may fire before content is flushed.
-      yield* Stream.merge(settingsEvents, linkTargetEvents).pipe(
+      yield* Stream.merge(Stream.merge(settingsEvents, linkTargetEvents), gcodeEvents).pipe(
         Stream.debounce(Duration.millis(100)),
         Stream.runForEach(() => revalidateAndEmitSafely),
       );
     }).pipe(
       Effect.scoped,
       Effect.ignoreCause({ log: true }),
-      Effect.ensuring(Deferred.succeed(linkTargetReady, undefined)),
+      Effect.ensuring(
+        Effect.all([
+          Deferred.succeed(linkTargetReady, undefined),
+          Deferred.succeed(gcodeReady, undefined),
+        ]).pipe(Effect.asVoid),
+      ),
       Effect.forkIn(watcherScope),
     );
     // Edits made once `start` returns must reach a registered watch.
     yield* Deferred.await(linkTargetReady);
+    yield* Deferred.await(gcodeReady);
   });
 
   const start = Effect.gen(function* () {

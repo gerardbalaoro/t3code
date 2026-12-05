@@ -1,4 +1,13 @@
-# T3 Code
+# G Code
+
+G Code is an unofficial fork of T3 Code. Release automation generates this `main` branch by applying G Code's patch stack to a pinned T3 Code nightly. The next release replaces any commit made directly to `main`.
+
+- To change G Code, edit a patch on the `dev` branch. Follow the [G Code contributing guide](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md).
+- When adding a new fork-only setting in a feature patch, declare it with a normal upstream name in the feature patch (so the branch stays standalone against T3 Code) and also add its key to `GCODE_DESKTOP_SETTING_KEYS`, `GCODE_CLIENT_SETTING_KEYS`, or `GCODE_SERVER_SETTING_KEYS` in `00_gcode` (`packages/shared/src/gcodeSettings.ts`) so it persists under `~/.t3/gcode/`.
+- The rest of this file is T3 Code's guidance. Follow its engineering rules. In it, "we" and "maintainers" mean the T3 Code team.
+- For pull requests, branding, and releases, the G Code contributing guide takes precedence over this file.
+
+## About T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
@@ -89,11 +98,10 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 ## Pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
-- `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI and skill. See [Forge mirror](docs/operations/00_development.md#forge-mirror-optional).
-- Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
-- Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
-- UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub—never commit PR-only screenshots or assets.
-- One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md#one-problem).
+- Open G Code PRs against `dev`, never `main`. An application change is a numbered patch in `patches/`. Follow the [G Code contributing guide](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md).
+- Use a subject-style title in title case. In the body, explain what changes for the user.
+- Show after-only evidence. For UI changes, show the interaction in light and dark modes. Store patch media beside the patch README.
+- State what you verified on the assembled app.
 - When babysitting: call `watch_pull_request` and end your turn. Do not poll or sleep. Verify each bot finding against the source, fix real ones, dismiss false positives with a written reason. Stay quiet when nothing is new; stop when bots are green on the latest commit.
 
 ## Documentation

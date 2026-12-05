@@ -291,4 +291,48 @@ describe("DesktopClientSettings", () => {
       }),
     ),
   );
+
+  it.effect("merges gcode client-settings overrides on read and keeps them split on write", () =>
+    withClientSettings(
+      Effect.gen(function* () {
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const settings = yield* DesktopClientSettings.DesktopClientSettings;
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
+        yield* fileSystem.writeFileString(
+          environment.clientSettingsPath,
+          `${JSON.stringify({ timestampFormat: "24-hour", confirmThreadDelete: true }, null, 2)}\n`,
+        );
+        yield* fileSystem.writeFileString(
+          environment.gcodeClientSettingsPath,
+          `${JSON.stringify({ timestampFormat: "12-hour" }, null, 2)}\n`,
+        );
+
+        const loaded = yield* settings.get;
+        assert.isTrue(Option.isSome(loaded));
+        if (Option.isSome(loaded)) {
+          assert.equal(loaded.value.timestampFormat, "12-hour");
+          assert.equal(loaded.value.confirmThreadDelete, true);
+
+          yield* settings.set({
+            ...loaded.value,
+            timestampFormat: "locale",
+            confirmThreadDelete: false,
+          });
+        }
+
+        const stockDoc = JSON.parse(
+          yield* fileSystem.readFileString(environment.clientSettingsPath),
+        ) as Record<string, unknown>;
+        const gcodeDoc = JSON.parse(
+          yield* fileSystem.readFileString(environment.gcodeClientSettingsPath),
+        ) as Record<string, unknown>;
+        assert.equal(stockDoc.confirmThreadDelete, false);
+        assert.isFalse(Object.hasOwn(stockDoc, "timestampFormat"));
+        assert.equal(gcodeDoc.timestampFormat, "locale");
+        assert.isFalse(Object.hasOwn(gcodeDoc, "confirmThreadDelete"));
+      }),
+    ),
+  );
 });

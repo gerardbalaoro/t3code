@@ -4228,3 +4228,78 @@ it.effect("publishes edits made before the restored settings watch is registered
     }).pipe(Effect.provide(settingsLayer));
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
+
+it.effect("merges gcode server settings overrides on read and keeps them split on write", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const settingsLayer = layerServerSettings();
+
+    yield* Effect.gen(function* () {
+      const config = yield* ServerConfig.ServerConfig;
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      yield* fs.makeDirectory(config.stateDir, { recursive: true });
+      yield* fs.makeDirectory(config.gcodeStateDir, { recursive: true });
+      yield* fs.writeFileString(
+        config.settingsPath,
+        `${JSON.stringify({ defaultRuntimeMode: "full-access", enableAgentBrowserAccess: true }, null, 2)}\n`,
+      );
+      yield* fs.writeFileString(
+        config.gcodeSettingsPath,
+        `${JSON.stringify({ defaultRuntimeMode: "approval-required" }, null, 2)}\n`,
+      );
+
+      yield* service.start;
+      const loaded = yield* service.getSettings;
+      assert.equal(loaded.defaultRuntimeMode, "approval-required");
+      assert.equal(loaded.enableAgentBrowserAccess, true);
+
+      yield* service.updateSettings({ enablePreviewTunnel: false });
+
+      const stockDoc = JSON.parse(yield* fs.readFileString(config.settingsPath)) as Record<
+        string,
+        unknown
+      >;
+      const gcodeDoc = JSON.parse(yield* fs.readFileString(config.gcodeSettingsPath)) as Record<
+        string,
+        unknown
+      >;
+      assert.equal(stockDoc.enablePreviewTunnel, false);
+      assert.isFalse(Object.hasOwn(stockDoc, "defaultRuntimeMode"));
+      assert.equal(gcodeDoc.defaultRuntimeMode, "approval-required");
+      assert.isFalse(Object.hasOwn(gcodeDoc, "enablePreviewTunnel"));
+    }).pipe(Effect.provide(settingsLayer));
+  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it.effect("preserves a default-valued manual gcode server override across unrelated saves", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const settingsLayer = layerServerSettings();
+
+    yield* Effect.gen(function* () {
+      const config = yield* ServerConfig.ServerConfig;
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      yield* fs.makeDirectory(config.stateDir, { recursive: true });
+      yield* fs.makeDirectory(config.gcodeStateDir, { recursive: true });
+      yield* fs.writeFileString(
+        config.settingsPath,
+        `${JSON.stringify({ enablePreviewTunnel: false }, null, 2)}\n`,
+      );
+      yield* fs.writeFileString(
+        config.gcodeSettingsPath,
+        `${JSON.stringify({ enablePreviewTunnel: true }, null, 2)}\n`,
+      );
+
+      yield* service.start;
+      assert.equal((yield* service.getSettings).enablePreviewTunnel, true);
+
+      yield* service.updateSettings({ defaultRuntimeMode: "approval-required" });
+
+      const gcodeDoc = JSON.parse(yield* fs.readFileString(config.gcodeSettingsPath)) as Record<
+        string,
+        unknown
+      >;
+      assert.equal(gcodeDoc.enablePreviewTunnel, true);
+    }).pipe(Effect.provide(settingsLayer));
+  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
