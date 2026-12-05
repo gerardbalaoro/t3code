@@ -2321,35 +2321,42 @@ index 90043d9398a2c6df91fd23d4ecc10f81c0ce1bee..e1ca7e59163ff1bd6dacc47e497f4cc3
      if (yield* fs.exists(marker).pipe(Effect.orElseSucceed(() => true))) return;
      yield* Ref.set(markerPath, Option.some(marker));
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f2f659edd 100644
+index 1bfe5a619a67e44d1196a1862bfc5bd8b5e8959d..9b6ca90f5bf0a5ef6fb0cc21bfa158bcb1a62a8d 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-@@ -134,7 +134,7 @@ describe("DesktopPreReadyPlatform", () => {
-     let desktopEntry = previousEntry;
+@@ -136,7 +136,7 @@ describe("DesktopPreReadyPlatform", () => {
      let iconInstalled = false;
+     let handler: string | undefined;
      const iconSource = "/tmp/.mount_T3/resources/app.asar/apps/desktop/prod-resources/icon.png";
 -    const iconPath = "/xdg/icons/com.t3tools.T3Code.desktop.png";
 +    const iconPath = "/xdg/icons/io.github.gerardbalaoro.gcode.desktop.png";
      const iconBytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
      readFileSyncMock.mockImplementation((path: string) => {
        if (path === iconSource) return iconBytes;
-@@ -144,7 +144,8 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -146,8 +146,9 @@ describe("DesktopPreReadyPlatform", () => {
        desktopName = name;
      });
      writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
 -      if (path === "/xdg/applications/com.t3tools.T3Code.desktop") desktopEntry = String(contents);
+-      if (path === "/xdg/com.t3tools.T3Code/open-url") handler = String(contents);
 +      if (path === "/xdg/applications/io.github.gerardbalaoro.gcode.desktop")
 +        desktopEntry = String(contents);
++      if (path === "/xdg/io.github.gerardbalaoro.gcode/open-url") handler = String(contents);
        if (path === iconPath) iconInstalled = Buffer.compare(Buffer.from(contents), iconBytes) === 0;
      });
  
-@@ -167,13 +168,13 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -171,14 +172,17 @@ describe("DesktopPreReadyPlatform", () => {
            ),
          );
          const identity = yield* Effect.promise(() => portalIdentity);
 -        assert.equal(identity.desktopName, "com.t3tools.T3Code.desktop");
+-        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.t3tools.T3Code/open-url %U");
 +        assert.equal(identity.desktopName, "io.github.gerardbalaoro.gcode.desktop");
-         assert.include(identity.desktopEntry ?? "", "Exec=/Applications/current.AppImage %U");
++        assert.include(
++          identity.desktopEntry ?? "",
++          "Exec=/xdg/io.github.gerardbalaoro.gcode/open-url %U",
++        );
+         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
 -        assert.include(identity.desktopEntry ?? "", "Name=T3 Code (Beta)");
 +        assert.include(identity.desktopEntry ?? "", "Name=G Code\n");
          assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
@@ -2360,7 +2367,7 @@ index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f
          );
          assert.equal(
            copyFileSyncMock.mock.calls.length,
-@@ -193,8 +194,8 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -198,8 +202,8 @@ describe("DesktopPreReadyPlatform", () => {
      ({ relaunchedByUpdater, restored }) => {
        vi.stubEnv("VITE_DEV_SERVER_URL", "");
        getSwitchValueMock.mockReturnValue("");
@@ -2371,7 +2378,7 @@ index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f
        readFileSyncMock.mockImplementation((path: string) => files.get(path) ?? "{}");
        writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
          files.set(path, String(contents));
-@@ -208,7 +209,7 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -213,7 +217,7 @@ describe("DesktopPreReadyPlatform", () => {
                Layer.provide(
                  DesktopConfig.layerTest({
                    XDG_DATA_HOME: "/xdg",
@@ -2380,7 +2387,7 @@ index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f
                    APPIMAGE_SILENT_INSTALL: relaunchedByUpdater,
                  }),
                ),
-@@ -217,10 +218,10 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -222,13 +226,17 @@ describe("DesktopPreReadyPlatform", () => {
            assert.deepEqual(
              symlinkSyncMock.mock.calls,
              restored
@@ -2388,12 +2395,18 @@ index 45887a928abb7f89b3c8f3c1425f814845658b27..4ee9ee59cbe051758048eda8b75f9d1f
 +              ? [["G-Code-x86_64.AppImage", "/Applications/G-Code-0.1.8-x86_64.AppImage"]]
                : [],
            );
--          assert.include(files.get(entryPath), "Exec=/Applications/T3-Code-x86_64.AppImage %U");
++<<<<<<< ours
+           assert.include(
+             files.get("/xdg/com.t3tools.T3Code/open-url"),
+             "app='/Applications/T3-Code-x86_64.AppImage'",
+           );
++=======
 +          assert.include(files.get(entryPath), "Exec=/Applications/G-Code-x86_64.AppImage %U");
++>>>>>>> theirs
          }),
        ).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())));
      },
-@@ -239,15 +240,15 @@ describe("DesktopPreReadyPlatform", () => {
+@@ -247,15 +255,15 @@ describe("DesktopPreReadyPlatform", () => {
                DesktopConfig.layerTest({
                  XDG_DATA_HOME: "/xdg",
                  APPIMAGE: "/Applications/current.AppImage",
@@ -38880,10 +38893,10 @@ index d32a17bc177c0ca546ea7e229aac311d608115d8..c331501fbee6fcd4bba89a4fdbf02643
    }
    if (props.icon === "computer") {
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index 49dd220c41e6311ece0ed2323b40daec9bd7d773..c318672c8d4980ddd47392ef28b240c3cf014b09 100644
+index ed7b961728f1462e7ba86ada854864fb37fee5c0..4194821e9e28f771c5d9cb581f45593df59138bf 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -9565,7 +9565,6 @@
+@@ -9566,7 +9566,6 @@
    "10de548c96c85de5": "Eingabetaste",
    "06cd6b2977eca575": "Gilt für das Eingabefeld, wenn eine Hardware-Tastatur verbunden ist.",
    "2d305326dda2e5da": "Systemstandard",
@@ -38891,7 +38904,7 @@ index 49dd220c41e6311ece0ed2323b40daec9bd7d773..c318672c8d4980ddd47392ef28b240c3
    "594e7e2af13a8e52": "Smartphones zeigen die ersten vier aktivierten Bereiche; Android-Tablet-Leisten zeigen alle aktivierten Bereiche. Übrige Bereiche erscheinen oben in den Einstellungen. Ausgeblendete Bereiche erscheinen nur hier. Einstellungen bleibt immer zuletzt. Auf diesem Gerät gespeichert.",
    "da0dc475b7661db3": "Die Tab-Anpassung wird verfügbar, wenn es sechs Bereiche gibt, einschließlich Einstellungen.",
    "55e1dbf06069a49a": "Tab-Reihenfolge",
-@@ -12859,5 +12858,8 @@
+@@ -12860,5 +12859,8 @@
    "0ee67c40e79362f8": "Arbeitsordner fehlt",
    "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
    "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
@@ -38902,10 +38915,10 @@ index 49dd220c41e6311ece0ed2323b40daec9bd7d773..c318672c8d4980ddd47392ef28b240c3
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 4600cccf88ab21560d5c25c60529836dfcda35ce..7f730a7b15994f378595c78f694473e4e56b7f64 100644
+index e0e93d1b70dbed528fa6bdf425a0d429cc290530..4b4dfb7061b800413517cae3dc57afe204f59130 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -9385,7 +9385,6 @@
+@@ -9386,7 +9386,6 @@
    "10de548c96c85de5": "Return key",
    "06cd6b2977eca575": "Applies to the composer when a hardware keyboard is connected.",
    "2d305326dda2e5da": "System default",
@@ -38913,7 +38926,7 @@ index 4600cccf88ab21560d5c25c60529836dfcda35ce..7f730a7b15994f378595c78f694473e4
    "594e7e2af13a8e52": "Phones show the first four enabled sections; Android tablet rails show all enabled sections. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
    "da0dc475b7661db3": "Tab customization becomes available when there are six sections, including Settings.",
    "55e1dbf06069a49a": "Tab order",
-@@ -12614,5 +12613,8 @@
+@@ -12615,5 +12614,8 @@
    "0ee67c40e79362f8": "Workspace folder missing",
    "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
    "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
@@ -38924,10 +38937,10 @@ index 4600cccf88ab21560d5c25c60529836dfcda35ce..7f730a7b15994f378595c78f694473e4
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index a1475d47005dd2b6b5e9eaef8e8855e4eb1858ca..2ca14df46e3eddd825c2fd3c384e243d25974593 100644
+index 6c1094c3df34ee6bc2c5fb2c56ebc80b200a2e5c..88be807430790b26604e786010a2212ca45389b2 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -9551,7 +9551,6 @@
+@@ -9552,7 +9552,6 @@
    "10de548c96c85de5": "Tecla Retorno",
    "06cd6b2977eca575": "Se aplica al cuadro de mensaje cuando hay un teclado físico conectado.",
    "2d305326dda2e5da": "Del sistema",
@@ -38935,7 +38948,7 @@ index a1475d47005dd2b6b5e9eaef8e8855e4eb1858ca..2ca14df46e3eddd825c2fd3c384e243d
    "594e7e2af13a8e52": "Los teléfonos muestran las cuatro primeras secciones activadas; las barras de las tabletas Android muestran todas las activadas. Las secciones restantes aparecen arriba en Ajustes. Las secciones ocultas solo aparecen aquí. Ajustes siempre queda al final. Se guarda en este dispositivo.",
    "da0dc475b7661db3": "La personalización de pestañas está disponible cuando hay seis secciones, incluida Ajustes.",
    "55e1dbf06069a49a": "Orden de las pestañas",
-@@ -12822,5 +12821,8 @@
+@@ -12823,5 +12822,8 @@
    "0ee67c40e79362f8": "Falta la carpeta de trabajo",
    "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
    "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
@@ -38946,10 +38959,10 @@ index a1475d47005dd2b6b5e9eaef8e8855e4eb1858ca..2ca14df46e3eddd825c2fd3c384e243d
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index 21b7bc45adcfad758de8ee8f96992c4cd2594bb8..77ab387dfeff10dd2d85e98c5f846d72652ceee4 100644
+index 2b4bb9a0ffc21a3a4f93bfad72f6d6cf05de0d2f..3d0a6819fbb01bd14ba4a1ce63a29218e5a65911 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -9592,7 +9592,6 @@
+@@ -9593,7 +9593,6 @@
    "10de548c96c85de5": "Touche Retour",
    "06cd6b2977eca575": "S’applique à la zone de saisie quand un clavier physique est connecté.",
    "2d305326dda2e5da": "Par défaut du système",
@@ -38957,7 +38970,7 @@ index 21b7bc45adcfad758de8ee8f96992c4cd2594bb8..77ab387dfeff10dd2d85e98c5f846d72
    "594e7e2af13a8e52": "Les téléphones affichent les quatre premières sections activées ; les barres latérales des tablettes Android affichent toutes les sections activées. Les sections restantes apparaissent en haut des Paramètres. Les sections masquées n’apparaissent qu’ici. Paramètres reste toujours en dernier. Enregistré sur cet appareil.",
    "da0dc475b7661db3": "La personnalisation des onglets devient disponible à partir de six sections, Paramètres compris.",
    "55e1dbf06069a49a": "Ordre des onglets",
-@@ -12867,5 +12866,8 @@
+@@ -12868,5 +12867,8 @@
    "0ee67c40e79362f8": "Dossier de travail introuvable",
    "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
    "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
@@ -38968,10 +38981,10 @@ index 21b7bc45adcfad758de8ee8f96992c4cd2594bb8..77ab387dfeff10dd2d85e98c5f846d72
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 370a9662fae3461f93289dc6a92682d0b3c4f18d..e7896e0f90f66eb814e8f87a80801f7bf2ef140f 100644
+index 2cd4298a10237a80db521012952f18f569cfbaa7..e673808b6a34ac60a8d1cf0e9a30e99bd96ee8da 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -8939,7 +8939,6 @@
+@@ -8940,7 +8940,6 @@
    "10de548c96c85de5": "Return キー",
    "06cd6b2977eca575": "ハードウェアキーボードが接続されているときの入力欄に適用されます。",
    "2d305326dda2e5da": "システムのデフォルト",
@@ -38979,7 +38992,7 @@ index 370a9662fae3461f93289dc6a92682d0b3c4f18d..e7896e0f90f66eb814e8f87a80801f7b
    "594e7e2af13a8e52": "スマートフォンでは有効なセクションの最初の 4 つが表示され、Android タブレットのレールでは有効なセクションがすべて表示されます。残りのセクションは設定の上部に表示されます。非表示のセクションはここにのみ表示されます。設定は常に最後になります。このデバイスに保存されます。",
    "da0dc475b7661db3": "設定を含めてセクションが 6 つになると、タブをカスタマイズできるようになります。",
    "55e1dbf06069a49a": "タブの順序",
-@@ -12100,5 +12099,8 @@
+@@ -12101,5 +12100,8 @@
    "0ee67c40e79362f8": "作業フォルダーが見つかりません",
    "2df76011417604dd": "このスレッドは空のフォルダーで続きます。会話履歴はここに残ります。",
    "9ed416604a3e6a5f": "会話履歴はスレッドに残ります。ファイルは現在のフォルダーに残ります。",
@@ -38990,10 +39003,10 @@ index 370a9662fae3461f93289dc6a92682d0b3c4f18d..e7896e0f90f66eb814e8f87a80801f7b
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index d976a80ccea75ed074282dc22266d1f5425f7d3d..a924ee4154b548db381017d0f84b9bd5499c19c9 100644
+index 75b7134fce773831acae305c536cc88c3fa55a0a..90d32489241395668e56d06addb6f17eff9ed34a 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -8875,7 +8875,6 @@
+@@ -8876,7 +8876,6 @@
    "10de548c96c85de5": "Return 키",
    "06cd6b2977eca575": "하드웨어 키보드가 연결되었을 때 입력창에 적용됩니다.",
    "2d305326dda2e5da": "시스템 기본값",
@@ -39001,7 +39014,7 @@ index d976a80ccea75ed074282dc22266d1f5425f7d3d..a924ee4154b548db381017d0f84b9bd5
    "594e7e2af13a8e52": "휴대폰에는 사용하도록 설정된 처음 네 섹션이 표시되고, Android 태블릿 레일에는 사용하도록 설정된 모든 섹션이 표시됩니다. 나머지 섹션은 설정 상단에 표시됩니다. 숨긴 섹션은 여기에만 표시됩니다. 설정은 항상 마지막에 있습니다. 이 기기에 저장됩니다.",
    "da0dc475b7661db3": "설정을 포함해 섹션이 여섯 개가 되면 탭을 사용자 지정할 수 있습니다.",
    "55e1dbf06069a49a": "탭 순서",
-@@ -12014,5 +12013,8 @@
+@@ -12015,5 +12014,8 @@
    "0ee67c40e79362f8": "작업 폴더를 찾을 수 없음",
    "2df76011417604dd": "이 대화는 빈 폴더에서 계속됩니다. 대화 기록은 여기에 남습니다.",
    "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
@@ -39012,10 +39025,10 @@ index d976a80ccea75ed074282dc22266d1f5425f7d3d..a924ee4154b548db381017d0f84b9bd5
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/pl.json b/apps/mobile/src/i18n/translations/pl.json
-index cdc23d7de74e1439e480e414e404c68226c8f1d3..9c910ed8661e7d945a62605733b4c568136ebd7b 100644
+index b658c2d52a37871211065b760f843a119de42ce0..7cf6624520d767f910e31e3dd12553a61e39efff 100644
 --- a/apps/mobile/src/i18n/translations/pl.json
 +++ b/apps/mobile/src/i18n/translations/pl.json
-@@ -10511,7 +10511,6 @@
+@@ -10512,7 +10512,6 @@
    "10de548c96c85de5": "Klawisz Enter",
    "06cd6b2977eca575": "Dotyczy kompozytora, gdy podłączona jest klawiatura sprzętowa.",
    "2d305326dda2e5da": "Domyślne systemowe",
@@ -39023,7 +39036,7 @@ index cdc23d7de74e1439e480e414e404c68226c8f1d3..9c910ed8661e7d945a62605733b4c568
    "594e7e2af13a8e52": "Telefony pokazują pierwsze cztery włączone sekcje; paski tabletów Android pokazują wszystkie włączone sekcje. Pozostałe sekcje pojawiają się na górze Ustawień. Ukryte sekcje pojawiają się tylko tutaj. Ustawienia zawsze są na końcu. Zapisane na tym urządzeniu.",
    "da0dc475b7661db3": "Dostosowywanie kart staje się dostępne, gdy jest sześć sekcji, łącznie z Ustawieniami.",
    "55e1dbf06069a49a": "Kolejność kart",
-@@ -13858,5 +13857,8 @@
+@@ -13859,5 +13858,8 @@
    "0ee67c40e79362f8": "Brak folderu roboczego",
    "2df76011417604dd": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
    "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
@@ -39034,10 +39047,10 @@ index cdc23d7de74e1439e480e414e404c68226c8f1d3..9c910ed8661e7d945a62605733b4c568
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 5b61830484fd23e607d080fdf362a117f97aa198..2d122b046cc6eaea997cfc46933fc0ba35ab08de 100644
+index 475bce33762ebcf2be0d10e6faacdabad016a3ed..f8fa85be0c764b189e6c026677b6712595657ad3 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -9549,7 +9549,6 @@
+@@ -9550,7 +9550,6 @@
    "10de548c96c85de5": "Tecla Return",
    "06cd6b2977eca575": "Vale para o editor de mensagens quando um teclado físico está conectado.",
    "2d305326dda2e5da": "Padrão do sistema",
@@ -39045,7 +39058,7 @@ index 5b61830484fd23e607d080fdf362a117f97aa198..2d122b046cc6eaea997cfc46933fc0ba
    "594e7e2af13a8e52": "Os celulares mostram as quatro primeiras seções ativadas; as barras laterais dos tablets Android mostram todas as seções ativadas. As seções restantes aparecem no topo de Configurações. As seções ocultas aparecem só aqui. Configurações sempre fica por último. Salvo neste dispositivo.",
    "da0dc475b7661db3": "A personalização das abas fica disponível quando há seis seções, incluindo Configurações.",
    "55e1dbf06069a49a": "Ordem das abas",
-@@ -12814,5 +12813,8 @@
+@@ -12815,5 +12814,8 @@
    "0ee67c40e79362f8": "Pasta de trabalho ausente",
    "2df76011417604dd": "Esta conversa continuará em uma pasta vazia. O histórico permanece aqui.",
    "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
@@ -39056,10 +39069,10 @@ index 5b61830484fd23e607d080fdf362a117f97aa198..2d122b046cc6eaea997cfc46933fc0ba
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index 71d678a0eb19fb9a92edcd322595acab073246a6..31041ac69d814eed72a3d355bf671b16d6c9859b 100644
+index 565a1066b2705946ba43ffccf06548c22954fbb2..743e44ecd532f9df672cbfa3b14c5153c173a04b 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -10242,7 +10242,6 @@
+@@ -10243,7 +10243,6 @@
    "10de548c96c85de5": "Клавиша Return",
    "06cd6b2977eca575": "Применяется к полю ввода, когда подключена аппаратная клавиатура.",
    "2d305326dda2e5da": "Как в системе",
@@ -39067,7 +39080,7 @@ index 71d678a0eb19fb9a92edcd322595acab073246a6..31041ac69d814eed72a3d355bf671b16
    "594e7e2af13a8e52": "На телефонах отображаются первые четыре включённых раздела; на боковой панели планшетов Android — все включённые. Остальные разделы появляются вверху настроек. Скрытые разделы видны только здесь. Настройки всегда остаются последними. Сохраняется на этом устройстве.",
    "da0dc475b7661db3": "Настройка вкладок станет доступна, когда разделов будет шесть, включая настройки.",
    "55e1dbf06069a49a": "Порядок вкладок",
-@@ -13626,5 +13625,8 @@
+@@ -13627,5 +13626,8 @@
    "0ee67c40e79362f8": "Рабочая папка недоступна",
    "2df76011417604dd": "Эта ветка продолжится в пустой папке. История разговора сохранится здесь.",
    "9ed416604a3e6a5f": "История разговора сохранится в ветке. Файлы останутся в текущей папке.",
@@ -39078,10 +39091,10 @@ index 71d678a0eb19fb9a92edcd322595acab073246a6..31041ac69d814eed72a3d355bf671b16
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index 7c2f3a5433fce7b612a1cc25130b19db61d58dd2..191713ada3eea85422bf5c643c4b71d33591986d 100644
+index 62595e7f00346cbe776c6bc643d7a73bd78d8f4b..da71d8767e82f43c0b6aa35ca48421a192c8f93c 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -9465,7 +9465,6 @@
+@@ -9466,7 +9466,6 @@
    "10de548c96c85de5": "Returtangent",
    "06cd6b2977eca575": "Gäller inmatningsfältet när ett fysiskt tangentbord är anslutet.",
    "2d305326dda2e5da": "Systemstandard",
@@ -39089,7 +39102,7 @@ index 7c2f3a5433fce7b612a1cc25130b19db61d58dd2..191713ada3eea85422bf5c643c4b71d3
    "594e7e2af13a8e52": "Telefoner visar de fyra första aktiverade avsnitten; Android-surfplattors sidolist visar alla aktiverade avsnitt. Återstående avsnitt visas överst i Inställningar. Dolda avsnitt visas bara här. Inställningar ligger alltid sist. Sparas på den här enheten.",
    "da0dc475b7661db3": "Anpassning av flikar blir tillgänglig när det finns sex avsnitt, inklusive Inställningar.",
    "55e1dbf06069a49a": "Flikordning",
-@@ -12687,5 +12686,8 @@
+@@ -12688,5 +12687,8 @@
    "0ee67c40e79362f8": "Arbetsmappen saknas",
    "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
    "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
@@ -39100,10 +39113,10 @@ index 7c2f3a5433fce7b612a1cc25130b19db61d58dd2..191713ada3eea85422bf5c643c4b71d3
 +  "2b6d55a3c7a4bd5d": "T3 Code legal documents"
  }
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 4bef677f27afe9250a8d380fdb38441ff7e30c32..a357c4800ca4e7bd024257d304b7607350e898ca 100644
+index 9b2a34d2d82160964554c5629a17d5eab7b23406..fcfcfec16306ad1b0ca0b6da6a63a867a08b2f21 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -8647,7 +8647,6 @@
+@@ -8648,7 +8648,6 @@
    "10de548c96c85de5": "Return 键",
    "06cd6b2977eca575": "连接硬件键盘时应用于输入框。",
    "2d305326dda2e5da": "系统默认",
@@ -39111,7 +39124,7 @@ index 4bef677f27afe9250a8d380fdb38441ff7e30c32..a357c4800ca4e7bd024257d304b76073
    "594e7e2af13a8e52": "手机显示前四个已启用的分区；Android 平板侧栏显示所有已启用的分区。其余分区显示在“设置”顶部。隐藏的分区只显示在这里。“设置”始终排在最后。保存在此设备上。",
    "da0dc475b7661db3": "当有六个分区（包括“设置”）时，即可自定义标签栏。",
    "55e1dbf06069a49a": "标签顺序",
-@@ -11726,5 +11725,8 @@
+@@ -11727,5 +11726,8 @@
    "0ee67c40e79362f8": "找不到工作区文件夹",
    "2df76011417604dd": "此对话将在空文件夹中继续，对话记录会保留在这里。",
    "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
@@ -82512,10 +82525,10 @@ index 5a2de9a55f05236223563cd6a4e4e1ffdb6cd7a4..bd2f7e145d89fb20780f0f50e1f39708
              : m(msg("The relay client is still unavailable after installation.")),
        });
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index 74b28ba7871f7d44acea06ad64cfb4fab305a421..c6502318be0094a7cfd6baf792210df701297eca 100644
+index 428c8d0963f1a1cbe702e67fc4004d71fe5443cb..ccabddee4f29648033e6ba1837526501900b5f49 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
-@@ -3216,7 +3216,7 @@ export default function ChatView(props: ChatViewProps) {
+@@ -3211,7 +3211,7 @@ export default function ChatView(props: ChatViewProps) {
          : serverConfig === null
            ? gt`Side chats are not ready yet. Try again in a moment.`
            : serverConfig.environment.capabilities.sideChats !== true
@@ -82525,10 +82538,10 @@ index 74b28ba7871f7d44acea06ad64cfb4fab305a421..c6502318be0094a7cfd6baf792210df7
                ? gt`Side chats start after the first message.`
                : sideChat.available &&
 diff --git a/apps/web/src/components/CommandPalette.tsx b/apps/web/src/components/CommandPalette.tsx
-index bac6531d468d220fa1de9d9a508b782ccba44d5a..aeabf08fab24b335a05ee6754eadbf626beaa9db 100644
+index 135ae7ab4483a2717b9de06f80e5dace9313d879..e115d40f4c28ec1d4dba7c0a7194a42b95a3f9a3 100644
 --- a/apps/web/src/components/CommandPalette.tsx
 +++ b/apps/web/src/components/CommandPalette.tsx
-@@ -1523,7 +1523,7 @@ function OpenCommandPaletteDialog(props: {
+@@ -1524,7 +1524,7 @@ function OpenCommandPaletteDialog(props: {
        value: "action:triage",
        searchTerms: ["triage", "bug", "issue", "report", "broken", "debug", "help", "support"],
        title: gt`Triage an issue`,
@@ -82537,7 +82550,7 @@ index bac6531d468d220fa1de9d9a508b782ccba44d5a..aeabf08fab24b335a05ee6754eadbf62
        icon: <BugIcon className={ITEM_ICON_CLASS} />,
        run: () => startTriage(triageEnvironmentId),
      });
-@@ -1863,7 +1863,7 @@ function OpenCommandPaletteDialog(props: {
+@@ -1864,7 +1864,7 @@ function OpenCommandPaletteDialog(props: {
        "openclaw",
        "hermes",
      ],
@@ -82685,7 +82698,7 @@ index e9cc319b4b99a61480878f718d08f0ef1413050a..996ef86156eb0174437d158c85a5a5fd
                </T>
              </p>
 diff --git a/apps/web/src/components/chat/TimelineToolActivityIcon.tsx b/apps/web/src/components/chat/TimelineToolActivityIcon.tsx
-index 26728be44497caa5a09fc530e8c49a943e3a4cc2..dd08ca88f172ad8862d0c93c971eb3f0321eb243 100644
+index 2e9977a10aa6199cbda9341f6de2984b2997dbda..44caeabdbe26b6e534dfcae1a82359567658ae86 100644
 --- a/apps/web/src/components/chat/TimelineToolActivityIcon.tsx
 +++ b/apps/web/src/components/chat/TimelineToolActivityIcon.tsx
 @@ -3,7 +3,7 @@ import { type ToolActivityIcon } from "@t3tools/contracts";
@@ -82697,7 +82710,7 @@ index 26728be44497caa5a09fc530e8c49a943e3a4cc2..dd08ca88f172ad8862d0c93c971eb3f0
  import {
    BotIcon,
    BrainIcon,
-@@ -245,7 +245,7 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
+@@ -246,7 +246,7 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
      case "device":
        return <SmartphoneIcon className={className} aria-hidden />;
      case "t3-code":
@@ -83714,10 +83727,10 @@ index c21e197cdc67a962fa9551a18349da5d41bdddc9..167a54f73b2d70157a595cb1b7094d5a
        );
      }
 diff --git a/apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx b/apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx
-index 5f45a357cd2b9daa5ca987eb905e0988b7aeb44e..d4b5b13d5d5aa2471cd2515cceedf5dccad6c44a 100644
+index 96784f20f96125a51a8bd1f0cbeff850b67bb8e9..8f12e3994a96d65d0570481b7aa3db37095afdfa 100644
 --- a/apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx
 +++ b/apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx
-@@ -180,7 +180,7 @@ function kindExplanation(gt: GT, kind: HostPressureKind, pressure: HostPressure
+@@ -181,7 +181,7 @@ function kindExplanation(gt: GT, kind: HostPressureKind, pressure: HostPressure
      case "disk":
        return pressure === null || pressure.diskFreeBytes === null
          ? gt`Agents fail once the disk is full. Remove worktrees you no longer need.`
