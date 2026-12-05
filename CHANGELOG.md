@@ -1,5 +1,35 @@
 # G Code Changelog
 
+## 0.3.0
+
+#### Unify G Code State and Settings Under `~/.t3/gcode/`
+
+G Code now mirrors `~/.t3/` under `~/.t3/gcode/` for its runtimes, macOS desktop credentials, and settings overrides (`desktop-settings.json`, `client-settings.json`, and `settings.json`). Settings readers deep-merge G Code overrides on top of stock T3 Code settings, and writers keep fork-owned and overridden keys in `~/.t3/gcode/` so stock T3 Code settings stay clean.
+
+#### G Code Downloads and Updates
+
+G Code now downloads installers and updates from the `gerardsoftware/gcode` repository.
+
+#### Regenerate App Icons from Layer Sources
+
+Regenerated the development, nightly, and production raster icons directly from each `app-icon.icon` project's SVG layers, removing residual `T3` ghosting from the blueprint icons and syncing the web public icon copies.
+
+#### Based on T3 Code v0.1.14-nightly.20261205.5748
+
+- Reduce UI re-renders while streaming responses, switching threads, and typing, and bound server history/workflow reads so busy agents and terminals stay responsive.
+- Open Linux AppImage deep links reliably from `no_new_privs` processes and remove closed terminals from the right panel even when hidden behind another tab.
+- Improve preview reliability across Markdown, spreadsheets, notebooks, Word, PowerPoint, EPUB, and disk images.
+- Fix Antigravity mid-reply steering order, shell exit-status reporting, and quoted slash command handling in handoff history.
+- Keep composer review comments, `@` project matching, popovers, and mobile thread list scrolling working cleanly across edge cases.
+
+- Hide unused navigation entries on each device and revisit recent thread searches.
+- Add images to a chat draft directly from their previews.
+- Stop an agent without waiting for queued messages to reach the provider, then review the changes from the stopped turn.
+- Keep unsent pull request comments and prevent review drafts in one tab from overwriting saves in another.
+- Undo editor changes without overwriting an agent's edits on disk.
+
+[Full T3 Code release notes](https://github.com/pingdotgg/t3code/releases/tag/v0.1.14-nightly.20261205.5748)
+
 ## 0.2.22
 
 #### Identify G Code in the Repository
