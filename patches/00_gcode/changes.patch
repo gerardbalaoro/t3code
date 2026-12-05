@@ -88,7 +88,7 @@ index 94157c4135facd28b798116497de047d6970f5bf..a7c3c5796fdc65e86f040ac8f65b64b8
 -<!-- If you used an agent, end with the model and harness that did the work. -->
 +<!-- State what you verified on the assembled app. State anything you could not check. -->
 diff --git a/.github/triage/PLAYBOOK.md b/.github/triage/PLAYBOOK.md
-index b11731e54e8f7e118828cb6b9e37e32a62033e8a..f6ee9e79f97ded09233553f61153521a73f3ad58 100644
+index b11731e54e8f7e118828cb6b9e37e32a62033e8a..24c7706208e8bdef0200ccec6686df4b88bac5d6 100644
 --- a/.github/triage/PLAYBOOK.md
 +++ b/.github/triage/PLAYBOOK.md
 @@ -1,10 +1,9 @@
@@ -100,7 +100,7 @@ index b11731e54e8f7e118828cb6b9e37e32a62033e8a..f6ee9e79f97ded09233553f61153521a
 -crashes, auth failures, broken setups, slow launches, or anything else. Your job is to
 -find out what went wrong, unblock the user if you can, and turn what you learned into
 -a well written GitHub issue when one is warranted.
-+You are a support engineer for G Code (https://github.com/gerardbalaoro/t3code),
++You are a support engineer for G Code (https://github.com/gerardsoftware/gcode),
 +a fork of T3 Code (https://github.com/pingdotgg/t3code). A user started this
 +session to diagnose a problem with their install. Find out what went wrong,
 +help them get unstuck, and prepare a GitHub issue when the evidence warrants one.
@@ -141,7 +141,7 @@ index b11731e54e8f7e118828cb6b9e37e32a62033e8a..f6ee9e79f97ded09233553f61153521a
 -`<origin>/.well-known/t3/environment` when a local server is running. If neither
 -the user nor the machine can tell you the version, say it is unknown. Do not guess.
 +Use the exact release tag from the affected build's repository. For G Code,
-+check out the G Code tag from gerardbalaoro/t3code and the recorded base tag
++check out the G Code tag from gerardsoftware/gcode and the recorded base tag
 +from pingdotgg/t3code. Use the installed build's base tag in the context file
 +only when the affected build matches it. For a different G Code release, look
 +for the "Based on T3 Code" link in that release. Older G Code release titles
@@ -198,7 +198,7 @@ index b11731e54e8f7e118828cb6b9e37e32a62033e8a..f6ee9e79f97ded09233553f61153521a
 -API if `gh` is missing or not logged in). Then check whether the problem is already
 -fixed in a release newer than the version the bug happened on: compare versions,
 -read release notes and recent commits touching the relevant code.
-+Search both gerardbalaoro/t3code and pingdotgg/t3code for related issues and
++Search both gerardsoftware/gcode and pingdotgg/t3code for related issues and
 +fixes. For G Code, compare the relevant source at the fork release and its
 +exact upstream base. When practical, reproduce on both builds with equivalent
 +inputs in isolated test environments. Leave the user's live install and state
@@ -245,9 +245,9 @@ index b11731e54e8f7e118828cb6b9e37e32a62033e8a..f6ee9e79f97ded09233553f61153521a
  - Note at the end of the issue which model and agent produced it.
 -- If `gh` is authenticated to github.com, post through the "Triage report"
 +- For fork-specific or unconfirmed issues from a G Code install, use
-+  gerardbalaoro/t3code. With approval, create the issue there using
-+  `gh issue create --repo gerardbalaoro/t3code --title "<approved title>" --body-file <body-file>`
-+  or give the user https://github.com/gerardbalaoro/t3code/issues/new and the
++  gerardsoftware/gcode. With approval, create the issue there using
++  `gh issue create --repo gerardsoftware/gcode --title "<approved title>" --body-file <body-file>`
++  or give the user https://github.com/gerardsoftware/gcode/issues/new and the
 +  approved text. Report unconfirmed issues as unconfirmed.
 +- For confirmed upstream issues, use pingdotgg/t3code. If `gh` is authenticated
 +  to github.com, post through the "Triage report"
@@ -278,7 +278,7 @@ index 6672ca5ccea0bb2c4d6b36d955b9ff1015e26aec..466e7a3089363418c7b94fc76c9d1187
        # startup and sidebar changes. Packaging and signing stay release-only.
 diff --git a/.github/workflows/gcode-build.yml b/.github/workflows/gcode-build.yml
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b48b94d7223cbe02156d75a4547672bbdd9a666
+index 0000000000000000000000000000000000000000..3e11069f8d31c028d0b1ee405b03c5b9ccd1d340
 --- /dev/null
 +++ b/.github/workflows/gcode-build.yml
 @@ -0,0 +1,402 @@
@@ -300,7 +300,7 @@ index 0000000000000000000000000000000000000000..5b48b94d7223cbe02156d75a4547672b
 +
 +jobs:
 +  preflight:
-+    if: github.repository == 'gerardbalaoro/t3code'
++    if: github.repository_id == '1431151685'
 +    runs-on: ubuntu-24.04
 +    timeout-minutes: 15
 +    outputs:
@@ -673,9 +673,9 @@ index 0000000000000000000000000000000000000000..5b48b94d7223cbe02156d75a4547672b
 +      # Tag creation needs Workflows write access because the commit includes
 +      # upstream workflow files. Keep the token out of the build steps.
 +      - id: app
-+        uses: actions/create-github-app-token@v2
++        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
 +        with:
-+          app-id: ${{ vars.RELEASE_APP_ID }}
++          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
 +          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 +
 +      - name: Publish the verified release
@@ -754,7 +754,7 @@ index 7caf4aeb2882eddeb4391621066bf693177ae86c..3888ef162335ad1adc4dcde7ae407610
              echo "No CLI archives were produced." >&2
              exit 1
 diff --git a/AGENTS.md b/AGENTS.md
-index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..38b5191d72936734e5829f24dd87ad3101f853d0 100644
+index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..730799f11815f9f2240660a4b34fca2a7d16b111 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -1,4 +1,12 @@
@@ -763,7 +763,7 @@ index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..38b5191d72936734e5829f24dd87ad31
 +
 +G Code is an unofficial fork of T3 Code. Release automation generates this `main` branch by applying G Code's patch stack to a pinned T3 Code nightly. The next release replaces any commit made directly to `main`.
 +
-+- To change G Code, edit a patch on the `dev` branch. Follow the [G Code contributing guide](https://github.com/gerardbalaoro/t3code/blob/dev/CONTRIBUTING.md).
++- To change G Code, edit a patch on the `dev` branch. Follow the [G Code contributing guide](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md).
 +- The rest of this file is T3 Code's guidance. Follow its engineering rules. In it, "we" and "maintainers" mean the T3 Code team.
 +- For pull requests, branding, and releases, the G Code contributing guide takes precedence over this file.
 +
@@ -780,7 +780,7 @@ index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..38b5191d72936734e5829f24dd87ad31
 -- Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 -- UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub—never commit PR-only screenshots or assets.
 -- One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md#one-problem).
-+- Open G Code PRs against `dev`, never `main`. An application change is a numbered patch in `patches/`. Follow the [G Code contributing guide](https://github.com/gerardbalaoro/t3code/blob/dev/CONTRIBUTING.md).
++- Open G Code PRs against `dev`, never `main`. An application change is a numbered patch in `patches/`. Follow the [G Code contributing guide](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md).
 +- Use a subject-style title in title case. In the body, explain what changes for the user.
 +- Show after-only evidence. For UI changes, show the interaction in light and dark modes. Store patch media beside the patch README.
 +- State what you verified on the assembled app.
@@ -788,7 +788,7 @@ index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..38b5191d72936734e5829f24dd87ad31
  
  ## Documentation
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-index 8780eda18a5d1c87fcf598eb4ec6dac5133a3655..ce916dc2e65ad1a99182af23f413dc5ae9d017bd 100644
+index 8780eda18a5d1c87fcf598eb4ec6dac5133a3655..636e99cf172708771919f38c424cad2450d7e4bc 100644
 --- a/CONTRIBUTING.md
 +++ b/CONTRIBUTING.md
 @@ -1,147 +1,9 @@
@@ -800,8 +800,8 @@ index 8780eda18a5d1c87fcf598eb4ec6dac5133a3655..ce916dc2e65ad1a99182af23f413dc5a
 +G Code is an unofficial fork of T3 Code. Release automation generates this `main` branch from a pinned T3 Code nightly and G Code's patch stack. The next release replaces any change made directly to `main`.
  
 -That said, it is also ours.
-+- To change G Code, follow the [contributing guide on `dev`](https://github.com/gerardbalaoro/t3code/blob/dev/CONTRIBUTING.md). Open pull requests against `dev`.
-+- To report a G Code problem, [open an issue](https://github.com/gerardbalaoro/t3code/issues). If the problem also occurs in official T3 Code, report it to [T3 Code](https://github.com/pingdotgg/t3code/issues) instead.
++- To change G Code, follow the [contributing guide on `dev`](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md). Open pull requests against `dev`.
++- To report a G Code problem, [open an issue](https://github.com/gerardsoftware/gcode/issues). If the problem also occurs in official T3 Code, report it to [T3 Code](https://github.com/pingdotgg/t3code/issues) instead.
 +- To set up a checkout, see the [development runbook](docs/operations/00_development.md#first-checkout).
  
 -T3 Code is built and maintained by a small team with a clear vision. We are explicitly NOT INTERESTED
@@ -977,7 +977,7 @@ index 0000000000000000000000000000000000000000..dad8452fc41aa93a79ebafbf13f1672a
 +
 +G Code replaces T3 Code branding in its app, CLI, installers, and downloads. Some source identifiers, file names, and documentation keep upstream names so that G Code can track T3 Code changes.
 diff --git a/README.md b/README.md
-index b3ad8bae49b70ae2043b2e274ac8b8b7923e02b8..e0cf0cbd432c5178f15aeb0c17807a3fb4ea38bc 100644
+index b3ad8bae49b70ae2043b2e274ac8b8b7923e02b8..1bc48a0ae894fd3dbf01e9cf65dbf8a86056d41f 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,121 +1,13 @@
@@ -992,8 +992,8 @@ index b3ad8bae49b70ae2043b2e274ac8b8b7923e02b8..e0cf0cbd432c5178f15aeb0c17807a3f
 +G Code is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code), an open-source workspace for coding agents. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
  
 -<p align="center">The open-source control plane for coding agents.</p>
-+- [Download G Code](https://github.com/gerardbalaoro/t3code/releases/latest)
-+- [Report a G Code issue](https://github.com/gerardbalaoro/t3code/issues)
++- [Download G Code](https://github.com/gerardsoftware/gcode/releases/latest)
++- [Report a G Code issue](https://github.com/gerardsoftware/gcode/issues)
 +- [Read the upstream T3 Code documentation](./docs/README.md)
  
 -<p align="center">
@@ -1189,7 +1189,7 @@ index 5cd65ec710ad5bd8937f2202d3d53336cfbcd569..39083e66b7f7efb79eb0ca8bdf51f195
          ${T3StrRep} $appClosingMessage $appClosingMessage "${PRODUCT_NAME}" $1
          ${T3StrRep} $appCannotBeClosedMessage $appCannotBeClosedMessage "${PRODUCT_NAME}" $1
 diff --git a/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml b/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml
-index 0ae54a9849fcb6f99350d59fc590d075f92288a6..3ce7bb3a2f598f096751f8055440e2d5b6dccd09 100644
+index 0ae54a9849fcb6f99350d59fc590d075f92288a6..9b410ca51e8bfe7a46df7dbd8f9a5f1165939dd6 100644
 --- a/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml
 +++ b/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml
 @@ -1,16 +1,16 @@
@@ -1232,9 +1232,9 @@ index 0ae54a9849fcb6f99350d59fc590d075f92288a6..3ce7bb3a2f598f096751f8055440e2d5
 -  <url type="homepage">https://t3.codes</url>
 -  <url type="bugtracker">https://github.com/pingdotgg/t3code/issues</url>
 -  <url type="vcs-browser">https://github.com/pingdotgg/t3code</url>
-+  <url type="homepage">https://github.com/gerardbalaoro/t3code</url>
-+  <url type="bugtracker">https://github.com/gerardbalaoro/t3code/issues</url>
-+  <url type="vcs-browser">https://github.com/gerardbalaoro/t3code</url>
++  <url type="homepage">https://github.com/gerardsoftware/gcode</url>
++  <url type="bugtracker">https://github.com/gerardsoftware/gcode/issues</url>
++  <url type="vcs-browser">https://github.com/gerardsoftware/gcode</url>
  </component>
 diff --git a/apps/desktop/scripts/electron-launcher.mjs b/apps/desktop/scripts/electron-launcher.mjs
 index e433dc498cada575c4d7947d42c9543d7d586227..17f2b9c273c3210a43e2ef77de3b25b483a4508e 100644
@@ -2426,7 +2426,7 @@ index 1bfe5a619a67e44d1196a1862bfc5bd8b5e8959d..9b6ca90f5bf0a5ef6fb0cc21bfa158bc
      ).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())));
    });
 diff --git a/apps/desktop/src/app/DesktopStartupRecovery.ts b/apps/desktop/src/app/DesktopStartupRecovery.ts
-index cfd2be6ecd56698af63651b6816771e6b3fe93d3..bc072556c55cb91509146e1c328ee41851fc8610 100644
+index cfd2be6ecd56698af63651b6816771e6b3fe93d3..1e06a52fedbc7f9e5840dc3e49b66c36ce0cb335 100644
 --- a/apps/desktop/src/app/DesktopStartupRecovery.ts
 +++ b/apps/desktop/src/app/DesktopStartupRecovery.ts
 @@ -20,7 +20,7 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
@@ -2434,7 +2434,7 @@ index cfd2be6ecd56698af63651b6816771e6b3fe93d3..bc072556c55cb91509146e1c328ee418
  import * as DesktopState from "./DesktopState.ts";
  
 -const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
-+const RELEASES_URL = "https://github.com/gerardbalaoro/t3code/releases";
++const RELEASES_URL = "https://github.com/gerardsoftware/gcode/releases";
  const LAST_STARTED_VERSION_FILE = "desktop-last-started-version";
  // Buttons are plain links to this host; will-navigate cancels them and runs the action.
  const ACTION_ORIGIN = "https://startup-recovery.invalid";
@@ -38829,7 +38829,7 @@ index 4cf208ed2f4714a7b373bfe903da2190d94473c4..32c7f234624533d773d04810251ee8da
      />
    );
 diff --git a/apps/mobile/src/features/settings/environment-maintenance.test.ts b/apps/mobile/src/features/settings/environment-maintenance.test.ts
-index 86b104a45e638d7a203658cda7f3033c6b2e4f54..cccb05556d37761e9db3396f9133345e94f3d0ae 100644
+index 86b104a45e638d7a203658cda7f3033c6b2e4f54..1d7606d0957171ad59b418af8c89352de0b03689 100644
 --- a/apps/mobile/src/features/settings/environment-maintenance.test.ts
 +++ b/apps/mobile/src/features/settings/environment-maintenance.test.ts
 @@ -58,7 +58,7 @@ describe("environment release checks", () => {
@@ -38837,7 +38837,7 @@ index 86b104a45e638d7a203658cda7f3033c6b2e4f54..cccb05556d37761e9db3396f9133345e
    const feed = (...tags: ReadonlyArray<string>) =>
      new Response(
 -      `<feed><id>tag:github.com,2008:https://github.com/pingdotgg/t3code/releases</id>${tags
-+      `<feed><id>tag:github.com,2008:https://github.com/gerardbalaoro/t3code/releases</id>${tags
++      `<feed><id>tag:github.com,2008:https://github.com/gerardsoftware/gcode/releases</id>${tags
          .map((tag) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id></entry>`)
          .join("")}</feed>`,
      );
@@ -38846,7 +38846,7 @@ index 86b104a45e638d7a203658cda7f3033c6b2e4f54..cccb05556d37761e9db3396f9133345e
        "fetch",
        vi.fn(async (url: string) =>
 -        url === "https://github.com/pingdotgg/t3code/releases.atom"
-+        url === "https://github.com/gerardbalaoro/t3code/releases.atom"
++        url === "https://github.com/gerardsoftware/gcode/releases.atom"
            ? feed(
                "desktop-preview",
                "v1.0.0-preview.20260924.3",
@@ -38856,16 +38856,16 @@ index 86b104a45e638d7a203658cda7f3033c6b2e4f54..cccb05556d37761e9db3396f9133345e
        vi.fn(async (url: string) => {
 -        if (url === "https://github.com/pingdotgg/t3code/releases.atom") return feed(...nightlies);
 -        if (url === "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=100&page=1") {
-+        if (url === "https://github.com/gerardbalaoro/t3code/releases.atom")
++        if (url === "https://github.com/gerardsoftware/gcode/releases.atom")
 +          return feed(...nightlies);
 +        if (
-+          url === "https://api.github.com/repos/gerardbalaoro/t3code/releases?per_page=100&page=1"
++          url === "https://api.github.com/repos/gerardsoftware/gcode/releases?per_page=100&page=1"
 +        ) {
            return Response.json(Array.from({ length: 100 }, () => ({ tag_name: "v2.0.0" })));
          }
 -        if (url === "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=100&page=2") {
 +        if (
-+          url === "https://api.github.com/repos/gerardbalaoro/t3code/releases?per_page=100&page=2"
++          url === "https://api.github.com/repos/gerardsoftware/gcode/releases?per_page=100&page=2"
 +        ) {
            return Response.json([
              { tag_name: "v1.0.0-preview.20260925.1", draft: true },
@@ -39595,7 +39595,7 @@ index 145ba6e00f57d1be1221780f7fbd792502cd57b5..33aba1a947769389f5137bb503d22b40
        yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "t3\n");
        assert.isFalse(yield* offer(undefined, { env: { PATH: `${npxBin}:${pnpmBin}` } }));
 diff --git a/apps/server/src/cli/install.ts b/apps/server/src/cli/install.ts
-index 4423b1bf84ba6fa9414a808b3d23177c87521560..997bf41148133f08a357792fb095934502c4f987 100644
+index 4423b1bf84ba6fa9414a808b3d23177c87521560..20f56375b85f8221b21c0a4be7c966c6843576be 100644
 --- a/apps/server/src/cli/install.ts
 +++ b/apps/server/src/cli/install.ts
 @@ -35,20 +35,20 @@ export class CliInstallError extends Schema.TaggedError<CliInstallError>()("CliI
@@ -39628,8 +39628,8 @@ index 4423b1bf84ba6fa9414a808b3d23177c87521560..997bf41148133f08a357792fb0959345
      const script = windows
 -      ? "irm https://t3.codes/install.ps1 | iex"
 -      : "curl -fsSL https://t3.codes/install.sh | sh";
-+      ? "irm https://github.com/gerardbalaoro/t3code/releases/latest/download/install.ps1 | iex"
-+      : "curl -fsSL https://github.com/gerardbalaoro/t3code/releases/latest/download/install.sh | sh";
++      ? "irm https://github.com/gerardsoftware/gcode/releases/latest/download/install.ps1 | iex"
++      : "curl -fsSL https://github.com/gerardsoftware/gcode/releases/latest/download/install.sh | sh";
      return yield* new CliInstallError({
 -      reason: `Only the standalone t3 can install itself. Use \`${script}\`, or Settings in the desktop app.`,
 +      reason: `Only the standalone gcode can install itself. Use \`${script}\`, or Settings in the desktop app.`,
@@ -41168,7 +41168,7 @@ index a56e478c7f45c5878fe65042fe175bb9f6e40f9a..ca06dae8bbbf56dc0e8d978b3214e671
      runCloudCommand(
        flags,
 diff --git a/apps/server/src/cli/update.test.ts b/apps/server/src/cli/update.test.ts
-index dbe471d077a3bded9125266f3bb0b0b43a5868be..ece96cc1b98407ee2f8ef01af515e68aea640366 100644
+index dbe471d077a3bded9125266f3bb0b0b43a5868be..4d33100d06d94eed914057dfbf05dc4bc5861295 100644
 --- a/apps/server/src/cli/update.test.ts
 +++ b/apps/server/src/cli/update.test.ts
 @@ -58,7 +58,7 @@ it.effect("authenticates each release page until the requested channel is found"
@@ -41176,7 +41176,7 @@ index dbe471d077a3bded9125266f3bb0b0b43a5868be..ece96cc1b98407ee2f8ef01af515e68a
        const url = new URL(request.url);
        assert.equal(url.origin, "https://api.github.com");
 -      assert.equal(url.pathname, "/repos/pingdotgg/t3code/releases");
-+      assert.equal(url.pathname, "/repos/gerardbalaoro/t3code/releases");
++      assert.equal(url.pathname, "/repos/gerardsoftware/gcode/releases");
        assert.equal(request.headers.accept, "application/vnd.github+json");
        assert.equal(request.headers.authorization, "Bearer gh-token");
        const page = url.searchParams.get("page") ?? "";
@@ -41518,7 +41518,7 @@ index dbe471d077a3bded9125266f3bb0b0b43a5868be..ece96cc1b98407ee2f8ef01af515e68a
      }).pipe(
        Effect.provideService(HostProcess.Platform, "linux"),
 diff --git a/apps/server/src/cli/update.ts b/apps/server/src/cli/update.ts
-index 5e4f26d4197cfd3183b0f8f3cab2340ba13c3c66..19c4d83edb2354911e6db55c96aa8f480067660c 100644
+index 5e4f26d4197cfd3183b0f8f3cab2340ba13c3c66..94cf588f786190c20ed00ba33cd749d78773792f 100644
 --- a/apps/server/src/cli/update.ts
 +++ b/apps/server/src/cli/update.ts
 @@ -97,7 +97,7 @@ const buildAuthenticatedUpdateCommand = (input: {
@@ -41561,7 +41561,7 @@ index 5e4f26d4197cfd3183b0f8f3cab2340ba13c3c66..19c4d83edb2354911e6db55c96aa8f48
          githubToken === undefined
            ? `No published preview release was found. If it's behind auth, run \`${command}\`.`
 -          : "No preview release was found. Make sure your GitHub token has access to pingdotgg/t3code.",
-+          : "No preview release was found. Make sure your GitHub token has access to gerardbalaoro/t3code.",
++          : "No preview release was found. Make sure your GitHub token has access to gerardsoftware/gcode.",
      });
    }
    return yield* new CliUpdateError({ reason: `No published ${channel} release was found.` });
@@ -41748,7 +41748,7 @@ index 5e4f26d4197cfd3183b0f8f3cab2340ba13c3c66..19c4d83edb2354911e6db55c96aa8f48
        return Effect.fail(
          new CliUpdateError({
 -          reason: `No release archive was found for t3@${targetVersion}. Make sure the release exists and your GitHub token has access to pingdotgg/t3code.`,
-+          reason: `No release archive was found for gcode@${targetVersion}. Make sure the release exists and your GitHub token has access to gerardbalaoro/t3code.`,
++          reason: `No release archive was found for gcode@${targetVersion}. Make sure the release exists and your GitHub token has access to gerardsoftware/gcode.`,
          }),
        );
      }),
@@ -43040,7 +43040,7 @@ index edaace970115791bea6b88ed7e55576ff01fe6ff..11c304bfa12c302c07af71dd7d4e46ad
                  cause,
                }),
 diff --git a/apps/server/src/cloud/servicePreflight.test.ts b/apps/server/src/cloud/servicePreflight.test.ts
-index cdd3906195d06d06eea367210daacaa75cd9c46f..fe51c10d64f09e964cef0826d5ff1f491b949fca 100644
+index cdd3906195d06d06eea367210daacaa75cd9c46f..ed51ebad0e42bca85995bf73eb29c6b1e616bb37 100644
 --- a/apps/server/src/cloud/servicePreflight.test.ts
 +++ b/apps/server/src/cloud/servicePreflight.test.ts
 @@ -27,10 +27,12 @@ it.each([1])("blocks legacy launcher protocol %i with exact recovery steps", (la
@@ -43052,7 +43052,7 @@ index cdd3906195d06d06eea367210daacaa75cd9c46f..fe51c10d64f09e964cef0826d5ff1f49
 -  expect(reason).toContain("t3 --version");
 -  expect(reason).toContain("which -a t3");
 +  expect(reason).toContain(
-+    "curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh | T3CODE_VERSION=9.8.7 sh",
++    "curl -fsSL https://raw.githubusercontent.com/gerardsoftware/gcode/main/scripts/install.sh | T3CODE_VERSION=9.8.7 sh",
 +  );
 +  expect(reason).toContain("~/.local/bin/gcode service install");
 +  expect(reason).toContain("gcode --version");
@@ -43061,7 +43061,7 @@ index cdd3906195d06d06eea367210daacaa75cd9c46f..fe51c10d64f09e964cef0826d5ff1f49
  
  // regression: #34502 every installed launcher was protocol 3, so protocol 4 blocked every remote update
 diff --git a/apps/server/src/cloud/servicePreflight.ts b/apps/server/src/cloud/servicePreflight.ts
-index 56b8537538344e86113d38f495875afa6eaaae7e..c9a444bd7308d96f92f686bdf10b3d8d3f3ff8c6 100644
+index 56b8537538344e86113d38f495875afa6eaaae7e..efb393e0ffb638262aa627f4ef2b19870889a88b 100644
 --- a/apps/server/src/cloud/servicePreflight.ts
 +++ b/apps/server/src/cloud/servicePreflight.ts
 @@ -47,13 +47,13 @@ export function runServicePreflight(input: {
@@ -43077,7 +43077,7 @@ index 56b8537538344e86113d38f495875afa6eaaae7e..c9a444bd7308d96f92f686bdf10b3d8d
 -        `Check that \`t3 --version\` prints ${version} and that \`which -a t3\` lists no older t3 (such as an npm or nvm install) first, then run \`~/.local/bin/t3 service install\` (the installer's default path).`,
 -        "Updating the desktop app does not update this CLI, and `t3 service update` only repairs the service with whichever CLI runs it.",
 +        `The installed service launcher speaks protocol ${launcherProtocol}, but G Code ${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
-+        `On the server machine, install this exact CLI: \`curl -fsSL https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh | T3CODE_VERSION=${version} sh\`.`,
++        `On the server machine, install this exact CLI: \`curl -fsSL https://raw.githubusercontent.com/gerardsoftware/gcode/main/scripts/install.sh | T3CODE_VERSION=${version} sh\`.`,
 +        `Check that \`gcode --version\` prints ${version} and that \`which -a gcode\` lists that executable first, then run \`~/.local/bin/gcode service install\` (the installer's default path).`,
 +        "Updating the desktop app does not update this CLI, and `gcode service update` only repairs the service with whichever CLI runs it.",
        ].join(" "),
@@ -43181,7 +43181,7 @@ index aa4e72f37cb6d6f1723a92c7f001911af13b8fe6..c878e2d1f094ac54bf5c82323f4fcfb1
  export class FeedbackOffError extends Schema.TaggedError<FeedbackOffError>()(
    "FeedbackOffError",
 diff --git a/apps/server/src/project/ManagedProjectFolders.ts b/apps/server/src/project/ManagedProjectFolders.ts
-index 98e751856ef823f8238f8d85256e0831a5a6a442..0e8f0bd6669308075e2bdf70162f018bbe03182b 100644
+index 98e751856ef823f8238f8d85256e0831a5a6a442..14b73ef28370017548769b32f0c7a51832318be1 100644
 --- a/apps/server/src/project/ManagedProjectFolders.ts
 +++ b/apps/server/src/project/ManagedProjectFolders.ts
 @@ -203,7 +203,7 @@ function namedProjectReadme(name: string): string {
@@ -43189,7 +43189,7 @@ index 98e751856ef823f8238f8d85256e0831a5a6a442..0e8f0bd6669308075e2bdf70162f018b
      `# ${name}`,
      "",
 -    "Created in [T3 Code](https://t3.codes).",
-+    "Created in [G Code](https://github.com/gerardbalaoro/t3code).",
++    "Created in [G Code](https://github.com/gerardsoftware/gcode).",
      "",
    ].join("\n");
  }
@@ -44094,7 +44094,7 @@ index 14d12c0af9e156279ed00304ab8b96a41024adae..ba1d029094b56e3c68710a6e18326afc
        5_000,
      );
 diff --git a/apps/server/src/triage/triagePrompt.test.ts b/apps/server/src/triage/triagePrompt.test.ts
-index faa35bb4fd2f9b5fa357299bcc27ab8405e09b10..e3648cd257b468c33fd2b02cb2c5c2872bf6e0b9 100644
+index faa35bb4fd2f9b5fa357299bcc27ab8405e09b10..a797c61ff17e54e30ebecbf49126bc9d4d6b9995 100644
 --- a/apps/server/src/triage/triagePrompt.test.ts
 +++ b/apps/server/src/triage/triagePrompt.test.ts
 @@ -12,7 +12,6 @@ import {
@@ -44112,7 +44112,7 @@ index faa35bb4fd2f9b5fa357299bcc27ab8405e09b10..e3648cd257b468c33fd2b02cb2c5c287
 -  assert.notInclude(context, "runs inside T3 Code");
 +  assert.notInclude(context, "runs inside G Code");
 +  assert.include(context, "Triage distribution: G Code (T3 Code fork)");
-+  assert.include(context, "G Code repository: https://github.com/gerardbalaoro/t3code");
++  assert.include(context, "G Code repository: https://github.com/gerardsoftware/gcode");
 +  assert.include(context, "Upstream T3 Code repository: https://github.com/pingdotgg/t3code");
 +  assert.include(context, "Base T3 Code tag for this triage build: unknown");
  });
@@ -44128,7 +44128,7 @@ index faa35bb4fd2f9b5fa357299bcc27ab8405e09b10..e3648cd257b468c33fd2b02cb2c5c287
    assert.include(context, "Wait for it instead of\ncloning again.");
  });
 diff --git a/apps/server/src/triage/triagePrompt.ts b/apps/server/src/triage/triagePrompt.ts
-index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7564eccf3 100644
+index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..1039faf03f79be57919b3d937a8056e7b6c513ee 100644
 --- a/apps/server/src/triage/triagePrompt.ts
 +++ b/apps/server/src/triage/triagePrompt.ts
 @@ -1,14 +1,18 @@
@@ -44149,7 +44149,7 @@ index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7
 -crashes, auth failures, broken setups, slow launches, or anything else. Your job is to
 -find out what went wrong, unblock the user if you can, and turn what you learned into
 -a well written GitHub issue when one is warranted.
-+You are a support engineer for G Code (https://github.com/gerardbalaoro/t3code),
++You are a support engineer for G Code (https://github.com/gerardsoftware/gcode),
 +a fork of T3 Code (https://github.com/pingdotgg/t3code). A user started this
 +session to diagnose a problem with their install. Find out what went wrong,
 +help them get unstuck, and prepare a GitHub issue when the evidence warrants one.
@@ -44190,7 +44190,7 @@ index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7
 -\`<origin>/.well-known/t3/environment\` when a local server is running. If neither
 -the user nor the machine can tell you the version, say it is unknown. Do not guess.
 +Use the exact release tag from the affected build's repository. For G Code,
-+check out the G Code tag from gerardbalaoro/t3code and the recorded base tag
++check out the G Code tag from gerardsoftware/gcode and the recorded base tag
 +from pingdotgg/t3code. Use the installed build's base tag in the context file
 +only when the affected build matches it. For a different G Code release, look
 +for the "Based on T3 Code" link in that release. Older G Code release titles
@@ -44247,7 +44247,7 @@ index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7
 -API if \`gh\` is missing or not logged in). Then check whether the problem is already
 -fixed in a release newer than the version the bug happened on: compare versions,
 -read release notes and recent commits touching the relevant code.
-+Search both gerardbalaoro/t3code and pingdotgg/t3code for related issues and
++Search both gerardsoftware/gcode and pingdotgg/t3code for related issues and
 +fixes. For G Code, compare the relevant source at the fork release and its
 +exact upstream base. When practical, reproduce on both builds with equivalent
 +inputs in isolated test environments. Leave the user's live install and state
@@ -44294,9 +44294,9 @@ index 0e9dbb4470a05b7b7d956865270fa6c3dcd28f4b..5676ca450b5b002109eb4bacddd63cd7
  - Note at the end of the issue which model and agent produced it.
 -- If \`gh\` is authenticated to github.com, post through the "Triage report"
 +- For fork-specific or unconfirmed issues from a G Code install, use
-+  gerardbalaoro/t3code. With approval, create the issue there using
-+  \`gh issue create --repo gerardbalaoro/t3code --title "<approved title>" --body-file <body-file>\`
-+  or give the user https://github.com/gerardbalaoro/t3code/issues/new and the
++  gerardsoftware/gcode. With approval, create the issue there using
++  \`gh issue create --repo gerardsoftware/gcode --title "<approved title>" --body-file <body-file>\`
++  or give the user https://github.com/gerardsoftware/gcode/issues/new and the
 +  approved text. Report unconfirmed issues as unconfirmed.
 +- For confirmed upstream issues, use pingdotgg/t3code. If \`gh\` is authenticated
 +  to github.com, post through the "Triage report"
@@ -82482,7 +82482,7 @@ index 26d1c2e0d38a0557683973879497501223f522cd..472077925aaee4c8886cf081317f5c1e
    "scope": "/",
    "display": "standalone",
 diff --git a/apps/web/src/branding.ts b/apps/web/src/branding.ts
-index bf5b76f0dd1b7a4dd698ea943eaa0cc0520c2b82..5b2997af4d95ce93a40125b09fb8886ba9e0ea1b 100644
+index bf5b76f0dd1b7a4dd698ea943eaa0cc0520c2b82..510eddf71d2cd08895ac4d0c79a2239ecae3caf2 100644
 --- a/apps/web/src/branding.ts
 +++ b/apps/web/src/branding.ts
 @@ -19,7 +19,7 @@ const hostedAppChannel = import.meta.env.VITE_HOSTED_APP_CHANNEL?.trim().toLower
@@ -82499,7 +82499,7 @@ index bf5b76f0dd1b7a4dd698ea943eaa0cc0520c2b82..5b2997af4d95ce93a40125b09fb8886b
    formatAppDisplayName({ baseName: APP_BASE_NAME, stageLabel: APP_STAGE_LABEL });
  export const APP_VERSION = import.meta.env.APP_VERSION || "0.0.0";
 -export const DESKTOP_DOWNLOAD_URL = "https://t3.codes/download";
-+export const DESKTOP_DOWNLOAD_URL = "https://github.com/gerardbalaoro/t3code/releases/latest";
++export const DESKTOP_DOWNLOAD_URL = "https://github.com/gerardsoftware/gcode/releases/latest";
  // Redirects to the App Store or Google Play to match the phone that opens it.
  export const MOBILE_APP_URL = "https://t3.codes/mobile";
 diff --git a/apps/web/src/cloud/linkEnvironment.ts b/apps/web/src/cloud/linkEnvironment.ts
@@ -82790,7 +82790,7 @@ index 8df3bbe48e602f540aa4d5ce320a87c5af76a6b2..81c56d54672e8ba4fcad73a4c6bdcd0b
            </DialogDescription>
          </DialogHeader>
 diff --git a/apps/web/src/components/desktopUpdate.logic.test.ts b/apps/web/src/components/desktopUpdate.logic.test.ts
-index 601527e51a2015c8436edc021da81bbf4adf5bf4..d14bf56a264442a28f7d5a62ef4319cdf4c43a4e 100644
+index 601527e51a2015c8436edc021da81bbf4adf5bf4..10220155c5094d146f9cf83e24889e318cb758ed 100644
 --- a/apps/web/src/components/desktopUpdate.logic.test.ts
 +++ b/apps/web/src/components/desktopUpdate.logic.test.ts
 @@ -153,13 +153,13 @@ describe("desktop update button state", () => {
@@ -82802,16 +82802,16 @@ index 601527e51a2015c8436edc021da81bbf4adf5bf4..d14bf56a264442a28f7d5a62ef4319cd
      (repository) => {
        expect(getDesktopUpdateReleaseHistoryUrl(repository)).toBe(
 -        "https://github.com/pingdotgg/t3code/releases",
-+        "https://github.com/gerardbalaoro/t3code/releases",
++        "https://github.com/gerardsoftware/gcode/releases",
        );
        expect(getDesktopUpdateReleaseUrl("1.2.3", repository)).toBe(
 -        "https://github.com/pingdotgg/t3code/releases/tag/v1.2.3",
-+        "https://github.com/gerardbalaoro/t3code/releases/tag/v1.2.3",
++        "https://github.com/gerardsoftware/gcode/releases/tag/v1.2.3",
        );
      },
    );
 diff --git a/apps/web/src/components/desktopUpdate.logic.ts b/apps/web/src/components/desktopUpdate.logic.ts
-index 2b1a22fdd78e2effb4e9636e1610e9c00a9fd52f..ae0229f951369f213818fccf6f6940e9b6825efd 100644
+index 2b1a22fdd78e2effb4e9636e1610e9c00a9fd52f..c3dc07647b347917060662132a74a30cbd388cca 100644
 --- a/apps/web/src/components/desktopUpdate.logic.ts
 +++ b/apps/web/src/components/desktopUpdate.logic.ts
 @@ -12,7 +12,7 @@ import { channelSwitchLabel } from "./sidebar/updateEverything.logic";
@@ -82819,7 +82819,7 @@ index 2b1a22fdd78e2effb4e9636e1610e9c00a9fd52f..ae0229f951369f213818fccf6f6940e9
  export type DesktopUpdateButtonAction = "download" | "install" | "none";
  
 -const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "pingdotgg/t3code";
-+const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "gerardbalaoro/t3code";
++const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "gerardsoftware/gcode";
  const GITHUB_REPOSITORY_SEGMENT = /^[A-Za-z0-9._-]+$/u;
  
  function isValidRepositorySegment(value: string | undefined): value is string {
@@ -541022,13 +541022,13 @@ index c6c79bda96bebee068330de3a2734e6c9e4f5077..c19581bb76b23b3dcd053dd45534a811
        "import": "./src/png.ts"
 diff --git a/packages/shared/src/buildProvenance.ts b/packages/shared/src/buildProvenance.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ead2d5f106e8deefbf3029a0dd8dc60f2b3adefc
+index 0000000000000000000000000000000000000000..7cb4174dabef271b917de793bb4e57a2bba798f8
 --- /dev/null
 +++ b/packages/shared/src/buildProvenance.ts
 @@ -0,0 +1,6 @@
 +declare const __GCODE_UPSTREAM_TAG__: string | undefined;
 +
-+export const G_CODE_REPOSITORY = "https://github.com/gerardbalaoro/t3code";
++export const G_CODE_REPOSITORY = "https://github.com/gerardsoftware/gcode";
 +export const T3_CODE_REPOSITORY = "https://github.com/pingdotgg/t3code";
 +export const T3_CODE_UPSTREAM_TAG =
 +  typeof __GCODE_UPSTREAM_TAG__ === "undefined" ? "" : __GCODE_UPSTREAM_TAG__;
@@ -541056,7 +541056,7 @@ index e654c551a7aa0d9b70213ee84ae05c357f5ee38a..1539e736525ab0a8e9e9c6ea4c621bd3
    });
  
 diff --git a/packages/shared/src/cliRelease.ts b/packages/shared/src/cliRelease.ts
-index 55d2bc7667b689a16597b20c02fc866315624b18..2c60fcff23e25f0bb7947e300481664ceccb3755 100644
+index 55d2bc7667b689a16597b20c02fc866315624b18..c2d057550122ae046362c285552114f750e410fc 100644
 --- a/packages/shared/src/cliRelease.ts
 +++ b/packages/shared/src/cliRelease.ts
 @@ -3,7 +3,7 @@ import * as Schema from "effect/Schema";
@@ -541064,7 +541064,7 @@ index 55d2bc7667b689a16597b20c02fc866315624b18..2c60fcff23e25f0bb7947e300481664c
  import { compareSemverVersions } from "./semver.ts";
  
 -const CLI_RELEASE_REPOSITORY = "pingdotgg/t3code";
-+const CLI_RELEASE_REPOSITORY = "gerardbalaoro/t3code";
++const CLI_RELEASE_REPOSITORY = "gerardsoftware/gcode";
  export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
  export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
  export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
@@ -541143,7 +541143,7 @@ index 19695238dd321df83344fd865de3c8865427fdd0..a39aee9da7a287b16e3efadf160e3ec5
  set -eu
  if [ "$1" = --version ]; then printf 1.2.3; exit; fi
 diff --git a/packages/ssh/src/tunnel.test.ts b/packages/ssh/src/tunnel.test.ts
-index e35d2ba7d7fe4ef4d38a7ff3ecb99ca6731fea66..804a3fbe72d2707fd3e6aec34047a832b8fa432b 100644
+index e35d2ba7d7fe4ef4d38a7ff3ecb99ca6731fea66..7588d782200dbe8de50dc7bf12576abcfbc6106d 100644
 --- a/packages/ssh/src/tunnel.test.ts
 +++ b/packages/ssh/src/tunnel.test.ts
 @@ -232,7 +232,12 @@ describe("ssh tunnel scripts", () => {
@@ -541167,7 +541167,7 @@ index e35d2ba7d7fe4ef4d38a7ff3ecb99ca6731fea66..804a3fbe72d2707fd3e6aec34047a832
 -          assert.include(result.stderr, "https://github.com/pingdotgg/t3code/releases/download");
 +          assert.include(
 +            result.stderr,
-+            "https://github.com/gerardbalaoro/t3code/releases/download",
++            "https://github.com/gerardsoftware/gcode/releases/download",
 +          );
          } else {
            assert.notInclude(result.stderr, "download attempt");
@@ -541279,7 +541279,7 @@ index e35d2ba7d7fe4ef4d38a7ff3ecb99ca6731fea66..804a3fbe72d2707fd3e6aec34047a832
    );
  
 diff --git a/packages/ssh/src/tunnel.ts b/packages/ssh/src/tunnel.ts
-index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..12a3a06d659438030d70887835733a2cc4f961b1 100644
+index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..d78e8eabe1712e2f34dd29789b8ea45d5e25d9df 100644
 --- a/packages/ssh/src/tunnel.ts
 +++ b/packages/ssh/src/tunnel.ts
 @@ -489,22 +489,24 @@ if [ -z "$T3_ARCHIVE_VERSION" ]; then
@@ -541333,7 +541333,7 @@ index 9c202ce26c7b04646b0a7f48049ffe142d0d6813..12a3a06d659438030d70887835733a2c
      else printf 'Remote host needs curl or wget to download %s.\\n' "$T3_ARCHIVE" >&2; exit 1
      fi || {
 -      printf 'Could not download t3 %s from %s. If this host cannot reach it, install t3 %s on it with https://t3.codes/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
-+      printf 'Could not download gcode %s from %s. If this host cannot reach it, install gcode %s on it with https://raw.githubusercontent.com/gerardbalaoro/t3code/main/scripts/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
++      printf 'Could not download gcode %s from %s. If this host cannot reach it, install gcode %s on it with https://raw.githubusercontent.com/gerardsoftware/gcode/main/scripts/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
        exit 1
      }
    }
@@ -541628,7 +541628,7 @@ index a5fd8054a5b34087275089ce55e37f99545bd820..d5e8b4996e2b5b00dbb7d6159b65bad0
          const stageAppDir = path.join(root, "app");
          const archivePath = path.join(stageAppDir, WSL_RUNTIME_ARCHIVE_EXTRA_RESOURCE.from);
 diff --git a/scripts/build-desktop-artifact.ts b/scripts/build-desktop-artifact.ts
-index 862a30ee0af42846e5fc7fc80cf54aad54da8a0f..1677ee00a068d05e10abb36c1b3690570ecb47cb 100644
+index 862a30ee0af42846e5fc7fc80cf54aad54da8a0f..53779ab87b0f78b2162f465b1e23c3bf337fb81e 100644
 --- a/scripts/build-desktop-artifact.ts
 +++ b/scripts/build-desktop-artifact.ts
 @@ -63,7 +63,7 @@ import { Command, Flag } from "effect/cli";
@@ -541782,7 +541782,7 @@ index 862a30ee0af42846e5fc7fc80cf54aad54da8a0f..1677ee00a068d05e10abb36c1b369057
      license: "MIT",
 -    homepage: "https://t3.codes",
 -    author: "T3 Tools",
-+    homepage: "https://github.com/gerardbalaoro/t3code",
++    homepage: "https://github.com/gerardsoftware/gcode",
 +    author: "G Code",
      main: "apps/desktop/dist-electron/boot.cjs",
      build: yield* createBuildConfig(
@@ -542080,7 +542080,7 @@ index 0000000000000000000000000000000000000000..a906a0b795e75e142e1b102d05b26a33
 +  }
 +}
 diff --git a/scripts/install.ps1 b/scripts/install.ps1
-index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08fb3b59c87 100644
+index d767c7060890540d96f18dbd91cbb35729a20067..816c78ad8cf01ab891daba83e83d3504cabda886 100644
 --- a/scripts/install.ps1
 +++ b/scripts/install.ps1
 @@ -1,22 +1,22 @@
@@ -542089,7 +542089,7 @@ index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08f
  # only PowerShell 5.1+; no Node, npm, or compiler.
  #
 -#   irm https://t3.codes/install.ps1 | iex
-+#   irm https://github.com/gerardbalaoro/t3code/releases/latest/download/install.ps1 | iex
++#   irm https://github.com/gerardsoftware/gcode/releases/latest/download/install.ps1 | iex
  #
  # Environment:
  #   T3CODE_CHANNEL           release train to follow: stable, nightly, or preview
@@ -542109,7 +542109,7 @@ index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08f
  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
  
 -$repo = "pingdotgg/t3code"
-+$repo = "gerardbalaoro/t3code"
++$repo = "gerardsoftware/gcode"
  $baseUrl = if ($env:T3CODE_RELEASE_BASE_URL) { $env:T3CODE_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
  $t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".t3" }
  $binDir = if ($env:T3CODE_INSTALL_BIN_DIR) { $env:T3CODE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
@@ -542287,7 +542287,7 @@ index d767c7060890540d96f18dbd91cbb35729a20067..f9b30d5316d8be1c40ffc5761c82d08f
    }
  }
 diff --git a/scripts/install.sh b/scripts/install.sh
-index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..1921e4030312d04488e3bd45ab0dfb14fc679c36 100755
+index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..92166bb4e9225a425686e8e8dd46fed56406d470 100755
 --- a/scripts/install.sh
 +++ b/scripts/install.sh
 @@ -1,23 +1,23 @@
@@ -542297,7 +542297,7 @@ index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..1921e4030312d04488e3bd45ab0dfb14
  # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
  #
 -#   curl -fsSL https://t3.codes/install.sh | sh
-+#   curl -fsSL https://github.com/gerardbalaoro/t3code/releases/latest/download/install.sh | sh
++#   curl -fsSL https://github.com/gerardsoftware/gcode/releases/latest/download/install.sh | sh
  #
  # Environment:
  #   T3CODE_CHANNEL           release train to follow: stable, nightly, or preview
@@ -542317,7 +542317,7 @@ index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..1921e4030312d04488e3bd45ab0dfb14
  set -eu
  
 -repo="pingdotgg/t3code"
-+repo="gerardbalaoro/t3code"
++repo="gerardsoftware/gcode"
  base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
  t3_home="${T3CODE_HOME:-$HOME/.t3}"
  case "$t3_home" in
@@ -542573,7 +542573,7 @@ index 2cdd1a6aee87403fd3bf1c719120eddf9c04e537..1921e4030312d04488e3bd45ab0dfb14
        ;;
    esac
 diff --git a/scripts/install.test.ts b/scripts/install.test.ts
-index 4b9a6db0129ab5574319111de9312f910fe64616..cf02d6943b3da7a896301d141fcd417e4cc473c8 100644
+index 4b9a6db0129ab5574319111de9312f910fe64616..4fbb307f253ccaffb993785b566bd3241fb1a9b9 100644
 --- a/scripts/install.test.ts
 +++ b/scripts/install.test.ts
 @@ -8,7 +8,7 @@ import * as NodeOS from "node:os";
@@ -542687,11 +542687,11 @@ index 4b9a6db0129ab5574319111de9312f910fe64616..cf02d6943b3da7a896301d141fcd417e
        const url = new URL(request.url ?? "/", "http://fixture");
        const body =
 -        url.pathname === "/pingdotgg/t3code/releases/latest" &&
-+        url.pathname === "/gerardbalaoro/t3code/releases/latest" &&
++        url.pathname === "/gerardsoftware/gcode/releases/latest" &&
          request.headers.accept === "application/json"
            ? { tag_name: "v1.2.3" }
 -          : url.pathname === "/repos/pingdotgg/t3code/releases"
-+          : url.pathname === "/repos/gerardbalaoro/t3code/releases"
++          : url.pathname === "/repos/gerardsoftware/gcode/releases"
              ? { "1": nightlies, "2": [{ tag_name: `v${version}` }, { tag_name: "v1.2.3" }] }[
                  url.searchParams.get("page") ?? ""
                ]
@@ -543020,7 +543020,7 @@ index 4b9a6db0129ab5574319111de9312f910fe64616..cf02d6943b3da7a896301d141fcd417e
        NodeChildProcess.execFileSync("tar", ["-czf", archivePath, "-C", root, stem]);
        const archive = await NodeFSP.readFile(archivePath);
 diff --git a/scripts/npm-launcher/t3.mjs b/scripts/npm-launcher/t3.mjs
-index 6950e5a3532af6de8e2819b510eb27c5d5088a38..f795192ed03f9c58b08166efd57315263ef7899d 100644
+index 6950e5a3532af6de8e2819b510eb27c5d5088a38..d9c4e8969d6d6541773a4c5ad9d81ba682d46e4b 100644
 --- a/scripts/npm-launcher/t3.mjs
 +++ b/scripts/npm-launcher/t3.mjs
 @@ -76,9 +76,10 @@ async function download(url, file) {
@@ -543032,7 +543032,7 @@ index 6950e5a3532af6de8e2819b510eb27c5d5088a38..f795192ed03f9c58b08166efd5731526
    const base = (
 -    process.env.T3CODE_RELEASE_BASE_URL || "https://github.com/pingdotgg/t3code/releases/download"
 +    process.env.T3CODE_RELEASE_BASE_URL ||
-+    "https://github.com/gerardbalaoro/t3code/releases/download"
++    "https://github.com/gerardsoftware/gcode/releases/download"
    ).replace(/\/+$/, "");
    const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
    const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -543050,7 +543050,7 @@ index 6950e5a3532af6de8e2819b510eb27c5d5088a38..f795192ed03f9c58b08166efd5731526
      throw new Error(
        `no T3 Code CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
 -        "The desktop app is at https://github.com/pingdotgg/t3code/releases",
-+        "The desktop app is at https://github.com/gerardbalaoro/t3code/releases",
++        "The desktop app is at https://github.com/gerardsoftware/gcode/releases",
      );
    }
 -  const dir = path.join(t3Home(), "runtime", "versions", version);

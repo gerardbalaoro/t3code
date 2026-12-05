@@ -35,7 +35,7 @@ node release/scripts/version.mjs validate
 
 mkdir -p .worktrees
 candidate="$(mktemp -d .worktrees/gcode.XXXXXX)"
-node release/scripts/assemble.mjs "$candidate" https://github.com/gerardbalaoro/t3code.git
+node release/scripts/assemble.mjs "$candidate" https://github.com/gerardsoftware/gcode.git
 node release/scripts/check-catalogs.mjs "$candidate" "$(jq -r .upstream.commit release/source.json)"
 ```
 
@@ -46,10 +46,10 @@ Run tests for the affected application code in the assembled checkout.
 1. Merge the input PRs you want to ship. [Prepare G Code release](.github/workflows/release-prepare.yml) uses the pending Changesets to generate the version, changelog, and files under `release/versions/`. It opens or updates the release PR from `release`.
 2. Review the release notes, source record, and PR checks. The record pins the upstream commit and the exact `dev` commit containing the numbered patches.
 3. Merge the release PR after **Check release inputs** passes. [Assemble G Code release](.github/workflows/release-assemble.yml) replays the record and pushes the assembled app to `main`.
-4. Follow **Build and publish G Code** through artifact verification and check that the release appears on [GitHub Releases](https://github.com/gerardbalaoro/t3code/releases). Finish publication before advancing to the next release.
+4. Follow **Build and publish G Code** through artifact verification and check that the release appears on [GitHub Releases](https://github.com/gerardsoftware/gcode/releases). Finish publication before advancing to the next release.
 
 If assembly fails, rerun **Assemble G Code release** or dispatch it on `dev` for the recorded version. If the build or upload fails, rerun the original `main` build so it uses the same assembled commit.
 
 ### Publishing Credentials
 
-Release workflows use the GitHub App configured through `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`. The app needs Contents, Workflows, and Pull Requests write access. It must be able to update `main` and create release tags.
+Grant this repository access to the organization Actions secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`. Install the matching GitHub App on this repository with Contents, Workflows, and Pull Requests write access. The app must be able to update `main` and create release tags.
