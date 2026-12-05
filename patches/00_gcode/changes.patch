@@ -754,16 +754,17 @@ index 7caf4aeb2882eddeb4391621066bf693177ae86c..3888ef162335ad1adc4dcde7ae407610
              echo "No CLI archives were produced." >&2
              exit 1
 diff --git a/AGENTS.md b/AGENTS.md
-index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..730799f11815f9f2240660a4b34fca2a7d16b111 100644
+index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..646ad09fd3c0526185ed52067b701a921d224c37 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -1,4 +1,12 @@
+@@ -1,4 +1,13 @@
 -# T3 Code
 +# G Code
 +
 +G Code is an unofficial fork of T3 Code. Release automation generates this `main` branch by applying G Code's patch stack to a pinned T3 Code nightly. The next release replaces any commit made directly to `main`.
 +
 +- To change G Code, edit a patch on the `dev` branch. Follow the [G Code contributing guide](https://github.com/gerardsoftware/gcode/blob/dev/CONTRIBUTING.md).
++- When adding a new fork-only setting in a feature patch, declare it with a normal upstream name in the feature patch (so the branch stays standalone against T3 Code) and also add its key to `GCODE_DESKTOP_SETTING_KEYS`, `GCODE_CLIENT_SETTING_KEYS`, or `GCODE_SERVER_SETTING_KEYS` in `00_gcode` (`packages/shared/src/gcodeSettings.ts`) so it persists under `~/.t3/gcode/`.
 +- The rest of this file is T3 Code's guidance. Follow its engineering rules. In it, "we" and "maintainers" mean the T3 Code team.
 +- For pull requests, branding, and releases, the G Code contributing guide takes precedence over this file.
 +
@@ -771,7 +772,7 @@ index a257e1a84a4f0b6ff6f63307b5be35669eb0f800..730799f11815f9f2240660a4b34fca2a
  
  T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
  
-@@ -89,11 +97,10 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
+@@ -89,11 +98,10 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
  ## Pull requests
  
  - Never make a PR unless the developer explicitly asks you to do so.
@@ -1435,19 +1436,21 @@ index 5fd6983c666822ed5effd50ab8c9e75a3bfde165..38c3f437324fc32b7e5956a9a92ef988
  
      if (environment.platform === "win32") {
 diff --git a/apps/desktop/src/app/DesktopClerk.test.ts b/apps/desktop/src/app/DesktopClerk.test.ts
-index c17cb00869a3b62e54c4aa21ef8e1b3253d1bcc1..c5bb96df22e637c16cf700e939a081424f30d356 100644
+index c17cb00869a3b62e54c4aa21ef8e1b3253d1bcc1..9b54eee7b8f83e53f6d287eb2103996414966d1a 100644
 --- a/apps/desktop/src/app/DesktopClerk.test.ts
 +++ b/apps/desktop/src/app/DesktopClerk.test.ts
-@@ -68,6 +68,8 @@ const layerDesktopClerk = (
+@@ -68,6 +68,10 @@ const layerDesktopClerk = (
  ) => {
    const environment = DesktopEnvironment.DesktopEnvironment.of({
      stateDir,
 +    desktopCredentialDir:
-+      platform === "darwin" ? NodePath.join(stateDir, "gcode-desktop") : stateDir,
++      platform === "darwin"
++        ? NodePath.join(NodePath.dirname(stateDir), "gcode", NodePath.basename(stateDir))
++        : stateDir,
      isDevelopment,
      appDataDirectory: "/tmp/app-data",
      platform,
-@@ -123,7 +125,7 @@ describe("DesktopClerk", () => {
+@@ -123,7 +127,7 @@ describe("DesktopClerk", () => {
        name: "packaged macOS",
        isDevelopment: false,
        platform: "darwin" as const,
@@ -1456,32 +1459,37 @@ index c17cb00869a3b62e54c4aa21ef8e1b3253d1bcc1..c5bb96df22e637c16cf700e939a08142
      },
      {
        name: "packaged Linux",
-@@ -169,7 +171,14 @@ describe("DesktopClerk", () => {
+@@ -169,7 +173,19 @@ describe("DesktopClerk", () => {
          "createClerkBridge",
        ]);
        assert.deepEqual(storageMock.mock.calls, [
 -        [{ path: NodePath.join(NodePath.resolve(clerkStateDir), "clerk") }],
 +        [
 +          {
-+            path: NodePath.join(
-+              NodePath.resolve(clerkStateDir),
-+              ...(platform === "darwin" ? ["gcode-desktop", "clerk"] : ["clerk"]),
-+            ),
++            path:
++              platform === "darwin"
++                ? NodePath.join(
++                    NodePath.dirname(NodePath.resolve(clerkStateDir)),
++                    "gcode",
++                    NodePath.basename(NodePath.resolve(clerkStateDir)),
++                    "clerk",
++                  )
++                : NodePath.join(NodePath.resolve(clerkStateDir), "clerk"),
 +          },
 +        ],
        ]);
        assert.strictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
      },
-@@ -181,7 +190,7 @@ describe("DesktopClerk", () => {
+@@ -181,7 +197,7 @@ describe("DesktopClerk", () => {
  
      return Effect.sync(() => {
        assert.deepEqual(storageMock.mock.calls, [
 -        [{ path: NodePath.resolve("relative-state", "clerk") }],
-+        [{ path: NodePath.resolve("relative-state", "gcode-desktop", "clerk") }],
++        [{ path: NodePath.resolve("gcode", "relative-state", "clerk") }],
        ]);
      }).pipe(
        Effect.provide(
-@@ -300,7 +309,7 @@ describe("DesktopClerk", () => {
+@@ -300,7 +316,7 @@ describe("DesktopClerk", () => {
  
          assert.isTrue(Exit.hasInterrupts(exit));
          assert.deepEqual(events, [
@@ -2097,7 +2105,7 @@ index 86b39f9954615c5116d0076028e1622b68396bbc..9407ca92b04de53df931d403b7fcbdaf
        ),
      ),
 diff --git a/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts b/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
-index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2c426af12 100644
+index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..ce628b439f6267f510d2ba4c77e8740f14887af6 100644
 --- a/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
 +++ b/apps/desktop/src/app/DesktopConnectionCatalogStore.test.ts
 @@ -111,14 +111,26 @@ describe("DesktopConnectionCatalogStore", () => {
@@ -2154,7 +2162,7 @@ index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2
          Effect.provide(layerFor(baseDir, true, key)),
        );
 -      const stateDir = path.join(baseDir, "userdata");
-+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
++      const stateDir = path.join(baseDir, "gcode", "userdata");
        const catalogPath = path.join(stateDir, "connection-catalog.json");
        assert.isTrue(yield* store.set('{"schemaVersion":1,"targets":[]}'));
        const original = yield* fileSystem.readFileString(catalogPath);
@@ -2163,25 +2171,20 @@ index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2
        );
        assert.isTrue(yield* writer.set(emptyCatalog));
 -      const stateDir = path.join(baseDir, "userdata");
-+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
++      const stateDir = path.join(baseDir, "gcode", "userdata");
        const catalogPath = path.join(stateDir, "connection-catalog.json");
        const original = yield* fileSystem.readFileString(catalogPath);
        const readerKey = yield* Ref.make("regenerated-key");
-@@ -380,7 +392,12 @@ describe("DesktopConnectionCatalogStore", () => {
+@@ -380,7 +392,7 @@ describe("DesktopConnectionCatalogStore", () => {
        const writable = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
          Effect.provide(layerFor(baseDir, true, key)),
        );
 -      const catalogPath = path.join(baseDir, "userdata", "connection-catalog.json");
-+      const catalogPath = path.join(
-+        baseDir,
-+        "userdata",
-+        "gcode-desktop",
-+        "connection-catalog.json",
-+      );
++      const catalogPath = path.join(baseDir, "gcode", "userdata", "connection-catalog.json");
        assert.isTrue(yield* writable.set('{"schemaVersion":1,"targets":[]}'));
        const original = yield* fileSystem.readFileString(catalogPath);
        const writeFailure = (method: string) =>
-@@ -449,7 +466,7 @@ describe("DesktopConnectionCatalogStore", () => {
+@@ -449,7 +461,7 @@ describe("DesktopConnectionCatalogStore", () => {
          const environment = yield* DesktopEnvironment.DesktopEnvironment;
          const fileSystem = yield* FileSystem.FileSystem;
          const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
@@ -2190,7 +2193,7 @@ index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2
          assert.isTrue(
            yield* store.set(
              '{"schemaVersion":1,"targets":[{"_tag":"FutureConnectionTarget","environmentId":"remote"}],"profiles":[],"credentials":[],"remoteDpopTokens":[],"disabledEnvironmentIds":[]}',
-@@ -460,7 +477,7 @@ describe("DesktopConnectionCatalogStore", () => {
+@@ -460,7 +472,7 @@ describe("DesktopConnectionCatalogStore", () => {
          yield* store.get;
          assert.isTrue(yield* store.set(emptyCatalog));
  
@@ -2199,12 +2202,12 @@ index 40d1703f1a82feea24fd2a0f8ea549015868cc6f..9412daaca4b58c5a6b09fade81d487d2
        }),
      ),
    );
-@@ -476,7 +493,7 @@ describe("DesktopConnectionCatalogStore", () => {
+@@ -476,7 +488,7 @@ describe("DesktopConnectionCatalogStore", () => {
        const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
          Effect.provide(layerFor(baseDir, true, key)),
        );
 -      const stateDir = path.join(baseDir, "userdata");
-+      const stateDir = path.join(baseDir, "userdata", "gcode-desktop");
++      const stateDir = path.join(baseDir, "gcode", "userdata");
        const catalogPath = path.join(stateDir, "connection-catalog.json");
        assert.isTrue(yield* store.set(emptyCatalog));
        const original = JSON.stringify(
@@ -2237,18 +2240,34 @@ index 3c571bcf02b1f6fa550e23bbe143344bb7b09ea9..450d142ecdebb40863c494c3985f001e
  const trimNonEmpty = (value: string | undefined): string | null => {
    const trimmed = value?.trim();
 diff --git a/apps/desktop/src/app/DesktopEnvironment.ts b/apps/desktop/src/app/DesktopEnvironment.ts
-index d012b5afe6f345f95bcd352f007e30dd00cf76d7..578b633d1a548c10d92c10a59321766db5cc049b 100644
+index d012b5afe6f345f95bcd352f007e30dd00cf76d7..2afed6ac7c9d50cae4ab642bcbbe2f238fb4d6f3 100644
 --- a/apps/desktop/src/app/DesktopEnvironment.ts
 +++ b/apps/desktop/src/app/DesktopEnvironment.ts
-@@ -46,6 +46,7 @@ export class DesktopEnvironment extends Context.Service<
+@@ -16,6 +16,7 @@ import * as DesktopConfig from "./DesktopConfig.ts";
+ import { resolveLinuxDesktopEntryName } from "./DesktopEarlyElectronStartup.ts";
+ import { resolveDesktopBaseDir, resolveDesktopStateDir } from "./DesktopStatePaths.ts";
+ import { isNightlyDesktopVersion } from "../updates/updateChannels.ts";
++import { resolveGcodeStateDir } from "@t3tools/shared/gcodeSettings";
+ import type { OtlpProtocol } from "@t3tools/shared/observability";
+ 
+ export interface MakeDesktopEnvironmentInput {
+@@ -46,10 +47,15 @@ export class DesktopEnvironment extends Context.Service<
      readonly appDataDirectory: string;
      readonly baseDir: string;
      readonly stateDir: string;
++    readonly gcodeStateDir: string;
 +    readonly desktopCredentialDir: string;
      readonly desktopSettingsPath: string;
++    readonly gcodeDesktopSettingsPath: string;
      readonly clientSettingsPath: string;
++    readonly gcodeClientSettingsPath: string;
      readonly savedEnvironmentRegistryPath: string;
-@@ -86,7 +87,7 @@ export class DesktopEnvironment extends Context.Service<
+     readonly serverSettingsPath: string;
++    readonly gcodeServerSettingsPath: string;
+     readonly logDir: string;
+     readonly browserArtifactsDir: string;
+     readonly rootDir: string;
+@@ -86,7 +92,7 @@ export class DesktopEnvironment extends Context.Service<
    }
  >()("@t3tools/desktop/app/DesktopEnvironment") {}
  
@@ -2257,7 +2276,7 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..578b633d1a548c10d92c10a59321766d
  
  function resolveDesktopAppStageLabel(input: {
    readonly isDevelopment: boolean;
-@@ -96,7 +97,7 @@ function resolveDesktopAppStageLabel(input: {
+@@ -96,7 +102,7 @@ function resolveDesktopAppStageLabel(input: {
      return "Dev";
    }
  
@@ -2266,7 +2285,7 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..578b633d1a548c10d92c10a59321766d
  }
  
  export function resolveDesktopAppBranding(input: {
-@@ -107,7 +108,7 @@ export function resolveDesktopAppBranding(input: {
+@@ -107,7 +113,7 @@ export function resolveDesktopAppBranding(input: {
    return {
      baseName: APP_BASE_NAME,
      stageLabel,
@@ -2275,29 +2294,39 @@ index d012b5afe6f345f95bcd352f007e30dd00cf76d7..578b633d1a548c10d92c10a59321766d
    };
  }
  
-@@ -179,6 +180,9 @@ const make = Effect.fn("desktop.environment.make")(function* (
+@@ -179,6 +185,14 @@ const make = Effect.fn("desktop.environment.make")(function* (
      joinPath: path.join,
      t3Home: config.t3Home,
    });
++  const gcodeStateDir = resolveGcodeStateDir({
++    baseDir,
++    stateDir,
++    joinPath: path.join,
++    basename: path.basename,
++  });
 +  // G Code and T3 Code share server state but use separate Keychain keys.
-+  const desktopCredentialDir =
-+    input.platform === "darwin" ? path.join(stateDir, "gcode-desktop") : stateDir;
++  const desktopCredentialDir = input.platform === "darwin" ? gcodeStateDir : stateDir;
    const linuxApplicationsDir = path.join(
      Option.getOrElse(config.xdgDataHome, () => path.join(homeDirectory, ".local", "share")),
      "applications",
-@@ -199,9 +203,10 @@ const make = Effect.fn("desktop.environment.make")(function* (
+@@ -199,10 +213,15 @@ const make = Effect.fn("desktop.environment.make")(function* (
      appDataDirectory,
      baseDir,
      stateDir,
++    gcodeStateDir,
 +    desktopCredentialDir,
      desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
++    gcodeDesktopSettingsPath: path.join(gcodeStateDir, "desktop-settings.json"),
      clientSettingsPath: path.join(stateDir, "client-settings.json"),
 -    savedEnvironmentRegistryPath: path.join(stateDir, "saved-environments.json"),
++    gcodeClientSettingsPath: path.join(gcodeStateDir, "client-settings.json"),
 +    savedEnvironmentRegistryPath: path.join(desktopCredentialDir, "saved-environments.json"),
      serverSettingsPath: path.join(stateDir, "settings.json"),
++    gcodeServerSettingsPath: path.join(gcodeStateDir, "settings.json"),
      logDir: path.join(stateDir, "logs"),
      browserArtifactsDir: path.join(stateDir, "browser-artifacts"),
-@@ -230,7 +235,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
+     rootDir,
+@@ -230,7 +249,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
      branding,
      displayName,
      appUserModelId: Option.getOrElse(config.appUserModelIdOverride, () =>
@@ -2511,7 +2540,7 @@ index 0124aa72e0ad5e6bd05ea4a5b8bdfda861d9fffb..246d7219cf524569f44348a762e3ea77
        ? { current: "t3code-dev", legacy: "T3 Code (Dev)" }
        : { current: "t3code-v2", legacy: "T3 Code (Alpha)" };
 diff --git a/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts b/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts
-index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..26c3326bf7da37cc756978a157c85fd164a68a14 100644
+index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..392fb596e7c475271675dac1a00d20806dc77f2d 100644
 --- a/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts
 +++ b/apps/desktop/src/backend/DesktopBackendConfiguration.test.ts
 @@ -399,8 +399,8 @@ describe("DesktopBackendConfiguration", () => {
@@ -2521,7 +2550,7 @@ index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..26c3326bf7da37cc756978a157c85fd1
 -    const t3Home = "/home/test/.config/t3";
 -    const linuxAppRoot = `${t3Home}/wsl-runtime/1.2.3-x64`;
 +    const t3Home = "/home/test/.config/gcode";
-+    const linuxAppRoot = `${t3Home}/gcode-wsl-runtime/1.2.3-x64`;
++    const linuxAppRoot = `${t3Home}/gcode/wsl-runtime/1.2.3-x64`;
      const resolvedPath = "/home/test/.local/bin:/usr/bin:/bin";
  
      return withPackagedWslHarness(
@@ -2560,7 +2589,7 @@ index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..26c3326bf7da37cc756978a157c85fd1
    it.effect("resolveWsl does not stage a runtime when the login-shell probe fails", () => {
      const archiveHash = "c".repeat(64);
 -    const stagedAppRoot = `/home/test/.t3/wsl-runtime/sha256-${archiveHash}`;
-+    const stagedAppRoot = `/home/test/.t3/gcode-wsl-runtime/sha256-${archiveHash}`;
++    const stagedAppRoot = `/home/test/.t3/gcode/wsl-runtime/sha256-${archiveHash}`;
      let probeCount = 0;
      const observedNodePtyRoots: string[] = [];
      return withPackagedWslHarness(
@@ -2578,7 +2607,7 @@ index 67ab6eb2195cc82ebf9c67bc304554ad441f6f7e..26c3326bf7da37cc756978a157c85fd1
  
    it.effect("resolveWsl keeps WSL retryable when the mounted fallback fails transiently", () => {
 -    const stagedAppRoot = "/home/test/.t3/wsl-runtime/cache";
-+    const stagedAppRoot = "/home/test/.t3/gcode-wsl-runtime/cache";
++    const stagedAppRoot = "/home/test/.t3/gcode/wsl-runtime/cache";
      return withPackagedWslHarness(
        {
          archiveHash: "f".repeat(64),
@@ -5085,6 +5114,820 @@ index a5d87e5d69bab280af44c2eed3d663e64f4cd45f..b7f28fb41102f33721374a584879a328
                                ),
                              ),
                            },
+diff --git a/apps/desktop/src/settings/DesktopAppSettings.test.ts b/apps/desktop/src/settings/DesktopAppSettings.test.ts
+index 04406f63c6b3d5cd36e1e1723a6f439e8714ee03..d6541dff09fb1771325eb6d28a2438b683371b8a 100644
+--- a/apps/desktop/src/settings/DesktopAppSettings.test.ts
++++ b/apps/desktop/src/settings/DesktopAppSettings.test.ts
+@@ -497,4 +497,70 @@ describe("DesktopSettings", () => {
+       }),
+     ),
+   );
++
++  it.effect("merges gcode desktop-settings overrides on read and keeps them split on write", () =>
++    withSettings(
++      Effect.gen(function* () {
++        const environment = yield* DesktopEnvironment.DesktopEnvironment;
++        const fileSystem = yield* FileSystem.FileSystem;
++        const settings = yield* DesktopAppSettings.DesktopAppSettings;
++        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
++        yield* fileSystem.writeFileString(
++          environment.desktopSettingsPath,
++          `${JSON.stringify({ serverExposureMode: "local-only" }, null, 2)}\n`,
++        );
++        yield* fileSystem.writeFileString(
++          environment.gcodeDesktopSettingsPath,
++          `${JSON.stringify({ serverExposureMode: "network-accessible" }, null, 2)}\n`,
++        );
++
++        const loaded = yield* settings.load;
++        assert.equal(loaded.serverExposureMode, "network-accessible");
++
++        yield* settings.setLocalEnvironmentEnabled(false);
++
++        const stockDoc = JSON.parse(
++          yield* fileSystem.readFileString(environment.desktopSettingsPath),
++        ) as Record<string, unknown>;
++        const gcodeDoc = JSON.parse(
++          yield* fileSystem.readFileString(environment.gcodeDesktopSettingsPath),
++        ) as Record<string, unknown>;
++        assert.equal(stockDoc.localEnvironmentEnabled, false);
++        assert.isFalse(Object.hasOwn(stockDoc, "serverExposureMode"));
++        assert.equal(gcodeDoc.serverExposureMode, "network-accessible");
++        assert.isFalse(Object.hasOwn(gcodeDoc, "localEnvironmentEnabled"));
++      }),
++    ),
++  );
++
++  it.effect("preserves a default-valued manual gcode desktop override across unrelated saves", () =>
++    withSettings(
++      Effect.gen(function* () {
++        const environment = yield* DesktopEnvironment.DesktopEnvironment;
++        const fileSystem = yield* FileSystem.FileSystem;
++        const settings = yield* DesktopAppSettings.DesktopAppSettings;
++        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
++        yield* fileSystem.writeFileString(
++          environment.desktopSettingsPath,
++          `${JSON.stringify({ localEnvironmentEnabled: false }, null, 2)}\n`,
++        );
++        yield* fileSystem.writeFileString(
++          environment.gcodeDesktopSettingsPath,
++          `${JSON.stringify({ localEnvironmentEnabled: true }, null, 2)}\n`,
++        );
++
++        const loaded = yield* settings.load;
++        assert.equal(loaded.localEnvironmentEnabled, true);
++
++        yield* settings.setServerExposureMode("network-accessible");
++
++        const gcodeDoc = JSON.parse(
++          yield* fileSystem.readFileString(environment.gcodeDesktopSettingsPath),
++        ) as Record<string, unknown>;
++        assert.equal(gcodeDoc.localEnvironmentEnabled, true);
++      }),
++    ),
++  );
+ });
+diff --git a/apps/desktop/src/settings/DesktopAppSettings.ts b/apps/desktop/src/settings/DesktopAppSettings.ts
+index e81da706606481dc9e86b924a81d247ac9cb9763..fb6c37d363a0a110a3f81a2dd05b39c05437349e 100644
+--- a/apps/desktop/src/settings/DesktopAppSettings.ts
++++ b/apps/desktop/src/settings/DesktopAppSettings.ts
+@@ -4,6 +4,11 @@ import {
+   type DesktopServerExposureMode,
+   type DesktopUpdateChannel,
+ } from "@t3tools/contracts";
++import {
++  GCODE_DESKTOP_SETTING_KEYS,
++  mergeGcodeSettingsRecord,
++  partitionGcodeSettingsRecord,
++} from "@t3tools/shared/gcodeSettings";
+ import { fromLenientJson } from "@t3tools/shared/schemaJson";
+ import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
+ import * as Context from "effect/Context";
+@@ -115,7 +120,11 @@ type DesktopSettingsDocument = typeof DesktopSettingsDocument.Type;
+ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+ 
+ const DesktopSettingsJson = fromLenientJson(DesktopSettingsDocument);
+-const decodeDesktopSettingsJson = Schema.decodeEffect(DesktopSettingsJson);
++const DesktopSettingsRecordJson = fromLenientJson(Schema.Record(Schema.String, Schema.Unknown));
++const decodeDesktopSettingsRecordJson = Schema.decodeEffect(DesktopSettingsRecordJson);
++const encodeDesktopSettingsRecordJson = Schema.encodeEffect(DesktopSettingsRecordJson);
++const decodeDesktopSettingsDocumentValue = Schema.decodeUnknownEffect(DesktopSettingsDocument);
++const encodeDesktopSettingsDocumentValue = Schema.encodeEffect(DesktopSettingsDocument);
+ const encodeDesktopSettingsJson = Schema.encodeEffect(DesktopSettingsJson);
+ const decodeDesktopWindowBounds = Schema.decodeUnknownOption(DesktopWindowBoundsSchema);
+ const desktopWindowBoundsEquivalence = Schema.toEquivalence(DesktopWindowBoundsSchema);
+@@ -387,56 +396,176 @@ function applyWslWindowsFallback(settings: DesktopSettings): DesktopSettings {
+ }
+ 
+ // Fails only when the file may exist but could not be read; a missing file means defaults.
+-function readSettings(
++const readOptionalDesktopSettingsFile = (
+   fileSystem: FileSystem.FileSystem,
+   settingsPath: string,
+-  appVersion: string,
+-): Effect.Effect<DesktopSettings, PlatformError.PlatformError> {
+-  const defaultSettings = resolveDefaultDesktopSettings(appVersion);
+-
+-  return fileSystem.readFileString(settingsPath).pipe(
++): Effect.Effect<Option.Option<string>, PlatformError.PlatformError> =>
++  fileSystem.readFileString(settingsPath).pipe(
+     Effect.asSome,
+     Effect.catchIf(
+       (cause) => cause.reason._tag === "NotFound",
+       () => Effect.succeed(Option.none<string>()),
+     ),
+-    Effect.flatMap(
+-      Option.match({
+-        onNone: () => Effect.succeed(defaultSettings),
+-        onSome: (raw) =>
+-          decodeDesktopSettingsJson(raw).pipe(
+-            Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
+-            Effect.orElseSucceed(() => defaultSettings),
+-          ),
+-      }),
+-    ),
+   );
++
++function readSettings(
++  fileSystem: FileSystem.FileSystem,
++  settingsPath: string,
++  gcodeSettingsPath: string,
++  appVersion: string,
++): Effect.Effect<DesktopSettings, PlatformError.PlatformError> {
++  const defaultSettings = resolveDefaultDesktopSettings(appVersion);
++
++  return Effect.gen(function* () {
++    const stockRaw = yield* readOptionalDesktopSettingsFile(fileSystem, settingsPath);
++    const gcodeRaw = yield* readOptionalDesktopSettingsFile(fileSystem, gcodeSettingsPath);
++    if (Option.isNone(stockRaw) && Option.isNone(gcodeRaw)) {
++      return defaultSettings;
++    }
++
++    const stockRecord = Option.isSome(stockRaw)
++      ? yield* decodeDesktopSettingsRecordJson(stockRaw.value).pipe(
++          Effect.orElseSucceed(() => undefined),
++        )
++      : undefined;
++    const gcodeRecord = Option.isSome(gcodeRaw)
++      ? yield* decodeDesktopSettingsRecordJson(gcodeRaw.value).pipe(
++          Effect.orElseSucceed(() => undefined),
++        )
++      : undefined;
++
++    if (stockRecord === undefined && gcodeRecord === undefined) {
++      return defaultSettings;
++    }
++
++    return yield* decodeDesktopSettingsDocumentValue(
++      mergeGcodeSettingsRecord(stockRecord, gcodeRecord),
++    ).pipe(
++      Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
++      Effect.orElseSucceed(() => defaultSettings),
++    );
++  });
+ }
+ 
++const writeEncodedDesktopSettingsFile = Effect.fn("desktop.settings.writeEncodedFile")(
++  function* (input: {
++    readonly fileSystem: FileSystem.FileSystem;
++    readonly path: Path.Path;
++    readonly settingsPath: string;
++    readonly encoded: string;
++    readonly suffix: string;
++  }): Effect.fn.Return<void, DesktopSettingsWriteError> {
++    const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
++      Effect.provideService(FileSystem.FileSystem, input.fileSystem),
++      Effect.provideService(Path.Path, input.path),
++      Effect.mapError(
++        (cause) =>
++          new DesktopSettingsWriteError({
++            operation: "resolve-symlink",
++            path: input.settingsPath,
++            cause,
++          }),
++      ),
++    );
++    const directory = input.path.dirname(targetPath);
++    const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
++    yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
++      Effect.mapError(
++        (cause) =>
++          new DesktopSettingsWriteError({
++            operation: "create-directory",
++            path: directory,
++            cause,
++          }),
++      ),
++    );
++    yield* Effect.gen(function* () {
++      yield* input.fileSystem.writeFileString(tempPath, `${input.encoded}\n`).pipe(
++        Effect.mapError(
++          (cause) =>
++            new DesktopSettingsWriteError({
++              operation: "write-temporary-file",
++              path: tempPath,
++              cause,
++            }),
++        ),
++      );
++      yield* input.fileSystem.rename(tempPath, targetPath).pipe(
++        Effect.mapError(
++          (cause) =>
++            new DesktopSettingsWriteError({
++              operation: "replace-settings-file",
++              path: input.settingsPath,
++              cause,
++            }),
++        ),
++      );
++    }).pipe(
++      Effect.ensuring(input.fileSystem.remove(tempPath, { force: true }).pipe(Effect.ignore)),
++    );
++  },
++);
++
+ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (input: {
+   readonly fileSystem: FileSystem.FileSystem;
+   readonly path: Path.Path;
+   readonly settingsPath: string;
++  readonly gcodeSettingsPath: string;
+   readonly settings: DesktopSettings;
+   readonly defaultSettings: DesktopSettings;
+   readonly suffix: string;
+ }): Effect.fn.Return<void, DesktopSettingsWriteError> {
+-  const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
+-    Effect.provideService(FileSystem.FileSystem, input.fileSystem),
+-    Effect.provideService(Path.Path, input.path),
++  const document = toDesktopSettingsDocument(input.settings, input.defaultSettings);
++  const encodedRecord = yield* encodeDesktopSettingsDocumentValue(document).pipe(
+     Effect.mapError(
+       (cause) =>
+         new DesktopSettingsWriteError({
+-          operation: "resolve-symlink",
++          operation: "encode-document",
+           path: input.settingsPath,
+           cause,
+         }),
+     ),
+   );
+-  const directory = input.path.dirname(targetPath);
+-  const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
+-  const encoded = yield* encodeDesktopSettingsJson(
+-    toDesktopSettingsDocument(input.settings, input.defaultSettings),
++  const previousGcodeRaw = yield* input.fileSystem
++    .readFileString(input.gcodeSettingsPath)
++    .pipe(Effect.option);
++  const existingOverrideKeys = Option.isSome(previousGcodeRaw)
++    ? yield* decodeDesktopSettingsRecordJson(previousGcodeRaw.value).pipe(
++        Effect.map((doc) => new Set(Object.keys(doc))),
++        Effect.orElseSucceed(() => new Set<string>()),
++      )
++    : new Set<string>();
++  const partitioned = partitionGcodeSettingsRecord({
++    record: encodedRecord as unknown as Record<string, unknown>,
++    gcodeKeys: GCODE_DESKTOP_SETTING_KEYS,
++    existingOverrideKeys,
++  });
++
++  if (existingOverrideKeys.size > 0) {
++    const fullEncoded = (yield* encodeDesktopSettingsDocumentValue(
++      input.settings as unknown as DesktopSettingsDocument,
++    ).pipe(
++      Effect.mapError(
++        (cause) =>
++          new DesktopSettingsWriteError({
++            operation: "encode-document",
++            path: input.settingsPath,
++            cause,
++          }),
++      ),
++    )) as unknown as Record<string, unknown>;
++    for (const key of existingOverrideKeys) {
++      if (!Object.hasOwn(partitioned.gcode, key) && Object.hasOwn(fullEncoded, key)) {
++        partitioned.gcode[key] = fullEncoded[key];
++      }
++    }
++  }
++
++  const hasGcodeKeys = Object.keys(partitioned.gcode).length > 0;
++  const stockEncoded = yield* (
++    !hasGcodeKeys
++      ? encodeDesktopSettingsJson(document)
++      : encodeDesktopSettingsRecordJson(partitioned.stock)
+   ).pipe(
+     Effect.mapError(
+       (cause) =>
+@@ -447,38 +576,50 @@ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (inp
+         }),
+     ),
+   );
+-  yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
+-    Effect.mapError(
+-      (cause) =>
+-        new DesktopSettingsWriteError({
+-          operation: "create-directory",
+-          path: directory,
+-          cause,
+-        }),
+-    ),
+-  );
+-  yield* Effect.gen(function* () {
+-    yield* input.fileSystem.writeFileString(tempPath, `${encoded}\n`).pipe(
+-      Effect.mapError(
+-        (cause) =>
+-          new DesktopSettingsWriteError({
+-            operation: "write-temporary-file",
+-            path: tempPath,
+-            cause,
+-          }),
+-      ),
+-    );
+-    yield* input.fileSystem.rename(tempPath, targetPath).pipe(
++
++  let overlayMutated = false;
++  if (hasGcodeKeys || existingOverrideKeys.size > 0) {
++    const gcodeEncoded = yield* encodeDesktopSettingsRecordJson(partitioned.gcode).pipe(
+       Effect.mapError(
+         (cause) =>
+           new DesktopSettingsWriteError({
+-            operation: "replace-settings-file",
+-            path: input.settingsPath,
++            operation: "encode-document",
++            path: input.gcodeSettingsPath,
+             cause,
+           }),
+       ),
+     );
+-  }).pipe(Effect.ensuring(input.fileSystem.remove(tempPath, { force: true }).pipe(Effect.ignore)));
++    yield* writeEncodedDesktopSettingsFile({
++      fileSystem: input.fileSystem,
++      path: input.path,
++      settingsPath: input.gcodeSettingsPath,
++      encoded: gcodeEncoded,
++      suffix: `${input.suffix}-gcode`,
++    });
++    overlayMutated = true;
++  }
++
++  yield* writeEncodedDesktopSettingsFile({
++    fileSystem: input.fileSystem,
++    path: input.path,
++    settingsPath: input.settingsPath,
++    encoded: stockEncoded,
++    suffix: input.suffix,
++  }).pipe(
++    Effect.onError(() =>
++      overlayMutated
++        ? Option.isSome(previousGcodeRaw)
++          ? writeEncodedDesktopSettingsFile({
++              fileSystem: input.fileSystem,
++              path: input.path,
++              settingsPath: input.gcodeSettingsPath,
++              encoded: previousGcodeRaw.value.replace(/\n$/, ""),
++              suffix: `${input.suffix}-gcode-rollback`,
++            }).pipe(Effect.ignore)
++          : input.fileSystem.remove(input.gcodeSettingsPath, { force: true }).pipe(Effect.ignore)
++        : Effect.void,
++    ),
++  );
+ });
+ 
+ /** @public */
+@@ -516,6 +657,7 @@ export const make = Effect.gen(function* () {
+                     fileSystem,
+                     path,
+                     settingsPath: environment.desktopSettingsPath,
++                    gcodeSettingsPath: environment.gcodeDesktopSettingsPath,
+                     settings: nextSettings,
+                     defaultSettings: environment.defaultDesktopSettings,
+                     suffix,
+@@ -534,6 +676,7 @@ export const make = Effect.gen(function* () {
+       const settings = yield* readSettings(
+         fileSystem,
+         environment.desktopSettingsPath,
++        environment.gcodeDesktopSettingsPath,
+         environment.appVersion,
+       ).pipe(
+         Effect.catch((cause) =>
+diff --git a/apps/desktop/src/settings/DesktopClientSettings.test.ts b/apps/desktop/src/settings/DesktopClientSettings.test.ts
+index 536eee9cfadd9db3225e7e994188f344bfb950ff..0f582141a8ca1a6f016dcd8bd701807915bbe4f5 100644
+--- a/apps/desktop/src/settings/DesktopClientSettings.test.ts
++++ b/apps/desktop/src/settings/DesktopClientSettings.test.ts
+@@ -291,4 +291,48 @@ describe("DesktopClientSettings", () => {
+       }),
+     ),
+   );
++
++  it.effect("merges gcode client-settings overrides on read and keeps them split on write", () =>
++    withClientSettings(
++      Effect.gen(function* () {
++        const environment = yield* DesktopEnvironment.DesktopEnvironment;
++        const fileSystem = yield* FileSystem.FileSystem;
++        const settings = yield* DesktopClientSettings.DesktopClientSettings;
++        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
++        yield* fileSystem.makeDirectory(environment.gcodeStateDir, { recursive: true });
++        yield* fileSystem.writeFileString(
++          environment.clientSettingsPath,
++          `${JSON.stringify({ timestampFormat: "24-hour", confirmThreadDelete: true }, null, 2)}\n`,
++        );
++        yield* fileSystem.writeFileString(
++          environment.gcodeClientSettingsPath,
++          `${JSON.stringify({ timestampFormat: "12-hour" }, null, 2)}\n`,
++        );
++
++        const loaded = yield* settings.get;
++        assert.isTrue(Option.isSome(loaded));
++        if (Option.isSome(loaded)) {
++          assert.equal(loaded.value.timestampFormat, "12-hour");
++          assert.equal(loaded.value.confirmThreadDelete, true);
++
++          yield* settings.set({
++            ...loaded.value,
++            timestampFormat: "locale",
++            confirmThreadDelete: false,
++          });
++        }
++
++        const stockDoc = JSON.parse(
++          yield* fileSystem.readFileString(environment.clientSettingsPath),
++        ) as Record<string, unknown>;
++        const gcodeDoc = JSON.parse(
++          yield* fileSystem.readFileString(environment.gcodeClientSettingsPath),
++        ) as Record<string, unknown>;
++        assert.equal(stockDoc.confirmThreadDelete, false);
++        assert.isFalse(Object.hasOwn(stockDoc, "timestampFormat"));
++        assert.equal(gcodeDoc.timestampFormat, "locale");
++        assert.isFalse(Object.hasOwn(gcodeDoc, "confirmThreadDelete"));
++      }),
++    ),
++  );
+ });
+diff --git a/apps/desktop/src/settings/DesktopClientSettings.ts b/apps/desktop/src/settings/DesktopClientSettings.ts
+index b840bb7a058e3d6237ae37b89eb93052a35e7236..caef07b7436492fccf1b45158ce9a5e3f2b0364b 100644
+--- a/apps/desktop/src/settings/DesktopClientSettings.ts
++++ b/apps/desktop/src/settings/DesktopClientSettings.ts
+@@ -1,4 +1,10 @@
+ import { ClientSettingsSchema, type ClientSettings } from "@t3tools/contracts";
++import {
++  GCODE_CLIENT_SETTING_KEYS,
++  isPlainRecord,
++  mergeGcodeSettingsRecord,
++  partitionGcodeSettingsRecord,
++} from "@t3tools/shared/gcodeSettings";
+ import { fromLenientJson } from "@t3tools/shared/schemaJson";
+ import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
+ import * as Context from "effect/Context";
+@@ -9,24 +15,63 @@ import * as Layer from "effect/Layer";
+ import * as Option from "effect/Option";
+ import * as Path from "effect/Path";
+ import * as Schema from "effect/Schema";
++import * as Semaphore from "effect/Semaphore";
+ import * as Ref from "effect/Ref";
+ 
+ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
+ 
+ const ClientSettingsJson = fromLenientJson(ClientSettingsSchema);
+-const decodeClientSettingsDocument = Schema.decodeEffect(
+-  fromLenientJson(Schema.Record(Schema.String, Schema.Unknown)),
+-);
++const ClientSettingsRecordJson = fromLenientJson(Schema.Record(Schema.String, Schema.Unknown));
++const decodeClientSettingsDocument = Schema.decodeEffect(ClientSettingsRecordJson);
++const encodeClientSettingsRecordJson = Schema.encodeEffect(ClientSettingsRecordJson);
+ const decodeClientSettingsValue = Schema.decodeUnknownEffect(ClientSettingsSchema);
+-const decodeClientSettingsJson = Effect.fnUntraced(function* (raw: string) {
+-  const document = yield* decodeClientSettingsDocument(raw);
+-  // Select the shape before validation so invalid legacy settings cannot become defaults.
+-  return yield* decodeClientSettingsValue(
+-    Object.hasOwn(document, "settings") ? document.settings : document,
+-  );
+-});
++const encodeClientSettingsValue = Schema.encodeEffect(ClientSettingsSchema);
+ const encodeClientSettingsJson = Schema.encodeEffect(ClientSettingsJson);
+ 
++const readOptionalSettingsString = (
++  fileSystem: FileSystem.FileSystem,
++  settingsPath: string,
++): Effect.Effect<Option.Option<string>, DesktopClientSettingsReadError> =>
++  fileSystem.readFileString(settingsPath).pipe(
++    Effect.asSome,
++    Effect.catchTags({
++      PlatformError: (cause) =>
++        cause.reason._tag === "NotFound"
++          ? Effect.succeed(Option.none<string>())
++          : Effect.logWarning("Could not read desktop client settings.", cause).pipe(
++              Effect.annotateLogs({ settingsPath }),
++              Effect.andThen(
++                Effect.fail(
++                  new DesktopClientSettingsReadError({
++                    operation: "read-file",
++                    path: settingsPath,
++                    cause,
++                  }),
++                ),
++              ),
++            ),
++    }),
++  );
++
++const decodeClientSettingsDocumentAt = (raw: string, settingsPath: string) =>
++  decodeClientSettingsDocument(raw).pipe(
++    Effect.catchTags({
++      SchemaError: (cause) =>
++        Effect.logWarning("Could not decode desktop client settings.", cause).pipe(
++          Effect.annotateLogs({ settingsPath }),
++          Effect.andThen(
++            Effect.fail(
++              new DesktopClientSettingsReadError({
++                operation: "decode-document",
++                path: settingsPath,
++                cause,
++              }),
++            ),
++          ),
++        ),
++    }),
++  );
++
+ export class DesktopClientSettingsReadError extends Schema.TaggedError<DesktopClientSettingsReadError>()(
+   "DesktopClientSettingsReadError",
+   {
+@@ -72,60 +117,63 @@ export class DesktopClientSettings extends Context.Service<
+   }
+ >()("@t3tools/desktop/settings/DesktopClientSettings") {}
+ 
+-const readClientSettings = (
++const readClientSettings = Effect.fnUntraced(function* (
+   fileSystem: FileSystem.FileSystem,
+   settingsPath: string,
+-): Effect.Effect<Option.Option<ClientSettings>, DesktopClientSettingsReadError> =>
+-  fileSystem.readFileString(settingsPath).pipe(
+-    Effect.asSome,
+-    Effect.catchTags({
+-      PlatformError: (cause) =>
+-        cause.reason._tag === "NotFound"
+-          ? Effect.succeed(Option.none<string>())
+-          : Effect.logWarning("Could not read desktop client settings.", cause).pipe(
+-              Effect.annotateLogs({ settingsPath }),
+-              Effect.andThen(
+-                Effect.fail(
+-                  new DesktopClientSettingsReadError({
+-                    operation: "read-file",
+-                    path: settingsPath,
+-                    cause,
+-                  }),
+-                ),
++  gcodeSettingsPath: string,
++): Effect.fn.Return<Option.Option<ClientSettings>, DesktopClientSettingsReadError> {
++  const stockRaw = yield* readOptionalSettingsString(fileSystem, settingsPath);
++  const gcodeRaw = yield* readOptionalSettingsString(fileSystem, gcodeSettingsPath);
++  if (Option.isNone(stockRaw) && Option.isNone(gcodeRaw)) {
++    return Option.none<ClientSettings>();
++  }
++
++  const stockDocument = Option.isSome(stockRaw)
++    ? yield* decodeClientSettingsDocumentAt(stockRaw.value, settingsPath)
++    : undefined;
++  const gcodeDocument = Option.isSome(gcodeRaw)
++    ? yield* decodeClientSettingsDocumentAt(gcodeRaw.value, gcodeSettingsPath)
++    : undefined;
++
++  // Select the shape before validation so invalid legacy settings cannot become defaults.
++  const stockValue: unknown =
++    stockDocument !== undefined && Object.hasOwn(stockDocument, "settings")
++      ? stockDocument.settings
++      : stockDocument;
++  const mergedValue: unknown =
++    gcodeDocument === undefined
++      ? stockValue
++      : stockValue === undefined || isPlainRecord(stockValue)
++        ? mergeGcodeSettingsRecord(stockValue, gcodeDocument)
++        : stockValue;
++  const primaryPath = Option.isSome(stockRaw) ? settingsPath : gcodeSettingsPath;
++
++  return Option.some(
++    yield* decodeClientSettingsValue(mergedValue).pipe(
++      Effect.catchTags({
++        SchemaError: (cause) =>
++          Effect.logWarning("Could not decode desktop client settings.", cause).pipe(
++            Effect.annotateLogs({ settingsPath: primaryPath }),
++            Effect.andThen(
++              Effect.fail(
++                new DesktopClientSettingsReadError({
++                  operation: "decode-document",
++                  path: primaryPath,
++                  cause,
++                }),
+               ),
+             ),
+-    }),
+-    Effect.flatMap(
+-      Option.match({
+-        onNone: () => Effect.succeed(Option.none<ClientSettings>()),
+-        onSome: (raw) =>
+-          decodeClientSettingsJson(raw).pipe(
+-            Effect.asSome,
+-            Effect.catchTags({
+-              SchemaError: (cause) =>
+-                Effect.logWarning("Could not decode desktop client settings.", cause).pipe(
+-                  Effect.annotateLogs({ settingsPath }),
+-                  Effect.andThen(
+-                    Effect.fail(
+-                      new DesktopClientSettingsReadError({
+-                        operation: "decode-document",
+-                        path: settingsPath,
+-                        cause,
+-                      }),
+-                    ),
+-                  ),
+-                ),
+-            }),
+           ),
+       }),
+     ),
+   );
++});
+ 
+-const writeClientSettings = Effect.fnUntraced(function* (input: {
++const writeEncodedClientSettingsFile = Effect.fnUntraced(function* (input: {
+   readonly fileSystem: FileSystem.FileSystem;
+   readonly path: Path.Path;
+   readonly settingsPath: string;
+-  readonly settings: ClientSettings;
++  readonly encoded: string;
+   readonly suffix: string;
+ }): Effect.fn.Return<void, DesktopClientSettingsWriteError> {
+   const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
+@@ -142,16 +190,6 @@ const writeClientSettings = Effect.fnUntraced(function* (input: {
+   );
+   const directory = input.path.dirname(targetPath);
+   const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
+-  const encoded = yield* encodeClientSettingsJson(input.settings).pipe(
+-    Effect.mapError(
+-      (cause) =>
+-        new DesktopClientSettingsWriteError({
+-          operation: "encode-document",
+-          path: input.settingsPath,
+-          cause,
+-        }),
+-    ),
+-  );
+   yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
+     Effect.mapError(
+       (cause) =>
+@@ -163,7 +201,7 @@ const writeClientSettings = Effect.fnUntraced(function* (input: {
+     ),
+   );
+   yield* Effect.gen(function* () {
+-    yield* input.fileSystem.writeFileString(tempPath, `${encoded}\n`).pipe(
++    yield* input.fileSystem.writeFileString(tempPath, `${input.encoded}\n`).pipe(
+       Effect.mapError(
+         (cause) =>
+           new DesktopClientSettingsWriteError({
+@@ -186,27 +224,129 @@ const writeClientSettings = Effect.fnUntraced(function* (input: {
+   }).pipe(Effect.ensuring(input.fileSystem.remove(tempPath, { force: true }).pipe(Effect.ignore)));
+ });
+ 
++const writeClientSettings = Effect.fnUntraced(function* (input: {
++  readonly fileSystem: FileSystem.FileSystem;
++  readonly path: Path.Path;
++  readonly settingsPath: string;
++  readonly gcodeSettingsPath: string;
++  readonly settings: ClientSettings;
++  readonly suffix: string;
++}): Effect.fn.Return<void, DesktopClientSettingsWriteError> {
++  const encodedRecord = yield* encodeClientSettingsValue(input.settings).pipe(
++    Effect.mapError(
++      (cause) =>
++        new DesktopClientSettingsWriteError({
++          operation: "encode-document",
++          path: input.settingsPath,
++          cause,
++        }),
++    ),
++  );
++  const previousGcodeRaw = yield* input.fileSystem
++    .readFileString(input.gcodeSettingsPath)
++    .pipe(Effect.option);
++  const previousGcodeDoc = Option.isSome(previousGcodeRaw)
++    ? yield* decodeClientSettingsDocument(previousGcodeRaw.value).pipe(Effect.option)
++    : Option.none<Record<string, unknown>>();
++  const existingOverrideKeys = Option.isSome(previousGcodeDoc)
++    ? new Set(Object.keys(previousGcodeDoc.value))
++    : new Set<string>();
++  const previousGcodeIsValidEmpty =
++    Option.isSome(previousGcodeDoc) && existingOverrideKeys.size === 0;
++  const partitioned = partitionGcodeSettingsRecord({
++    record: encodedRecord as unknown as Record<string, unknown>,
++    gcodeKeys: GCODE_CLIENT_SETTING_KEYS,
++    existingOverrideKeys,
++  });
++
++  const hasGcodeKeys = Object.keys(partitioned.gcode).length > 0;
++  const stockEncoded = yield* (
++    !hasGcodeKeys
++      ? encodeClientSettingsJson(input.settings)
++      : encodeClientSettingsRecordJson(partitioned.stock)
++  ).pipe(
++    Effect.mapError(
++      (cause) =>
++        new DesktopClientSettingsWriteError({
++          operation: "encode-document",
++          path: input.settingsPath,
++          cause,
++        }),
++    ),
++  );
++
++  let overlayMutated = false;
++  if (hasGcodeKeys || (Option.isSome(previousGcodeRaw) && !previousGcodeIsValidEmpty)) {
++    const gcodeEncoded = yield* encodeClientSettingsRecordJson(partitioned.gcode).pipe(
++      Effect.mapError(
++        (cause) =>
++          new DesktopClientSettingsWriteError({
++            operation: "encode-document",
++            path: input.gcodeSettingsPath,
++            cause,
++          }),
++      ),
++    );
++    yield* writeEncodedClientSettingsFile({
++      fileSystem: input.fileSystem,
++      path: input.path,
++      settingsPath: input.gcodeSettingsPath,
++      encoded: gcodeEncoded,
++      suffix: `${input.suffix}-gcode`,
++    });
++    overlayMutated = true;
++  }
++
++  yield* writeEncodedClientSettingsFile({
++    fileSystem: input.fileSystem,
++    path: input.path,
++    settingsPath: input.settingsPath,
++    encoded: stockEncoded,
++    suffix: input.suffix,
++  }).pipe(
++    Effect.onError(() =>
++      overlayMutated
++        ? Option.isSome(previousGcodeRaw)
++          ? writeEncodedClientSettingsFile({
++              fileSystem: input.fileSystem,
++              path: input.path,
++              settingsPath: input.gcodeSettingsPath,
++              encoded: previousGcodeRaw.value.replace(/\n$/, ""),
++              suffix: `${input.suffix}-gcode-rollback`,
++            }).pipe(Effect.ignore)
++          : input.fileSystem.remove(input.gcodeSettingsPath, { force: true }).pipe(Effect.ignore)
++        : Effect.void,
++    ),
++  );
++});
++
+ export const make = Effect.gen(function* () {
+   const environment = yield* DesktopEnvironment.DesktopEnvironment;
+   const fileSystem = yield* FileSystem.FileSystem;
+   const path = yield* Path.Path;
+   const random = yield* SecureRandom.SecureRandom;
++  const writeSemaphore = yield* Semaphore.make(1);
+ 
+   return DesktopClientSettings.of({
+-    get: readClientSettings(fileSystem, environment.clientSettingsPath).pipe(
+-      Effect.withSpan("desktop.clientSettings.get"),
+-    ),
++    get: readClientSettings(
++      fileSystem,
++      environment.clientSettingsPath,
++      environment.gcodeClientSettingsPath,
++    ).pipe(Effect.withSpan("desktop.clientSettings.get")),
+     set: Effect.fn("desktop.clientSettings.set")(function (settings) {
+-      return random.uuidV4().pipe(
+-        Effect.map((uuid) => uuid.replace(/-/g, "")),
+-        Effect.flatMap((suffix) =>
+-          writeClientSettings({
+-            fileSystem,
+-            path,
+-            settingsPath: environment.clientSettingsPath,
+-            settings,
+-            suffix,
+-          }),
++      return writeSemaphore.withPermits(1)(
++        random.uuidV4().pipe(
++          Effect.map((uuid) => uuid.replace(/-/g, "")),
++          Effect.flatMap((suffix) =>
++            writeClientSettings({
++              fileSystem,
++              path,
++              settingsPath: environment.clientSettingsPath,
++              gcodeSettingsPath: environment.gcodeClientSettingsPath,
++              settings,
++              suffix,
++            }),
++          ),
+         ),
+       );
+     }),
 diff --git a/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts b/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts
 index 7be39dbe1562d26af531f2ebbb7fd90b64ccf476..93318cde2b44df5c74cbe08b9f191b9ba309178a 100644
 --- a/apps/desktop/src/settings/DesktopSavedEnvironments.test.ts
@@ -5471,7 +6314,7 @@ index 79d7367bbcea3ff6d8fd0ba4d4f9cd279be65aea..2ba1aa6e2dadd09a9ddf79136a9c28a3
        defaultId: 0,
        cancelId: 1,
 diff --git a/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts b/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts
-index b5e12bd3514b044422ff2138426544bee4ff25e7..8a838ec47886920c4575bc17c124abc0deb9d553 100644
+index b5e12bd3514b044422ff2138426544bee4ff25e7..d56d656740a00ccf2d8f33280a4004acf99f92ce 100644
 --- a/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts
 +++ b/apps/desktop/src/wsl/DesktopWslEnvironment.test.ts
 @@ -120,21 +120,21 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
@@ -5509,9 +6352,9 @@ index b5e12bd3514b044422ff2138426544bee4ff25e7..8a838ec47886920c4575bc17c124abc0
 -      runtimeParent: `${work}/home/.t3/wsl-runtime`,
 -      runtimeRoot: `${work}/home/.t3/wsl-runtime/${runtimeId}`,
 -      serverEntry: `${work}/home/.t3/wsl-runtime/${runtimeId}/t3`,
-+      runtimeParent: `${work}/home/.t3/gcode-wsl-runtime`,
-+      runtimeRoot: `${work}/home/.t3/gcode-wsl-runtime/${runtimeId}`,
-+      serverEntry: `${work}/home/.t3/gcode-wsl-runtime/${runtimeId}/gcode`,
++      runtimeParent: `${work}/home/.t3/gcode/wsl-runtime`,
++      runtimeRoot: `${work}/home/.t3/gcode/wsl-runtime/${runtimeId}`,
++      serverEntry: `${work}/home/.t3/gcode/wsl-runtime/${runtimeId}/gcode`,
        installScript,
        install: (archive?: string, sha?: string, t3Home?: string | null) =>
          runShell(installScript(archive, sha, t3Home)),
@@ -5525,7 +6368,7 @@ index b5e12bd3514b044422ff2138426544bee4ff25e7..8a838ec47886920c4575bc17c124abc0
      expect(install.status, install.stderr).toBe(0);
 -    expect(parseWslRuntimeRoot(install.stdout)).toBe(`${t3Home}/wsl-runtime/${fixture.runtimeId}`);
 +    expect(parseWslRuntimeRoot(install.stdout)).toBe(
-+      `${t3Home}/gcode-wsl-runtime/${fixture.runtimeId}`,
++      `${t3Home}/gcode/wsl-runtime/${fixture.runtimeId}`,
 +    );
      expect(runShell(`test ! -e ${sh(`${fixture.work}/home/.t3`)}`).status).toBe(0);
  
@@ -5546,7 +6389,7 @@ index b5e12bd3514b044422ff2138426544bee4ff25e7..8a838ec47886920c4575bc17c124abc0
          "work=$(mktemp -d)",
          'home="$work/home"',
 -        'runtime_parent="$home/.t3/wsl-runtime"',
-+        'runtime_parent="$home/.t3/gcode-wsl-runtime"',
++        'runtime_parent="$home/.t3/gcode/wsl-runtime"',
          'mkdir -p "$runtime_parent"',
          'make_ready() { mkdir -p "$runtime_parent/$1"; printf ready > "$runtime_parent/$1/.t3code-wsl-runtime-ready"; }',
          "make_ready sha256-current",
@@ -5560,7 +6403,7 @@ index b5e12bd3514b044422ff2138426544bee4ff25e7..8a838ec47886920c4575bc17c124abc0
          `HOME="$home"`,
          "export HOME",
 diff --git a/apps/desktop/src/wsl/DesktopWslEnvironment.ts b/apps/desktop/src/wsl/DesktopWslEnvironment.ts
-index afd9ef013299d111992f081bbb230ee4dc805289..00421d16b8bfa6e5a56966dbdb554ab3b585c66d 100644
+index afd9ef013299d111992f081bbb230ee4dc805289..569d942f1ffc85d8f5348f98a602c8bbef5b7b96 100644
 --- a/apps/desktop/src/wsl/DesktopWslEnvironment.ts
 +++ b/apps/desktop/src/wsl/DesktopWslEnvironment.ts
 @@ -273,8 +273,8 @@ const sanitizeWslRuntimeId = (value: string): string => value.replace(/[^A-Za-z0
@@ -5569,8 +6412,8 @@ index afd9ef013299d111992f081bbb230ee4dc805289..00421d16b8bfa6e5a56966dbdb554ab3
    t3Home === null
 -    ? 'runtime_parent="$HOME/.t3/wsl-runtime"'
 -    : `runtime_parent=${shellQuote(`${t3Home}/wsl-runtime`)}`;
-+    ? 'runtime_parent="$HOME/.t3/gcode-wsl-runtime"'
-+    : `runtime_parent=${shellQuote(`${t3Home}/gcode-wsl-runtime`)}`;
++    ? 'runtime_parent="$HOME/.t3/gcode/wsl-runtime"'
++    : `runtime_parent=${shellQuote(`${t3Home}/gcode/wsl-runtime`)}`;
  
  // A null archive path asks for a staging directory to copy the archive into, unless the cache is ready.
  export const buildWslRuntimeInstallScript = (
@@ -43167,6 +44010,61 @@ index 27b66c7f5b2ee82432e0b1fc4c0ad12e53e7595f..f9feabdb9b385175770abffcbcc98887
    const marker = yield* fs.stat(markerPath).pipe(Effect.option);
    if (Option.isNone(marker)) {
      return false;
+diff --git a/apps/server/src/config.ts b/apps/server/src/config.ts
+index c1ee36ea1c48536aef349e13e81722eb50b7caab..c3419f01d815bc7151258bf5014623f72645bc93 100644
+--- a/apps/server/src/config.ts
++++ b/apps/server/src/config.ts
+@@ -9,6 +9,7 @@ import type * as Redacted from "effect/Redacted";
+ import * as Schema from "effect/Schema";
+ 
+ import type { OtlpEndpointSource } from "@t3tools/contracts";
++import { resolveGcodeStateDir } from "@t3tools/shared/gcodeSettings";
+ import { sweepStalePendingAttachments } from "./attachmentStore.ts";
+ import { markNoCopyOnWrite } from "./noCopyOnWrite.ts";
+ import {
+@@ -37,9 +38,11 @@ export type StartupPresentation = typeof StartupPresentation.Type;
+ 
+ export interface ServerDerivedPaths {
+   readonly stateDir: string;
++  readonly gcodeStateDir: string;
+   readonly dbPath: string;
+   readonly keybindingsConfigPath: string;
+   readonly settingsPath: string;
++  readonly gcodeSettingsPath: string;
+   readonly environmentThemesDir: string;
+   readonly providerStatusCacheDir: string;
+   readonly worktreesDir: string;
+@@ -146,11 +149,17 @@ export const deriveServerPaths = Effect.fn(function* (
+   devUrl: ServerConfig["Service"]["devUrl"],
+   options: DeriveServerPathsOptions = {},
+ ): Effect.fn.Return<ServerDerivedPaths, never, Path.Path> {
+-  const { join } = yield* Path.Path;
++  const { join, basename } = yield* Path.Path;
+   const stateDir = join(
+     baseDir,
+     devUrl !== undefined && !options.baseDirIsExplicit ? "dev" : "userdata",
+   );
++  const gcodeStateDir = resolveGcodeStateDir({
++    baseDir,
++    stateDir,
++    joinPath: join,
++    basename,
++  });
+   const dbPath = join(stateDir, "statev2.sqlite");
+   const attachmentsDir = join(stateDir, "attachments");
+   const logsDir = join(stateDir, "logs");
+@@ -158,9 +167,11 @@ export const deriveServerPaths = Effect.fn(function* (
+   const providerStatusCacheDir = join(baseDir, "caches");
+   return {
+     stateDir,
++    gcodeStateDir,
+     dbPath,
+     keybindingsConfigPath: join(stateDir, "keybindings.json"),
+     settingsPath: join(stateDir, "settings.json"),
++    gcodeSettingsPath: join(gcodeStateDir, "settings.json"),
+     environmentThemesDir: join(stateDir, "themes"),
+     providerStatusCacheDir,
+     worktreesDir: join(baseDir, "worktrees"),
 diff --git a/apps/server/src/feedback/FeedbackReport.ts b/apps/server/src/feedback/FeedbackReport.ts
 index aa4e72f37cb6d6f1723a92c7f001911af13b8fe6..c878e2d1f094ac54bf5c82323f4fcfb10fd93e53 100644
 --- a/apps/server/src/feedback/FeedbackReport.ts
@@ -43299,6 +44197,398 @@ index 5a14cf139577efc0b1ef4947f821c464a66f8884..5cc8251466c8bb2faf57c371ff504496
                },
              },
            },
+diff --git a/apps/server/src/serverSettings.test.ts b/apps/server/src/serverSettings.test.ts
+index 154679c36e3676ca168e9ac2a76b5aae3eec89ab..213465f528bae78b7b57140a806a05d706741c5f 100644
+--- a/apps/server/src/serverSettings.test.ts
++++ b/apps/server/src/serverSettings.test.ts
+@@ -4228,3 +4228,84 @@ it.effect("publishes edits made before the restored settings watch is registered
+     }).pipe(Effect.provide(settingsLayer));
+   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+ );
++
++it.effect("merges gcode server settings overrides on read and keeps them split on write", () =>
++  Effect.gen(function* () {
++    const fs = yield* FileSystem.FileSystem;
++    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-gcode-server-settings-" });
++    const configLayer = ServerConfig.layerTest(process.cwd(), { baseDir });
++    const settingsLayer = layerServerSettings().pipe(Layer.provideMerge(configLayer));
++
++    yield* Effect.gen(function* () {
++      const config = yield* ServerConfig.ServerConfig;
++      const service = yield* ServerSettingsModule.ServerSettingsService;
++      yield* fs.makeDirectory(config.stateDir, { recursive: true });
++      yield* fs.makeDirectory(config.gcodeStateDir, { recursive: true });
++      yield* fs.writeFileString(
++        config.settingsPath,
++        `${JSON.stringify({ defaultRuntimeMode: "full-access", enableAgentBrowserAccess: true }, null, 2)}\n`,
++      );
++      yield* fs.writeFileString(
++        config.gcodeSettingsPath,
++        `${JSON.stringify({ defaultRuntimeMode: "approval-required" }, null, 2)}\n`,
++      );
++
++      yield* service.start;
++      const loaded = yield* service.getSettings;
++      assert.equal(loaded.defaultRuntimeMode, "approval-required");
++      assert.equal(loaded.enableAgentBrowserAccess, true);
++
++      yield* service.updateSettings({ enablePreviewTunnel: false });
++
++      const stockDoc = JSON.parse(yield* fs.readFileString(config.settingsPath)) as Record<
++        string,
++        unknown
++      >;
++      const gcodeDoc = JSON.parse(yield* fs.readFileString(config.gcodeSettingsPath)) as Record<
++        string,
++        unknown
++      >;
++      assert.equal(stockDoc.enablePreviewTunnel, false);
++      assert.isFalse(Object.hasOwn(stockDoc, "defaultRuntimeMode"));
++      assert.equal(gcodeDoc.defaultRuntimeMode, "approval-required");
++      assert.isFalse(Object.hasOwn(gcodeDoc, "enablePreviewTunnel"));
++    }).pipe(Effect.provide(settingsLayer));
++  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
++);
++
++it.effect("preserves a default-valued manual gcode server override across unrelated saves", () =>
++  Effect.gen(function* () {
++    const fs = yield* FileSystem.FileSystem;
++    const baseDir = yield* fs.makeTempDirectoryScoped({
++      prefix: "t3-gcode-server-default-override-",
++    });
++    const configLayer = ServerConfig.layerTest(process.cwd(), { baseDir });
++    const settingsLayer = layerServerSettings().pipe(Layer.provideMerge(configLayer));
++
++    yield* Effect.gen(function* () {
++      const config = yield* ServerConfig.ServerConfig;
++      const service = yield* ServerSettingsModule.ServerSettingsService;
++      yield* fs.makeDirectory(config.stateDir, { recursive: true });
++      yield* fs.makeDirectory(config.gcodeStateDir, { recursive: true });
++      yield* fs.writeFileString(
++        config.settingsPath,
++        `${JSON.stringify({ enablePreviewTunnel: false }, null, 2)}\n`,
++      );
++      yield* fs.writeFileString(
++        config.gcodeSettingsPath,
++        `${JSON.stringify({ enablePreviewTunnel: true }, null, 2)}\n`,
++      );
++
++      yield* service.start;
++      assert.equal((yield* service.getSettings).enablePreviewTunnel, true);
++
++      yield* service.updateSettings({ defaultRuntimeMode: "approval-required" });
++
++      const gcodeDoc = JSON.parse(yield* fs.readFileString(config.gcodeSettingsPath)) as Record<
++        string,
++        unknown
++      >;
++      assert.equal(gcodeDoc.enablePreviewTunnel, true);
++    }).pipe(Effect.provide(settingsLayer));
++  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
++);
+diff --git a/apps/server/src/serverSettings.ts b/apps/server/src/serverSettings.ts
+index a16736eac1e30fc531c48ba455b3f2d1b920fe8f..eb96fc66b085504aa127883087aa2d689a08c3df 100644
+--- a/apps/server/src/serverSettings.ts
++++ b/apps/server/src/serverSettings.ts
+@@ -33,6 +33,12 @@ import * as Duration from "effect/Duration";
+ import * as Equal from "effect/Equal";
+ import * as Effect from "effect/Effect";
+ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
++import {
++  GCODE_SERVER_SETTING_KEYS,
++  isPlainRecord,
++  mergeGcodeSettingsRecord,
++  partitionGcodeSettingsRecord,
++} from "@t3tools/shared/gcodeSettings";
+ import * as Exit from "effect/Exit";
+ import * as FileSystem from "effect/FileSystem";
+ import * as Layer from "effect/Layer";
+@@ -478,12 +484,16 @@ const decodePersistedServerSettingsExit = Schema.decodeUnknownExit(PersistedServ
+  * database, no write, no legacy migration. A missing or unreadable file reads as the defaults.
+  */
+ export const readServerSettingsFromDisk = Effect.gen(function* () {
+-  const { settingsPath } = yield* ServerConfig.ServerConfig;
++  const { settingsPath, gcodeSettingsPath } = yield* ServerConfig.ServerConfig;
+   const fs = yield* FileSystem.FileSystem;
+   const { settings: managed } = yield* ManagedPolicy.ManagedPolicy;
+   const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
++  const gcodeRaw = yield* fs.readFileString(gcodeSettingsPath).pipe(Effect.option);
+   return managed.applyLocks(
+-    Option.isNone(raw) ? managed.defaults : decodeSettingsFile(raw.value, managed).settings,
++    Option.isNone(raw) && Option.isNone(gcodeRaw)
++      ? managed.defaults
++      : decodeSettingsFile(Option.getOrUndefined(raw), managed, Option.getOrUndefined(gcodeRaw))
++          .settings,
+   );
+ }).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
+ const LegacyProviderSettingsJson = fromLenientJson(
+@@ -583,16 +593,40 @@ function readInstanceBinaryPaths(file: unknown): unknown {
+  * legacy fields are rejected, with the cause. Pure, so the CLI reads files as the server does.
+  */
+ function decodeSettingsFile(
+-  raw: string,
++  raw: string | undefined,
+   managed: ManagedPolicy.ManagedPolicy["Service"]["settings"],
++  gcodeRaw?: string,
+ ) {
+-  const parsed = decodeSettingsFileJsonExit(raw);
++  const parsedStock =
++    raw === undefined ? Exit.succeed<unknown>(undefined) : decodeSettingsFileJsonExit(raw);
++  const parsedGcode =
++    gcodeRaw === undefined
++      ? Exit.succeed<unknown>(undefined)
++      : decodeSettingsFileJsonExit(gcodeRaw);
++  const parsed = Exit.isFailure(parsedStock)
++    ? parsedStock
++    : Exit.isFailure(parsedGcode)
++      ? parsedGcode
++      : Exit.succeed(
++          parsedGcode.value === undefined
++            ? parsedStock.value
++            : parsedStock.value === undefined
++              ? parsedGcode.value
++              : isPlainRecord(parsedStock.value) && isPlainRecord(parsedGcode.value)
++                ? mergeGcodeSettingsRecord(parsedStock.value, parsedGcode.value)
++                : isPlainRecord(parsedStock.value)
++                  ? parsedGcode.value
++                  : parsedStock.value,
++        );
+   const decoded = Exit.isFailure(parsed)
+     ? parsed
+     : decodePersistedServerSettingsExit(
+         managed.withDefaults(readInstanceBinaryPaths(readMcpServerSnippets(parsed.value))),
+       );
+-  const legacy = decodeLegacyProviderSettingsJsonExit(raw);
++  const legacy =
++    raw === undefined
++      ? Exit.succeed<Schema.Schema.Type<typeof LegacyProviderSettingsJson>>({})
++      : decodeLegacyProviderSettingsJsonExit(raw);
+   const failure = Exit.isFailure(decoded)
+     ? decoded.cause
+     : Exit.isFailure(legacy)
+@@ -896,7 +930,7 @@ function foldLegacyProjectSettings(
+ }
+ 
+ const make = Effect.gen(function* () {
+-  const { settingsPath } = yield* ServerConfig.ServerConfig;
++  const { settingsPath, gcodeSettingsPath } = yield* ServerConfig.ServerConfig;
+   const fs = yield* FileSystem.FileSystem;
+   const pathService = yield* Path.Path;
+   const secretStore = yield* ServerSecretStore.ServerSecretStore;
+@@ -945,30 +979,133 @@ const make = Effect.gen(function* () {
+     ),
+   );
+ 
++  const readGcodeConfigExists = fs.exists(gcodeSettingsPath).pipe(
++    Effect.mapError(
++      (cause) =>
++        new ServerSettingsError({
++          settingsPath: gcodeSettingsPath,
++          operation: "check-exists",
++          cause,
++        }),
++    ),
++  );
++
++  const readRawGcodeConfig = fs.readFileString(gcodeSettingsPath).pipe(
++    Effect.mapError(
++      (cause) =>
++        new ServerSettingsError({
++          settingsPath: gcodeSettingsPath,
++          operation: "read-file",
++          cause,
++        }),
++    ),
++  );
++
+   // The file before this write, parsed; only read when policy defaults need it.
+   const readStoredSettings = Effect.gen(function* () {
+-    if (!(yield* readConfigExists)) return undefined;
+-    const parsed = decodeSettingsFileJsonExit(yield* readRawConfig);
+-    return Exit.isSuccess(parsed) ? parsed.value : undefined;
++    const stockExists = yield* readConfigExists;
++    const gcodeExists = yield* readGcodeConfigExists;
++    if (!stockExists && !gcodeExists) return undefined;
++    const stockParsed = stockExists ? decodeSettingsFileJsonExit(yield* readRawConfig) : undefined;
++    const gcodeParsed = gcodeExists
++      ? decodeSettingsFileJsonExit(yield* readRawGcodeConfig)
++      : undefined;
++    const stockVal =
++      stockParsed !== undefined && Exit.isSuccess(stockParsed) ? stockParsed.value : undefined;
++    const gcodeVal =
++      gcodeParsed !== undefined && Exit.isSuccess(gcodeParsed) ? gcodeParsed.value : undefined;
++    if (isPlainRecord(stockVal) && isPlainRecord(gcodeVal)) {
++      return mergeGcodeSettingsRecord(stockVal, gcodeVal);
++    }
++    return gcodeVal ?? stockVal;
+   });
+ 
+   const writeSettingsAtomically = Effect.fnUntraced(
+     function* (settings: ServerSettings) {
+       const stripped = stripDefaultServerSettings(settings, managed.defaults) ?? {};
+-      const sparseSettingsJson = yield* encodeServerSettingsJson(
++      const sparseInput =
+         managed.keepStored === undefined
+           ? stripped
+           : managed.keepStored(stripped, settings, yield* readStoredSettings, (key) =>
+               ATOMIC_SETTINGS_KEYS.has(key),
+-            ),
+-      );
++            );
++      const sparseSettingsJson = yield* encodeServerSettingsJson(sparseInput);
++      const previousGcodeRaw = yield* fs.readFileString(gcodeSettingsPath).pipe(Effect.option);
++      const existingOverrideKeys = Option.isSome(previousGcodeRaw)
++        ? (() => {
++            const parsed = decodeSettingsFileJsonExit(previousGcodeRaw.value);
++            return Exit.isSuccess(parsed) && isPlainRecord(parsed.value)
++              ? new Set(Object.keys(parsed.value))
++              : new Set<string>();
++          })()
++        : new Set<string>();
++      const sparseParsed = JSON.parse(sparseSettingsJson) as unknown;
++
++      if (!isPlainRecord(sparseParsed)) {
++        return yield* writeFileStringAtomically({
++          filePath: settingsPath,
++          contents: `${sparseSettingsJson}\n`,
++        }).pipe(
++          Effect.provideService(FileSystem.FileSystem, fs),
++          Effect.provideService(Path.Path, pathService),
++        );
++      }
++
++      const partitioned = partitionGcodeSettingsRecord({
++        record: sparseParsed,
++        gcodeKeys: GCODE_SERVER_SETTING_KEYS,
++        existingOverrideKeys,
++      });
++
++      if (existingOverrideKeys.size > 0) {
++        const fullEncoded = (yield* encodeServerSettings(settings)) as unknown as Record<
++          string,
++          unknown
++        >;
++        for (const key of existingOverrideKeys) {
++          if (!Object.hasOwn(partitioned.gcode, key) && Object.hasOwn(fullEncoded, key)) {
++            partitioned.gcode[key] = fullEncoded[key];
++          }
++        }
++      }
++
++      const hasGcodeKeys = Object.keys(partitioned.gcode).length > 0;
++      const stockContents = !hasGcodeKeys
++        ? `${sparseSettingsJson}\n`
++        : `${JSON.stringify(partitioned.stock, null, 2)}\n`;
++
++      let overlayMutated = false;
++      if (hasGcodeKeys || existingOverrideKeys.size > 0) {
++        yield* writeFileStringAtomically({
++          filePath: gcodeSettingsPath,
++          contents: `${JSON.stringify(partitioned.gcode, null, 2)}\n`,
++        }).pipe(
++          Effect.provideService(FileSystem.FileSystem, fs),
++          Effect.provideService(Path.Path, pathService),
++        );
++        overlayMutated = true;
++      }
+ 
+-      return yield* writeFileStringAtomically({
++      yield* writeFileStringAtomically({
+         filePath: settingsPath,
+-        contents: `${sparseSettingsJson}\n`,
++        contents: stockContents,
+       }).pipe(
+         Effect.provideService(FileSystem.FileSystem, fs),
+         Effect.provideService(Path.Path, pathService),
++        Effect.onError(() =>
++          overlayMutated
++            ? Option.isSome(previousGcodeRaw)
++              ? writeFileStringAtomically({
++                  filePath: gcodeSettingsPath,
++                  contents: previousGcodeRaw.value,
++                }).pipe(
++                  Effect.provideService(FileSystem.FileSystem, fs),
++                  Effect.provideService(Path.Path, pathService),
++                  Effect.ignore,
++                )
++              : fs.remove(gcodeSettingsPath, { force: true }).pipe(Effect.ignore)
++            : Effect.void,
++        ),
+       );
+     },
+     Effect.mapError(
+@@ -1034,8 +1171,12 @@ const make = Effect.gen(function* () {
+     let legacySourceControl: Parameters<typeof migrateLegacySourceControlSettings>[1] = {};
+     let parseFailure = Option.none<unknown>();
+ 
+-    if (yield* readConfigExists) {
+-      const file = decodeSettingsFile(yield* readRawConfig, managed);
++    const stockExists = yield* readConfigExists;
++    const gcodeExists = yield* readGcodeConfigExists;
++    if (stockExists || gcodeExists) {
++      const stockRaw = stockExists ? yield* readRawConfig : undefined;
++      const gcodeRaw = gcodeExists ? yield* readRawGcodeConfig : undefined;
++      const file = decodeSettingsFile(stockRaw, managed, gcodeRaw);
+       if (file.legacy !== undefined) {
+         legacyProviders = file.legacy.providers;
+         legacySourceControl = { bitbucket: file.legacy.bitbucket, github: file.legacy.github };
+@@ -1044,7 +1185,7 @@ const make = Effect.gen(function* () {
+       if (file.failure !== undefined) {
+         parseFailure = Option.some(Cause.squash(file.failure));
+         yield* Effect.logWarning("failed to parse settings.json, using defaults", {
+-          path: settingsPath,
++          path: stockExists ? settingsPath : gcodeSettingsPath,
+           issues: Cause.pretty(file.failure),
+           cause: file.failure,
+         });
+@@ -1634,6 +1775,10 @@ const make = Effect.gen(function* () {
+ 
+     const settingsReady = yield* Deferred.make<void>();
+     const linkTargetReady = yield* Deferred.make<void>();
++    const gcodeReady = yield* Deferred.make<void>();
++    yield* fs
++      .makeDirectory(pathService.dirname(gcodeSettingsPath), { recursive: true })
++      .pipe(Effect.ignore({ log: true }));
+     yield* Effect.gen(function* () {
+       const [settingsEvents, resolveEvents] = yield* watchFileChanges(
+         settingsPath,
+@@ -1642,6 +1787,9 @@ const make = Effect.gen(function* () {
+         Stream.ignoreCause({ log: true }),
+         Stream.broadcastN({ n: 2, capacity: 1, strategy: "sliding" }),
+       );
++      const gcodeEvents = watchFileChanges(gcodeSettingsPath, gcodeReady).pipe(
++        Stream.ignoreCause({ log: true }),
++      );
+       // Buffer settings path changes while resolving the first target.
+       const linkTargetEvents = Stream.fromEffect(
+         Deferred.await(settingsReady).pipe(Effect.andThen(watchLinkTarget)),
+@@ -1658,18 +1806,24 @@ const make = Effect.gen(function* () {
+       );
+ 
+       // Saves emit multiple events; fs.watch may fire before content is flushed.
+-      yield* Stream.merge(settingsEvents, linkTargetEvents).pipe(
++      yield* Stream.merge(Stream.merge(settingsEvents, linkTargetEvents), gcodeEvents).pipe(
+         Stream.debounce(Duration.millis(100)),
+         Stream.runForEach(() => revalidateAndEmitSafely),
+       );
+     }).pipe(
+       Effect.scoped,
+       Effect.ignoreCause({ log: true }),
+-      Effect.ensuring(Deferred.succeed(linkTargetReady, undefined)),
++      Effect.ensuring(
++        Effect.all([
++          Deferred.succeed(linkTargetReady, undefined),
++          Deferred.succeed(gcodeReady, undefined),
++        ]).pipe(Effect.asVoid),
++      ),
+       Effect.forkIn(watcherScope),
+     );
+     // Edits made once `start` returns must reach a registered watch.
+     yield* Deferred.await(linkTargetReady);
++    yield* Deferred.await(gcodeReady);
+   });
+ 
+   const start = Effect.gen(function* () {
 diff --git a/apps/server/src/serviceLauncher.test.ts b/apps/server/src/serviceLauncher.test.ts
 index 742765a1831771f2549c64c97a2d845285bb00b4..01685a6bb443d76845e0f3d082412295017a96b9 100644
 --- a/apps/server/src/serviceLauncher.test.ts
@@ -541006,16 +542296,20 @@ index ed91db385fb64256ffe25f67e42f5cfd87c7af40..5fda439ed104f01ffa76311474469fb7
  export interface DesktopAppBranding {
    baseName: string;
 diff --git a/packages/shared/package.json b/packages/shared/package.json
-index c6c79bda96bebee068330de3a2734e6c9e4f5077..c19581bb76b23b3dcd053dd45534a81123f493f1 100644
+index c6c79bda96bebee068330de3a2734e6c9e4f5077..83fbfbf0dc8167125eb3485be90cf9b546a4452e 100644
 --- a/packages/shared/package.json
 +++ b/packages/shared/package.json
-@@ -3,6 +3,10 @@
+@@ -3,6 +3,14 @@
    "private": true,
    "type": "module",
    "exports": {
 +    "./buildProvenance": {
 +      "types": "./src/buildProvenance.ts",
 +      "import": "./src/buildProvenance.ts"
++    },
++    "./gcodeSettings": {
++      "types": "./src/gcodeSettings.ts",
++      "import": "./src/gcodeSettings.ts"
 +    },
      "./png": {
        "types": "./src/png.ts",
@@ -541077,6 +542371,165 @@ index 55d2bc7667b689a16597b20c02fc866315624b18..c2d057550122ae046362c285552114f7
  }
  
  const CLI_RELEASE_DEFAULT_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
+diff --git a/packages/shared/src/gcodeSettings.test.ts b/packages/shared/src/gcodeSettings.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cafa989ed651b31cc9d7549ddeacc3ae9aa4903
+--- /dev/null
++++ b/packages/shared/src/gcodeSettings.test.ts
+@@ -0,0 +1,77 @@
++import { assert, describe, it } from "@effect/vitest";
++
++import {
++  mergeGcodeSettingsRecord,
++  partitionGcodeSettingsRecord,
++  resolveGcodeStateDir,
++} from "./gcodeSettings.ts";
++
++const posixJoin = (first: string, ...segments: string[]) => [first, ...segments].join("/");
++const posixBasename = (filePath: string) => filePath.split("/").filter(Boolean).at(-1) ?? "";
++
++describe("gcodeSettings", () => {
++  it("resolves mirrored gcode state directories", () => {
++    assert.strictEqual(
++      resolveGcodeStateDir({
++        baseDir: "/home/user/.t3",
++        stateDir: "/home/user/.t3/userdata",
++        joinPath: posixJoin,
++        basename: posixBasename,
++      }),
++      "/home/user/.t3/gcode/userdata",
++    );
++
++    assert.strictEqual(
++      resolveGcodeStateDir({
++        baseDir: "/home/user/.t3",
++        stateDir: "/home/user/.t3/dev",
++        joinPath: posixJoin,
++        basename: posixBasename,
++      }),
++      "/home/user/.t3/gcode/dev",
++    );
++  });
++
++  it("deep-merges gcode overrides on top of stock records", () => {
++    assert.deepStrictEqual(
++      mergeGcodeSettingsRecord(
++        {
++          fontSizeCode: 13,
++          environmentLabel: "Stock",
++          nested: { keep: true, overrideMe: "stock", list: [1, 2] },
++        },
++        {
++          environmentLabel: "Work Mac",
++          customFlag: true,
++          nested: { overrideMe: "gcode", list: [3] },
++        },
++      ),
++      {
++        fontSizeCode: 13,
++        environmentLabel: "Work Mac",
++        customFlag: true,
++        nested: { keep: true, overrideMe: "gcode", list: [3] },
++      },
++    );
++  });
++
++  it("partitions fork-owned keys and existing manual overrides into gcode", () => {
++    const result = partitionGcodeSettingsRecord({
++      record: {
++        fontSizeCode: 15,
++        sidebarWidth: 280,
++        environmentLabel: "Work Mac",
++      },
++      gcodeKeys: new Set(["environmentLabel"]),
++      existingOverrideKeys: new Set(["fontSizeCode"]),
++    });
++
++    assert.deepStrictEqual(result.stock, {
++      sidebarWidth: 280,
++    });
++    assert.deepStrictEqual(result.gcode, {
++      fontSizeCode: 15,
++      environmentLabel: "Work Mac",
++    });
++  });
++});
+diff --git a/packages/shared/src/gcodeSettings.ts b/packages/shared/src/gcodeSettings.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d15468a8e677ad076e973cf90519d8f8df2653d
+--- /dev/null
++++ b/packages/shared/src/gcodeSettings.ts
+@@ -0,0 +1,70 @@
++export type JoinPath = (first: string, ...segments: string[]) => string;
++export type BasenamePath = (filePath: string) => string;
++
++const GCODE_DIR_NAME = "gcode";
++
++/**
++ * Fork-owned setting keys stored in G Code's mirrored overlay files under
++ * `<baseDir>/gcode/<stateSubdir>/` instead of stock T3 Code's JSON files.
++ * Feature patches declare their settings using normal upstream names; listing
++ * a key here routes it to G Code's overlay without polluting stock files.
++ */
++export const GCODE_DESKTOP_SETTING_KEYS: ReadonlySet<string> = new Set([]);
++export const GCODE_CLIENT_SETTING_KEYS: ReadonlySet<string> = new Set([]);
++export const GCODE_SERVER_SETTING_KEYS: ReadonlySet<string> = new Set([]);
++
++export function resolveGcodeStateDir(input: {
++  readonly baseDir: string;
++  readonly stateDir: string;
++  readonly joinPath: JoinPath;
++  readonly basename: BasenamePath;
++}): string {
++  const subdir = input.basename(input.stateDir);
++  return input.joinPath(input.baseDir, GCODE_DIR_NAME, subdir.length > 0 ? subdir : "userdata");
++}
++
++export function isPlainRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === "object" && value !== null && !Array.isArray(value);
++}
++
++export function mergeGcodeSettingsRecord(
++  base: Readonly<Record<string, unknown>> | undefined,
++  override: Readonly<Record<string, unknown>> | undefined,
++): Record<string, unknown> {
++  const result: Record<string, unknown> = { ...base };
++  if (override === undefined) {
++    return result;
++  }
++
++  for (const [key, value] of Object.entries(override)) {
++    const existing = result[key];
++    result[key] =
++      isPlainRecord(existing) && isPlainRecord(value)
++        ? mergeGcodeSettingsRecord(existing, value)
++        : value;
++  }
++
++  return result;
++}
++
++export function partitionGcodeSettingsRecord(input: {
++  readonly record: Readonly<Record<string, unknown>>;
++  readonly gcodeKeys: ReadonlySet<string>;
++  readonly existingOverrideKeys?: ReadonlySet<string>;
++}): {
++  readonly stock: Record<string, unknown>;
++  readonly gcode: Record<string, unknown>;
++} {
++  const stock: Record<string, unknown> = {};
++  const gcode: Record<string, unknown> = {};
++
++  for (const [key, value] of Object.entries(input.record)) {
++    if (input.gcodeKeys.has(key) || input.existingOverrideKeys?.has(key)) {
++      gcode[key] = value;
++    } else {
++      stock[key] = value;
++    }
++  }
++
++  return { stock, gcode };
++}
 diff --git a/packages/ssh/src/launcherTestHarness.ts b/packages/ssh/src/launcherTestHarness.ts
 index 19695238dd321df83344fd865de3c8865427fdd0..a39aee9da7a287b16e3efadf160e3ec547738c86 100644
 --- a/packages/ssh/src/launcherTestHarness.ts
