@@ -746,7 +746,7 @@ index bff7956efb391a2dbbd310ffc66ac1283e7e4c4c..4f96fbdbb97867914cfa12c89bfa198e
  
  export const layer = Layer.effect(WorkspaceFileSystem, make);
 diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
-index 02b556e4ae4f973e88f20eec27b6a35480e57489..5fa0375e2d35aeb2db34eea2e8772506c69bd4b7 100644
+index 26131edc75e5c0636edec1d43fbd53f05046ed0a..15863f64b528f47db112a82c867abe66cc77fea5 100644
 --- a/apps/server/src/ws.ts
 +++ b/apps/server/src/ws.ts
 @@ -92,6 +92,8 @@ import {
@@ -799,7 +799,7 @@ index 02b556e4ae4f973e88f20eec27b6a35480e57489..5fa0375e2d35aeb2db34eea2e8772506
            threadResumeCompletionMarker: true,
            threadSnapshotPagination: true,
            threadFind: true,
-@@ -3302,6 +3331,54 @@ export const layerWsRpc = (
+@@ -3315,6 +3344,54 @@ export const layerWsRpc = (
                  }),
              ),
            ),
@@ -855,13 +855,13 @@ index 02b556e4ae4f973e88f20eec27b6a35480e57489..5fa0375e2d35aeb2db34eea2e8772506
            workspaceFileSystem.writeFile(input).pipe(
              Effect.mapError(
 diff --git a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
-index 5865b1694b1ba8defe2b9ffa36255d080ec50000..10b664c8812b11566719edf34f9e5502581aaf25 100644
+index c016e21c82901b80f6772acbae6d79fc6dabe49b..78dfba794c908ccc2b97d1c1e05705730ce0c486 100644
 --- a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
 +++ b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
-@@ -293,6 +293,9 @@ export function RightPanelSurfaceContent(props: {
-             revealLine={surface.kind === "file" ? (surface.revealLine ?? null) : null}
+@@ -297,6 +297,9 @@ export function RightPanelSurfaceContent(props: {
              revealRequestId={surface.kind === "file" ? surface.revealRequestId : 0}
              onOpenFile={files.onOpenFile}
+             onAttachFile={files.onAttachFile}
 +            onClearSelection={() =>
 +              useRightPanelStore.getState().navigateFolder(threadRef, surface.id, "", "")
 +            }
@@ -1400,10 +1400,10 @@ index f30fdf99bf054013af4d7829014dba201e731c9a..6aa7cac45e70d4885b5a23cdfba5c36e
              if (
                event.defaultPrevented ||
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
-index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc520428e57e50 100644
+index 85e3935b93b81fda3b5ef7c861b10ba31e6c4aba..d1e717f0e5c0ef0c1823c872fe5970595eef09d3 100644
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
-@@ -167,6 +167,7 @@ interface FilePreviewPanelProps {
+@@ -170,6 +170,7 @@ interface FilePreviewPanelProps {
    revealLine: number | null;
    revealRequestId: number;
    onOpenFile: (relativePath: string) => void;
@@ -1411,7 +1411,7 @@ index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc5204
    onNavigateFolder: (relativePath: string, folderTrail: string, keepSource: boolean) => void;
    /** Retained descendant breadcrumb path after navigating up; see navigateFolder. */
    folderTrail: string | undefined;
-@@ -1299,6 +1300,7 @@ function FilePreviewPanelContent({
+@@ -1311,6 +1312,7 @@ function FilePreviewPanelContent({
    revealLine,
    revealRequestId,
    onOpenFile,
@@ -1419,7 +1419,7 @@ index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc5204
    onNavigateFolder,
    folderTrail,
    onPendingChange,
-@@ -2021,6 +2023,8 @@ function FilePreviewPanelContent({
+@@ -2058,6 +2060,8 @@ function FilePreviewPanelContent({
                    setRenderMarkdownPreferred(true);
                    onOpenFile(path);
                  }}
@@ -1429,19 +1429,24 @@ index d1be3cb549abebcf79b3903f675c9653e2e6e082..e6be2f957849279d8b09d9067dfc5204
                  workspaceMutationId={workspaceMutationId}
                  {...(previewPath
 diff --git a/apps/web/src/i18n/translations/de.json b/apps/web/src/i18n/translations/de.json
-index 77325d4bfdbefdc479993347f6aa2a5b3aefdcbf..144c35a9d1d3c56156afc6f31cb188dc988d1c74 100644
+index 3b8eed5c50ed3065ee8d858b6a48cdd25fa5eb4e..5776f87f669451b925a94d668212825f62e69613 100644
 --- a/apps/web/src/i18n/translations/de.json
 +++ b/apps/web/src/i18n/translations/de.json
-@@ -22243,6 +22243,38 @@
-       }
-     ]
+@@ -22590,5 +22590,50 @@
+     " erneut über die Update-Schaltfläche."
    ],
+   "c0c3e4ea794510a1": "G Code liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
+-  "6df104e7c86210ec": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du G Code gegeben hast."
++  "6df104e7c86210ec": "Fragt bei Grok Build die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du G Code gegeben hast.",
 +  "f59693ffa2e05532": "Der Ordner konnte nicht erstellt werden. Versuche es erneut.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Neuer Ordner",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Dateipfad",
@@ -1456,10 +1461,20 @@ index 77325d4bfdbefdc479993347f6aa2a5b3aefdcbf..144c35a9d1d3c56156afc6f31cb188dc
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Wird ausgeführt…",
@@ -1467,24 +1482,27 @@ index 77325d4bfdbefdc479993347f6aa2a5b3aefdcbf..144c35a9d1d3c56156afc6f31cb188dc
 +  "aba29e77e52bca46": "Löschen",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code kann den Relay-Client unter ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/en.json b/apps/web/src/i18n/translations/en.json
-index 350406f10839c498ac00eab6edec9aad2ddfed7e..8028a29a538e4fbac19ca08881042cdeb6f77f16 100644
+index 1cb97db7b90c9a1eda96188efe254053b421a30a..3470f0ee82bde6d26e68d860f62f9fac86be2360 100644
 --- a/apps/web/src/i18n/translations/en.json
 +++ b/apps/web/src/i18n/translations/en.json
-@@ -21885,6 +21885,38 @@
-       }
-     ]
+@@ -22231,5 +22231,50 @@
+     " again from the update button."
    ],
+   "c0c3e4ea794510a1": "G Code reads these from each agent, system-wide. Pick which agents to allow.",
+-  "6df104e7c86210ec": "Asks Grok Build for your account's usage, using the API key you gave G Code."
++  "6df104e7c86210ec": "Asks Grok Build for your account's usage, using the API key you gave G Code.",
 +  "f59693ffa2e05532": "Could not create folder. Try again.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "New folder",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "File path",
@@ -1499,10 +1517,20 @@ index 350406f10839c498ac00eab6edec9aad2ddfed7e..8028a29a538e4fbac19ca08881042cde
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Working…",
@@ -1510,24 +1538,27 @@ index 350406f10839c498ac00eab6edec9aad2ddfed7e..8028a29a538e4fbac19ca08881042cde
 +  "aba29e77e52bca46": "Delete",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code cannot install the relay client automatically on ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/es.json b/apps/web/src/i18n/translations/es.json
-index fae4e4ba308df37f89af0ca9302202c288c61576..2fb767b3be66b115cc39e0009e88eb6ad088255d 100644
+index 1d5c0b31b3d5cd5010d6254291428fb88f1d2194..946d90a02f3be8127e243b9ff9051d98dd16ebc0 100644
 --- a/apps/web/src/i18n/translations/es.json
 +++ b/apps/web/src/i18n/translations/es.json
-@@ -22181,6 +22181,38 @@
-       }
-     ]
+@@ -22524,5 +22524,50 @@
+     " desde el botón de actualizar."
    ],
+   "c0c3e4ea794510a1": "G Code lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
+-  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code."
++  "6df104e7c86210ec": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a G Code.",
 +  "f59693ffa2e05532": "No se pudo crear la carpeta. Inténtalo de nuevo.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nueva carpeta",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Ruta del archivo",
@@ -1542,10 +1573,20 @@ index fae4e4ba308df37f89af0ca9302202c288c61576..2fb767b3be66b115cc39e0009e88eb6a
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Trabajando…",
@@ -1553,24 +1594,27 @@ index fae4e4ba308df37f89af0ca9302202c288c61576..2fb767b3be66b115cc39e0009e88eb6a
 +  "aba29e77e52bca46": "Eliminar",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code no puede instalar automáticamente el cliente del relay en ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/fr.json b/apps/web/src/i18n/translations/fr.json
-index cc60979236659f315a3c0f17cc38c38c5a07bf13..99d804b8646ca77a89c1b5d892264f6518f95e34 100644
+index 75386420b9e5d489d182d5523845e6863ecb2d89..c73fabb8a642962b206cc49a85cb5db34752c720 100644
 --- a/apps/web/src/i18n/translations/fr.json
 +++ b/apps/web/src/i18n/translations/fr.json
-@@ -22287,6 +22287,38 @@
-       }
-     ]
+@@ -22635,5 +22635,50 @@
+     " depuis le bouton de mise à jour."
    ],
+   "c0c3e4ea794510a1": "G Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
+-  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code."
++  "6df104e7c86210ec": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à G Code.",
 +  "f59693ffa2e05532": "Impossible de créer le dossier. Réessayez.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nouveau dossier",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Chemin du fichier",
@@ -1585,10 +1629,20 @@ index cc60979236659f315a3c0f17cc38c38c5a07bf13..99d804b8646ca77a89c1b5d892264f65
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "En cours…",
@@ -1596,24 +1650,27 @@ index cc60979236659f315a3c0f17cc38c38c5a07bf13..99d804b8646ca77a89c1b5d892264f65
 +  "aba29e77e52bca46": "Supprimer",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code ne peut pas installer automatiquement le client relais sur ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/ja.json b/apps/web/src/i18n/translations/ja.json
-index 7f2febec57bed9aed01c8f6a5b8cb52a45906179..3d56c2af59c2970a48f3f2c7e96467bd8ea38a3f 100644
+index 362f0a7c8428180c4f4697f36988d4fca0b99585..9d76823adc67bf43720ba6c08827e921a8012b25 100644
 --- a/apps/web/src/i18n/translations/ja.json
 +++ b/apps/web/src/i18n/translations/ja.json
-@@ -21187,6 +21187,38 @@
-       }
-     ]
+@@ -21531,5 +21531,50 @@
+     " をインストールしてください。"
    ],
+   "c0c3e4ea794510a1": "G Code はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
+-  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。"
++  "6df104e7c86210ec": "G Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。",
 +  "f59693ffa2e05532": "フォルダーを作成できませんでした。もう一度お試しください。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新しいフォルダー",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "ファイルパス",
@@ -1628,10 +1685,20 @@ index 7f2febec57bed9aed01c8f6a5b8cb52a45906179..3d56c2af59c2970a48f3f2c7e96467bd
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "処理中…",
@@ -1639,24 +1706,27 @@ index 7f2febec57bed9aed01c8f6a5b8cb52a45906179..3d56c2af59c2970a48f3f2c7e96467bd
 +  "aba29e77e52bca46": "削除",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code は ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/ko.json b/apps/web/src/i18n/translations/ko.json
-index 174a1ab56b7bc1e70d74835abd331faad1d95f22..42093fb6fd852040334e8d9fc7d59d297c53a7b8 100644
+index ae4535e872cb77735a07e14e8c5e327f4dc46649..d3088399810923ad7d89a2fc9da68cd5273ec97d 100644
 --- a/apps/web/src/i18n/translations/ko.json
 +++ b/apps/web/src/i18n/translations/ko.json
-@@ -21035,6 +21035,38 @@
-       }
-     ]
+@@ -21379,5 +21379,50 @@
+     "을(를) 다시 설치하세요."
    ],
+   "c0c3e4ea794510a1": "G Code는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
+-  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다."
++  "6df104e7c86210ec": "G Code에 입력한 API 키로 Grok Build에 계정 사용량을 조회합니다.",
 +  "f59693ffa2e05532": "폴더를 만들 수 없습니다. 다시 시도하세요.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "새 폴더",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "파일 경로",
@@ -1671,10 +1741,20 @@ index 174a1ab56b7bc1e70d74835abd331faad1d95f22..42093fb6fd852040334e8d9fc7d59d29
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "작업 중…",
@@ -1682,24 +1762,27 @@ index 174a1ab56b7bc1e70d74835abd331faad1d95f22..42093fb6fd852040334e8d9fc7d59d29
 +  "aba29e77e52bca46": "삭제",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code는 ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/pl.json b/apps/web/src/i18n/translations/pl.json
-index 12633f3a4495bfbde193ac0c486ac7bedc459b9c..60810b389c63be3079c06be8b7d8d8766ed5c10a 100644
+index 2130021f2d17dfb08a137ada93d8d81ecb222b57..ebca4b67a202b8c5904e386337b22768a098d047 100644
 --- a/apps/web/src/i18n/translations/pl.json
 +++ b/apps/web/src/i18n/translations/pl.json
-@@ -23793,6 +23793,38 @@
-       }
-     ]
+@@ -24144,5 +24144,50 @@
+     " ponownie z przycisku aktualizacji."
    ],
+   "c0c3e4ea794510a1": "G Code odczytuje te dane z każdego agenta w całym systemie. Wybierz, którym agentom na to pozwolić.",
+-  "6df104e7c86210ec": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w G Code."
++  "6df104e7c86210ec": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w G Code.",
 +  "f59693ffa2e05532": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
 +  "19c50f5a7f009a73": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
 +  "052cfecdebf6081d": "Nowy folder",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Ścieżka pliku",
@@ -1714,10 +1797,20 @@ index 12633f3a4495bfbde193ac0c486ac7bedc459b9c..60810b389c63be3079c06be8b7d8d876
 +  "2ff6d67ed28de5d8": "Usuń plik",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Zapisz lub odrzuć zmiany w otwartym pliku przed zmianą pliku lub jego folderu.",
 +  "6273f05b0284c6ae": "Ta operacja jest niedostępna w tym połączeniu.",
 +  "4ded69266072369e": "Przetwarzanie…",
@@ -1725,24 +1818,27 @@ index 12633f3a4495bfbde193ac0c486ac7bedc459b9c..60810b389c63be3079c06be8b7d8d876
 +  "aba29e77e52bca46": "Usuń",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code nie może automatycznie zainstalować klienta relay na ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/pt-BR.json b/apps/web/src/i18n/translations/pt-BR.json
-index 2bbfbb149c3c05773ce4963342fccb1e7b39b697..ccbb8ac5f304bbf20f7df65e3e0146b84e193f6d 100644
+index 6b1524202e3b1c260da6d5235e639057fc9e4894..403e93cbaf8764b8e6b2a3123491ef85b26cfe31 100644
 --- a/apps/web/src/i18n/translations/pt-BR.json
 +++ b/apps/web/src/i18n/translations/pt-BR.json
-@@ -22188,6 +22188,38 @@
-       }
-     ]
+@@ -22540,5 +22540,50 @@
+     " novamente pelo botão de atualização."
    ],
+   "c0c3e4ea794510a1": "O G Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+-  "6df104e7c86210ec": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao G Code."
++  "6df104e7c86210ec": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao G Code.",
 +  "f59693ffa2e05532": "Não foi possível criar a pasta. Tente novamente.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Nova pasta",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Caminho do arquivo",
@@ -1757,10 +1853,20 @@ index 2bbfbb149c3c05773ce4963342fccb1e7b39b697..ccbb8ac5f304bbf20f7df65e3e0146b8
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Trabalhando…",
@@ -1768,24 +1874,27 @@ index 2bbfbb149c3c05773ce4963342fccb1e7b39b697..ccbb8ac5f304bbf20f7df65e3e0146b8
 +  "aba29e77e52bca46": "Excluir",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "O G Code não consegue instalar o cliente do relay automaticamente em ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/ru.json b/apps/web/src/i18n/translations/ru.json
-index 21f2b069f0f5e1bb8ac3531366c0206ab7365d63..2af5d62e0c1713d19ab1600d87777387093b30c4 100644
+index 8278eeaf81442048ea0da2529676a33cc39d9945..3a1089d899edeba6221f0d5ee20587b78fe533bd 100644
 --- a/apps/web/src/i18n/translations/ru.json
 +++ b/apps/web/src/i18n/translations/ru.json
-@@ -23626,6 +23626,38 @@
-       }
-     ]
+@@ -23983,5 +23983,50 @@
+     " снова с помощью кнопки обновления."
    ],
+   "c0c3e4ea794510a1": "G Code читает это у каждого агента по всей системе. Выберите, каким агентам это разрешить.",
+-  "6df104e7c86210ec": "Запрашивает у Grok Build использование вашего аккаунта с API-ключом, который вы указали в G Code."
++  "6df104e7c86210ec": "Запрашивает у Grok Build использование вашего аккаунта с API-ключом, который вы указали в G Code.",
 +  "f59693ffa2e05532": "Не удалось создать папку. Попробуйте ещё раз.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Новая папка",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Путь к файлу",
@@ -1800,10 +1909,20 @@ index 21f2b069f0f5e1bb8ac3531366c0206ab7365d63..2af5d62e0c1713d19ab1600d87777387
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Выполняется…",
@@ -1811,24 +1930,27 @@ index 21f2b069f0f5e1bb8ac3531366c0206ab7365d63..2af5d62e0c1713d19ab1600d87777387
 +  "aba29e77e52bca46": "Удалить",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code не может автоматически установить клиент relay на ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/sv.json b/apps/web/src/i18n/translations/sv.json
-index 81a1783d16d5e28b0e1221b50872d0580aaf259b..c8b2c037167e3bcc35d4e5568bfdf3711ddffcd6 100644
+index d388befe273a4c9da7fef2ab22134e853b415ade..b0f7beaddddd8af306dd93247f05ba8477f6685f 100644
 --- a/apps/web/src/i18n/translations/sv.json
 +++ b/apps/web/src/i18n/translations/sv.json
-@@ -22021,6 +22021,38 @@
-       }
-     ]
+@@ -22377,5 +22377,50 @@
+     " igen med uppdateringsknappen."
    ],
+   "c0c3e4ea794510a1": "G Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+-  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code."
++  "6df104e7c86210ec": "Frågar Grok Build om kontots användning med API-nyckeln du gav G Code.",
 +  "f59693ffa2e05532": "Det gick inte att skapa mappen. Försök igen.",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "Ny mapp",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "Filsökväg",
@@ -1843,10 +1965,20 @@ index 81a1783d16d5e28b0e1221b50872d0580aaf259b..c8b2c037167e3bcc35d4e5568bfdf371
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "Arbetar…",
@@ -1854,24 +1986,27 @@ index 81a1783d16d5e28b0e1221b50872d0580aaf259b..c8b2c037167e3bcc35d4e5568bfdf371
 +  "aba29e77e52bca46": "Ta bort",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": [
-     "G Code kan inte installera reläklienten automatiskt på ",
-     ["platform"],
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/apps/web/src/i18n/translations/zh.json b/apps/web/src/i18n/translations/zh.json
-index 980e910681445f7508564bf5c40a866a63c4feca..48e65662e3238b3a6a031f3b01cf3293df1cd7ad 100644
+index fd27f9283b31248b67407993bd64d86802d66123..21dc3df6cdfc18ca38f55ab2f1e50a2adc55a4c4 100644
 --- a/apps/web/src/i18n/translations/zh.json
 +++ b/apps/web/src/i18n/translations/zh.json
-@@ -20663,6 +20663,38 @@
-       }
-     ]
+@@ -20991,5 +20991,50 @@
    ],
+   "f1e31738c36b770a": ["G Code 仍为 ", ["current"], "。请通过更新按钮重新安装 ", ["version"], "。"],
+   "c0c3e4ea794510a1": "G Code 会在整个系统范围内读取每个智能体的这些内容。请选择允许哪些智能体。",
+-  "6df104e7c86210ec": "使用你提供给 G Code 的 API 密钥，向 Grok Build 查询你账户的用量。"
++  "6df104e7c86210ec": "使用你提供给 G Code 的 API 密钥，向 Grok Build 查询你账户的用量。",
 +  "f59693ffa2e05532": "无法创建文件夹。请重试。",
 +  "19c50f5a7f009a73": "Could not create file. Try again.",
 +  "052cfecdebf6081d": "新建文件夹",
 +  "51b61c594cfe6128": [
 +    "Enter a path relative to ",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    ". Missing folders will be created."
 +  ],
 +  "23158ae6eacf4736": "文件路径",
@@ -1886,10 +2021,20 @@ index 980e910681445f7508564bf5c40a866a63c4feca..48e65662e3238b3a6a031f3b01cf3293
 +  "2ff6d67ed28de5d8": "Delete file",
 +  "5a0b6e181c9747c6": [
 +    "Permanently delete “",
-+    { "i": 1, "v": "v" },
++    {
++      "i": 1,
++      "v": "v"
++    },
 +    "” and all its contents? This cannot be undone."
 +  ],
-+  "29f22d58d4556bc2": ["Permanently delete “", { "i": 1, "v": "v" }, "”? This cannot be undone."],
++  "29f22d58d4556bc2": [
++    "Permanently delete “",
++    {
++      "i": 1,
++      "v": "v"
++    },
++    "”? This cannot be undone."
++  ],
 +  "ed37ec213f383c3e": "Save or discard the open file’s edits before changing it or its folder.",
 +  "6273f05b0284c6ae": "This operation is unavailable on this connection.",
 +  "4ded69266072369e": "处理中…",
@@ -1897,10 +2042,8 @@ index 980e910681445f7508564bf5c40a866a63c4feca..48e65662e3238b3a6a031f3b01cf3293
 +  "aba29e77e52bca46": "删除",
 +  "8e999a3e77c6d9cc": "New file",
 +  "b746ff89419e03ef": "New folder",
-+  "dda0b75fc5854fda": "Delete",
-   "beb80f02dc0a80b9": ["G Code 无法在 ", ["platform"], "-", ["arch"], " 上自动安装中继客户端。"],
-   "e597349188d11104": "请更新此环境的 G Code 服务器后再使用侧聊。",
-   "4c2862432d934382": "由智能体排查 G Code 的问题并协助提交 issue",
++  "dda0b75fc5854fda": "Delete"
+ }
 diff --git a/docs/user/composer.md b/docs/user/composer.md
 index 506bbcec52b6d275b11f96e9ed95fee134b5cd50..dd19e26a9a655d07e65620d7e2193305840e7fe6 100644
 --- a/docs/user/composer.md

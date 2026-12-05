@@ -53,7 +53,7 @@ index ec2ef0fc707b4331a20fc672181f9a0af79063db..1a441b684e3372a42f499194951a45b5
 +  }
 +});
 diff --git a/apps/mobile/src/components/ProjectFavicon.tsx b/apps/mobile/src/components/ProjectFavicon.tsx
-index ff62acc71ff49d1a428cc5652901031b765647cb..304ce7bead2d1c2662a865eade3a873e5f953fa2 100644
+index d7f789a3e8e4e800b5fb72ba0096d85afd190737..493656378774d7eb324d423bf6a8d0586e721cba 100644
 --- a/apps/mobile/src/components/ProjectFavicon.tsx
 +++ b/apps/mobile/src/components/ProjectFavicon.tsx
 @@ -47,15 +47,16 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
@@ -475,10 +475,10 @@ index 0000000000000000000000000000000000000000..bfcd37bda9a206213b449fc057e13f81
 +    : null;
 +}
 diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
-index 5fa0375e2d35aeb2db34eea2e8772506c69bd4b7..edfd820ed4568c9caeb81442867e240feb80a2d3 100644
+index 15863f64b528f47db112a82c867abe66cc77fea5..a77f04b1b020dd63c479a1fd6b5a78f7e3e2e310 100644
 --- a/apps/server/src/ws.ts
 +++ b/apps/server/src/ws.ts
-@@ -3445,6 +3445,7 @@ export const layerWsRpc = (
+@@ -3458,6 +3458,7 @@ export const layerWsRpc = (
              if (
                input.resource._tag === "attachment" ||
                input.resource._tag === "native-app-icon" ||
@@ -770,10 +770,10 @@ index 69c5efac99672ffa5daca7ea2babad7c0846b39c..feb76cb75c25e72b9ce2c2512c5704e5
    kind: Schema.Literal("emoji"),
    emoji: ProjectEmoji,
 diff --git a/packages/shared/package.json b/packages/shared/package.json
-index c19581bb76b23b3dcd053dd45534a81123f493f1..5c043fab34e43eba72f6a395d779445d7a82060b 100644
+index 09ab3cf0f12df4e855b96b536dccdb44c04fcd34..5680a248a6b68e4bf60ae6efb0a2af14998c7bc7 100644
 --- a/packages/shared/package.json
 +++ b/packages/shared/package.json
-@@ -707,6 +707,10 @@
+@@ -735,6 +735,10 @@
        "types": "./src/threadFindBlockTags.ts",
        "import": "./src/threadFindBlockTags.ts"
      },
@@ -784,7 +784,7 @@ index c19581bb76b23b3dcd053dd45534a81123f493f1..5c043fab34e43eba72f6a395d779445d
      "./assistantInsights": {
        "types": "./src/assistantInsights.ts",
        "import": "./src/assistantInsights.ts"
-@@ -725,6 +729,7 @@
+@@ -753,6 +757,7 @@
      "get-east-asian-width": "^1.6.0",
      "gt-i18n": "2.0.0-samsara.15",
      "hast-util-sanitize": "^5.0.2",
@@ -847,10 +847,10 @@ index 6da9c77b782c5ccb98a54464053f0baaed82cc8b..2f8fcf5b5651d42f1f965b08bfa9eb8a
  }
  
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e94043449b 100644
+index 85d594524cbfc636ffd3673498119167b3897fd7..4fd1b14f30ac2b031c271aa201d15d58a667d1db 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
-@@ -243,6 +243,9 @@ catalogs:
+@@ -255,6 +255,9 @@ catalogs:
      jose:
        specifier: 6.2.2
        version: 6.2.2
@@ -860,7 +860,7 @@ index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e9
      mdast-util-directive:
        specifier: 3.1.0
        version: 3.1.0
-@@ -1015,6 +1018,12 @@ importers:
+@@ -1191,6 +1194,12 @@ importers:
        proper-lockfile:
          specifier: 4.1.2
          version: 4.1.2
@@ -873,7 +873,7 @@ index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e9
        saxes:
          specifier: 6.0.0
          version: 6.0.0
-@@ -1293,7 +1302,7 @@ importers:
+@@ -1469,7 +1478,7 @@ importers:
          specifier: ^0.18.2
          version: 0.18.10
        lucide-react:
@@ -882,7 +882,7 @@ index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e9
          version: 0.564.0(react@19.3.0)
        parse5:
          specifier: 8.0.1
-@@ -2200,6 +2209,9 @@ importers:
+@@ -2376,6 +2385,9 @@ importers:
        hast-util-sanitize:
          specifier: ^5.0.2
          version: 5.0.2
@@ -893,10 +893,10 @@ index 4fc53ca360106388fe1f529cfe763db6eb1030e5..28b004543c5f9a6364c61d324ab6f4e9
          specifier: 'catalog:'
          version: 3.1.0(supports-color@8.1.1)
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index f42a10024743d9dca7baca10e6f65d0367a240ac..3905f9bcebed9d713217bb2225c48a8b7eba54e0 100644
+index 223ffcffe490911a12930ffccb755e8d8a68b5e9..24d72e2f43b051045114d99d99fc5ce0ddbe775e 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
-@@ -73,6 +73,7 @@ catalog:
+@@ -78,6 +78,7 @@ catalog:
    electron-webauthn: 1.3.1
    jose: 6.2.2
    lightningcss: 1.33.0
