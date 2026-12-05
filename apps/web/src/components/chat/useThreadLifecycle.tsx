@@ -509,7 +509,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       toastManager.add({ type: "info", title: m(msg("This thread is no longer available")) });
       return;
     }
-    // A subagent or side chat opens beside this thread or in its place; its own parent, like any
+    // A subagent or side chat opens in this thread's workspace; its own parent, like any
     // other thread, only in its place.
     if (
       (intent !== undefined || sideThreadKindOf(shell) !== null) &&

@@ -22635,5 +22635,20 @@
   "aba29e77e52bca46": "Löschen",
   "8e999a3e77c6d9cc": "New file",
   "b746ff89419e03ef": "New folder",
-  "dda0b75fc5854fda": "Delete"
+  "dda0b75fc5854fda": "Delete",
+  "f2078b04b2c011ed": "Move to upper pane",
+  "fa3c8b0f038cef27": "Move to lower pane",
+  "173a2f284bca56ae": "Split workspace below",
+  "5991df0a19c0945b": "Resize lower pane",
+  "5e78d2422f5979b4": "Lower workspace pane",
+  "daab2db0dcbe6764": "Close lower pane",
+  "ad6011719534a956": "Choose where new workspace tabs open by default.",
+  "42de373898dc5629": "Reset where new tabs open",
+  "abe4f61c7a7c3cba": "Open new tabs in",
+  "a5f92717eb78d3cb": "Tabs: Next Tab",
+  "4cbc68822cd4c780": "Tabs: Previous Tab",
+  "7c1ce6f361046cfb": "Tabs: Return to Thread",
+  "0ba53fc190d8fde5": "Open Pull Requests",
+  "766a8e253cf73c4c": ["Tabs: Jump to Tab ", ["n"]],
+  "85c83084dfb74ef0": "browser terminal diff main view side panel"
 }
