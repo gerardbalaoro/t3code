@@ -30,9 +30,9 @@ See the Lucide icon configured for each project in the mobile project list. Proj
 
 ## Install the Desktop App
 
-[Download G Code](https://github.com/gerardbalaoro/t3code/releases/latest) for Apple silicon Macs or for Windows and Linux on x64 or ARM64. Desktop builds are unsigned.
+[Download G Code](https://github.com/gerardsoftware/Gcode/releases/latest) for Apple silicon Macs or for Windows and Linux on x64 or ARM64. Desktop builds are unsigned.
 
-Set up and sign in to at least one [supported coding agent](https://github.com/gerardbalaoro/t3code/blob/dev/main/docs/user/install.md#providers) before starting your first thread.
+Set up and sign in to at least one [supported coding agent](https://github.com/gerardsoftware/Gcode/blob/main/docs/user/install.md#providers) before starting your first thread.
 
 ## Install the CLI
 
@@ -41,13 +41,13 @@ In the desktop app, open **Settings → About → gcode command**. You can also 
 On macOS or Linux, run this command.
 
 ```sh
-curl -fsSL https://github.com/gerardbalaoro/t3code/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/gerardsoftware/Gcode/releases/latest/download/install.sh | sh
 ```
 
 On Windows, run this command in PowerShell.
 
 ```powershell
-irm https://github.com/gerardbalaoro/t3code/releases/latest/download/install.ps1 | iex
+irm https://github.com/gerardsoftware/Gcode/releases/latest/download/install.ps1 | iex
 ```
 
 Run `gcode` to start G Code. Run `gcode update` to update the CLI.
